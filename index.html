@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="light">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1, user-scalable=no" />
+    <meta name="theme-color" content="#F9FBFF" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#070A0D" media="(prefers-color-scheme: dark)" />
+
+    <!-- Pantalla completa al "Agregar a inicio" en iOS / Android -->
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="Mevoydeviaje" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="icon" type="image/png" href="/img/favicon-mvdv.png" />
+    <link rel="apple-touch-icon" href="/img/icon-mvdv-180.png" />
+
+    <title>Mevoydeviaje · Mockup</title>
+    <link rel="stylesheet" href="./css/main.css" />
+  </head>
+  <body>
+    <!--
+      Un solo HTML para los dos modos:
+      · Celular  → .is-native : la app ocupa toda la pantalla y respeta notch / barra inferior.
+      · Tablet / desktop → .is-framed : la app se dibuja dentro de un marco de celular.
+    -->
+    <div class="stage" id="stage">
+      <header class="sim-toolbar" id="sim-toolbar" aria-label="Controles de simulación"></header>
+
+      <div class="device-holder" id="device-holder">
+        <div class="device" id="device">
+          <span class="hw hw--a" aria-hidden="true"></span>
+          <span class="hw hw--b" aria-hidden="true"></span>
+
+          <div class="screen" id="screen">
+            <div class="status-bar" id="status-bar"></div>
+
+            <div class="app">
+              <main class="view" id="view"></main>
+              <nav class="tab-bar" id="tab-bar" aria-label="Navegación principal"></nav>
+            </div>
+
+            <span class="cutout" aria-hidden="true"></span>
+            <span class="home-indicator" aria-hidden="true"></span>
+          </div>
+        </div>
+      </div>
+
+      <p class="stage-hint" id="stage-hint"></p>
+    </div>
+
+    <script type="module" src="./js/main.js"></script>
+  </body>
+</html>

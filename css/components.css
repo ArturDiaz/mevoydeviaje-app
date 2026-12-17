@@ -1,0 +1,1437 @@
+/* =====================================================================
+   components.css — Piezas de interfaz compartidas por iOS y Android.
+   Las diferencias de cada plataforma están en platform-ios.css / platform-android.css
+   ===================================================================== */
+
+/* ---------------------------------------------------------------- Texto */
+.page-title {
+  font-size: 30px;
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: -0.3px;
+}
+.section-title {
+  font-size: 19px;
+  font-weight: 700;
+  letter-spacing: -0.2px;
+  margin-bottom: 12px;
+}
+.eyebrow {
+  font-size: 13.5px;
+  color: var(--text-2);
+  font-weight: 500;
+}
+.muted {
+  color: var(--text-2);
+  font-size: 13.5px;
+}
+.with-icon {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.with-icon svg {
+  width: 15px;
+  height: 15px;
+  flex: none;
+}
+.link {
+  color: var(--brand);
+  font-size: 14px;
+  font-weight: 600;
+}
+.ta-right {
+  text-align: right;
+}
+
+/* ---------------------------------------------------------------- Encabezados */
+.page-header {
+  margin: 4px 0 18px;
+  display: grid;
+  gap: 4px;
+}
+.topbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin: 4px 0 20px;
+}
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+.brand__wordmark {
+  height: 26px;
+  width: auto;
+  min-width: 0;
+}
+/* Logo de soporte (Continental Travel) separado por una línea vertical, como en la web */
+.brand__divider {
+  width: 1px;
+  height: 30px;
+  flex: none;
+  background: var(--input-border);
+}
+.brand__support {
+  height: 36px;
+  width: auto;
+  flex: none;
+}
+.topbar {
+  margin-bottom: 14px;
+}
+
+.icon-btn {
+  position: relative;
+  width: 44px;
+  height: 44px;
+  flex: none;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--surface);
+  box-shadow: var(--shadow-1);
+}
+.icon-btn svg {
+  width: 22px;
+  height: 22px;
+}
+.badge-dot {
+  position: absolute;
+  top: 10px;
+  right: 11px;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--accent);
+  border: 2px solid var(--surface);
+}
+
+/* ---------------------------------------------------------------- Distribución en 2 columnas (horizontal / pantallas anchas) */
+.split,
+.split__main,
+.split__side,
+.stack {
+  display: grid;
+  gap: 0;
+  align-content: start;
+  min-width: 0;
+}
+.stack {
+  gap: 12px;
+}
+@container (min-width: 620px) {
+  .split {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 28px;
+    align-items: start;
+  }
+}
+
+/* ---------------------------------------------------------------- Buscador */
+.search-field {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 50px;
+  padding: 0 16px;
+  margin-bottom: 20px;
+  border-radius: var(--r-md);
+  background: var(--surface);
+  color: var(--text-3);
+  box-shadow: var(--shadow-1);
+  font-size: 15px;
+}
+.search-field svg {
+  width: 20px;
+  height: 20px;
+  flex: none;
+}
+.search-field input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  outline: 0;
+  background: none;
+  font-size: 16px; /* 16px evita el zoom automático de iOS */
+  color: var(--text);
+}
+.search-field input::placeholder {
+  color: var(--text-3);
+}
+.search-field input::-webkit-search-cancel-button {
+  display: none;
+}
+/* Borde visible en los campos donde se escribe (accesibilidad: mejor contraste),
+   y resaltado azul mientras se está escribiendo */
+.search-field {
+  border: 1.5px solid var(--input-border);
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+.search-field:focus-within {
+  border-color: var(--brand);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--brand) 18%, transparent);
+}
+
+/* Botón X para limpiar: aparece solo cuando hay texto escrito */
+.search-field__clear {
+  width: 24px;
+  height: 24px;
+  flex: none;
+  display: none;
+  place-items: center;
+  margin-right: -4px;
+  border-radius: 50%;
+  color: var(--surface);
+  background: var(--text-3);
+  transition: transform 0.15s;
+}
+.search-field__clear:active {
+  transform: scale(0.88);
+}
+.search-field__clear svg {
+  width: 14px;
+  height: 14px;
+  stroke-width: 2.6;
+}
+.search-field:has(input:not(:placeholder-shown)) .search-field__clear {
+  display: grid;
+}
+
+/* ---------------------------------------------------------------- Categorías */
+.categories {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+  margin-bottom: 22px;
+}
+.category {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--text-2);
+}
+.category__icon {
+  width: 60px;
+  height: 60px;
+  border-radius: 20px;
+  display: grid;
+  place-items: center;
+  color: var(--c);
+  background: color-mix(in srgb, var(--c) 13%, var(--surface));
+  transition: transform 0.15s;
+}
+.category:active .category__icon {
+  transform: scale(0.94);
+}
+.category__icon svg {
+  width: 26px;
+  height: 26px;
+}
+
+/* Inicio en horizontal: buscador a la izquierda, categorías compactas a la derecha */
+@container (min-width: 620px) {
+  .home-top {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 24px;
+    margin-bottom: 22px;
+  }
+  .home-top .search-field,
+  .home-top .categories {
+    margin-bottom: 0;
+  }
+  .home-top .categories {
+    grid-template-columns: repeat(4, 64px);
+    gap: 10px;
+  }
+  .home-top .category {
+    gap: 5px;
+    font-size: 11.5px;
+  }
+  .home-top .category__icon {
+    width: 46px;
+    height: 46px;
+    border-radius: 15px;
+  }
+  .home-top .category__icon svg {
+    width: 22px;
+    height: 22px;
+  }
+}
+
+/* ---------------------------------------------------------------- Banner promocional (carrusel) */
+/* Un mensaje por lámina: se lee de un vistazo y no compite con nada más */
+.promo-carousel {
+  margin-bottom: 26px;
+}
+.promo-track {
+  display: flex;
+  gap: 12px;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  /* espacio para la sombra de las láminas */
+  margin: -6px calc(var(--pad-r) * -1) 0 calc(var(--pad-l) * -1);
+  padding: 6px var(--pad-r) 22px var(--pad-l);
+  scroll-padding-inline: var(--pad-l) var(--pad-r);
+}
+.promo-track::-webkit-scrollbar {
+  display: none;
+}
+.promo {
+  position: relative;
+  flex: 0 0 100%;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
+  border-radius: var(--r-lg);
+  color: #fff;
+  background: linear-gradient(130deg, #062a65 0%, #0066ff 55%, #35adff 115%);
+  box-shadow: 0 18px 30px -18px rgba(0, 102, 255, 0.6);
+}
+/* Lámina de cuotas en verde (color de la web asociado a dinero y ahorro) */
+.promo--green {
+  background: linear-gradient(130deg, #034a32 0%, #07a26e 58%, #3fd49a 115%);
+  box-shadow: 0 18px 30px -18px rgba(7, 162, 110, 0.6);
+}
+.promo::before,
+.promo::after {
+  content: '';
+  position: absolute;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.12);
+}
+.promo::before {
+  width: 180px;
+  height: 180px;
+  right: -50px;
+  top: -70px;
+}
+.promo::after {
+  width: 110px;
+  height: 110px;
+  right: 40px;
+  bottom: -60px;
+}
+.promo > * {
+  position: relative;
+  z-index: 1;
+}
+.promo__main {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  /* Las láminas miden lo mismo (la más alta manda): el contenido va centrado en vertical */
+  justify-content: center;
+  padding: 20px;
+}
+.promo__eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  opacity: 0.9;
+}
+.promo__eyebrow svg {
+  width: 14px;
+  height: 14px;
+}
+.promo__title {
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 1.25;
+  margin: 6px 0 16px;
+  max-width: 260px;
+}
+/* Precio partido en cuotas: el número más grande de la lámina (se percibe más accesible) */
+.promo__installment {
+  font-size: 13px;
+  font-weight: 500;
+}
+.promo__installment strong {
+  margin-left: 4px;
+  font-size: 24px;
+  font-weight: 700;
+  letter-spacing: -0.5px;
+}
+.promo__installment span {
+  opacity: 0.85;
+}
+/* Franja de bancos en blanco (los logos son a color): da confianza */
+.promo__banks {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 20px;
+  background: #fff;
+}
+.promo__banks img {
+  height: 14px;
+  width: auto;
+  min-width: 0;
+}
+/* Indicadores */
+.promo-dots {
+  display: flex;
+  justify-content: center;
+  gap: 6px;
+  margin-top: -10px;
+}
+.promo-dots button {
+  width: 7px;
+  height: 7px;
+  padding: 0;
+  border-radius: 999px;
+  background: var(--input-border);
+  transition: width 0.3s var(--ease), background 0.3s;
+}
+.promo-dots button[aria-current='true'] {
+  width: 20px;
+  background: var(--brand);
+}
+@container (min-width: 620px) {
+  .promo__title {
+    max-width: none;
+  }
+  .promo__banks {
+    justify-content: flex-start;
+    gap: 28px;
+  }
+}
+
+/* ---------------------------------------------------------------- Botones */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 48px;
+  padding: 0 22px;
+  border-radius: 14px;
+  font-size: 16px;
+  font-weight: 600;
+  background: var(--brand);
+  color: var(--on-brand);
+  white-space: nowrap;
+  transition: transform 0.15s, filter 0.15s;
+}
+.btn:active {
+  transform: scale(0.97);
+  filter: brightness(0.95);
+}
+.btn svg {
+  width: 19px;
+  height: 19px;
+}
+.btn--sm {
+  height: 36px;
+  padding: 0 16px;
+  font-size: 14px;
+}
+.btn--light {
+  background: #fff;
+  color: #25282c;
+}
+.btn--block {
+  width: 100%;
+}
+.btn--danger {
+  background: color-mix(in srgb, var(--danger) 12%, var(--surface));
+  color: var(--danger);
+}
+
+.round-btn {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  color: #25282c;
+  background: rgba(255, 255, 255, 0.85);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.12);
+}
+.round-btn svg {
+  width: 21px;
+  height: 21px;
+}
+
+/* ---------------------------------------------------------------- Etiquetas */
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 26px;
+  padding: 0 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+  color: var(--text-2);
+  background: var(--surface-2);
+}
+.pill svg {
+  width: 13px;
+  height: 13px;
+}
+.pill--brand {
+  color: var(--brand-strong);
+  background: var(--brand-soft);
+}
+.pill--accent {
+  color: var(--accent);
+  background: var(--accent-soft);
+}
+[data-theme='dark'] .pill--accent {
+  color: var(--accent);
+}
+.pill--glass {
+  color: #fff;
+  background: rgba(255, 255, 255, 0.2);
+  backdrop-filter: blur(8px);
+}
+.tag {
+  display: inline-flex;
+  align-items: center;
+  height: 24px;
+  padding: 0 10px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.3px;
+  color: var(--brand-strong);
+  background: var(--brand-soft);
+}
+.tag--glass {
+  color: #fff;
+  background: rgba(0, 0, 0, 0.22);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+
+/* ---------------------------------------------------------------- Imagen / ilustración */
+.media {
+  position: relative;
+  overflow: hidden;
+  background:
+    var(--img, none) center / cover no-repeat,
+    radial-gradient(circle at 82% 12%, rgba(255, 255, 255, 0.38), transparent 42%),
+    linear-gradient(140deg, var(--c1, #8a94a3), var(--c2, #586374));
+}
+.media__art {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  width: 100%;
+  height: 62%;
+  pointer-events: none;
+}
+
+/* ---------------------------------------------------------------- Secciones */
+.section-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+}
+
+.h-scroll {
+  display: flex;
+  gap: 14px;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scroll-padding-inline: var(--pad-l) var(--pad-r);
+  margin: 0 calc(var(--pad-r) * -1) 24px calc(var(--pad-l) * -1);
+  padding: 2px var(--pad-r) 10px var(--pad-l);
+  scrollbar-width: none;
+}
+.h-scroll::-webkit-scrollbar {
+  display: none;
+}
+/* En la columna derecha de 2 columnas, el carrusel no sale a sangre */
+@container (min-width: 620px) {
+  .split__side .h-scroll {
+    margin-left: 0;
+    padding-left: 0;
+    scroll-padding-inline: 0;
+  }
+}
+
+/* ---------------------------------------------------------------- Tarjeta de destino */
+.dest-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border-radius: var(--r-lg);
+  background: var(--surface);
+  box-shadow: var(--shadow-1);
+  transition: transform 0.2s var(--ease);
+}
+.dest-card:active {
+  transform: scale(0.985);
+}
+.dest-card--scroll {
+  flex: none;
+  width: 232px;
+  scroll-snap-align: start;
+}
+.dest-card .media {
+  height: 148px;
+}
+.dest-card--grid .media {
+  height: 122px;
+}
+.dest-card .tag {
+  position: absolute;
+  left: 10px;
+  top: 10px;
+}
+.fav {
+  position: absolute;
+  z-index: 2;
+  right: 10px;
+  top: 10px;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  color: #fff;
+  background: rgba(0, 0, 0, 0.22);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  transition: transform 0.2s var(--ease);
+}
+.fav svg {
+  width: 19px;
+  height: 19px;
+}
+.fav:active {
+  transform: scale(0.85);
+}
+.fav.is-on {
+  color: var(--c-pink);
+  background: #fff;
+}
+.fav.is-on svg {
+  fill: currentColor;
+}
+.round-btn.fav {
+  position: static;
+  color: #25282c;
+  background: rgba(255, 255, 255, 0.85);
+}
+.round-btn.fav.is-on {
+  color: var(--c-pink);
+}
+
+.dest-card__body {
+  display: grid;
+  gap: 4px;
+  padding: 12px 14px 14px;
+}
+.dest-card__top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+.dest-card h3 {
+  font-size: 16.5px;
+  font-weight: 700;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.stretched::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+}
+.rating {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  font-size: 13px;
+  font-weight: 600;
+}
+.rating svg {
+  width: 14px;
+  height: 14px;
+  color: var(--star);
+}
+.dest-card__foot {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin-top: 6px;
+}
+.price {
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--brand);
+  display: grid;
+  line-height: 1.15;
+}
+.price small {
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--text-3);
+}
+.dest-card--grid .dest-card__foot .pill {
+  display: none;
+}
+
+/* ---------------------------------------------------------------- Tarjeta de paquete */
+.package-card .dest-card__body {
+  gap: 3px;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+.package-card__meta {
+  font-size: 12.5px;
+  color: var(--text-2);
+}
+.package-card__includes {
+  font-size: 12px;
+  line-height: 1.35;
+  color: var(--text-3);
+}
+.package-card__foot {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 6px;
+  margin-top: auto;
+  padding-top: 10px;
+  border-top: 1px solid var(--surface-2);
+}
+.package-card .dest-card__body > .package-card__foot {
+  margin-top: 8px;
+}
+.package-card__old {
+  font-size: 11.5px;
+  color: var(--text-3);
+}
+/* Descuento: único acento de color en la tarjeta, como en la web */
+.deal {
+  flex: none;
+  padding: 3px 7px;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--danger);
+  background: color-mix(in srgb, var(--danger) 12%, transparent);
+}
+
+/* ---------------------------------------------------------------- Tarjeta de oferta de vuelo */
+.flight-card .media {
+  height: 140px;
+}
+.flight-card .dest-card__body {
+  gap: 2px;
+}
+.flight-card .muted svg.flight-card__plane {
+  transform: rotate(45deg);
+}
+.flight-card__airline {
+  font-size: 12.5px;
+  color: var(--text-2);
+}
+.flight-card .dest-card__foot {
+  margin-top: 8px;
+}
+.flight-card__dates {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px solid var(--surface-2);
+  font-size: 12px;
+  color: var(--text-3);
+}
+.flight-card__dates svg {
+  width: 14px;
+  height: 14px;
+}
+
+.grid-dest {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(148px, 1fr));
+  gap: 14px;
+}
+@container (min-width: 620px) {
+  .grid-dest {
+    grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+  }
+  .dest-card--grid .dest-card__foot .pill {
+    display: inline-flex;
+  }
+}
+.empty {
+  padding: 40px 0;
+  text-align: center;
+  color: var(--text-3);
+}
+
+/* ---------------------------------------------------------------- Tarjeta de lista */
+.list-card {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 12px;
+  border-radius: var(--r-lg);
+  background: var(--surface);
+  box-shadow: var(--shadow-1);
+}
+.list-card__media {
+  width: 60px;
+  height: 60px;
+  flex: none;
+  border-radius: 14px;
+}
+.list-card__body {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  gap: 3px;
+}
+.list-card__body strong {
+  font-size: 15.5px;
+}
+.list-card__chevron {
+  width: 20px;
+  height: 20px;
+  color: var(--text-3);
+}
+
+/* ---------------------------------------------------------------- Chips de filtro */
+.chips {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  margin: 0 calc(var(--pad-r) * -1) 18px calc(var(--pad-l) * -1);
+  padding: 0 var(--pad-r) 2px var(--pad-l);
+  scrollbar-width: none;
+}
+.chips::-webkit-scrollbar {
+  display: none;
+}
+.chip {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 36px;
+  padding: 0 16px;
+  border-radius: 999px;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--text-2);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  transition: background 0.2s, color 0.2s;
+}
+.chip.is-active {
+  color: var(--on-brand);
+  background: var(--brand);
+  border-color: transparent;
+  box-shadow: 0 8px 18px -6px rgba(0, 102, 255, 0.45);
+}
+.chip__check {
+  width: 16px;
+  height: 16px;
+  display: none;
+}
+
+/* ---------------------------------------------------------------- Control segmentado */
+.segmented {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  padding: 3px;
+  margin-bottom: 20px;
+  border-radius: 11px;
+  background: var(--surface-3);
+}
+.segmented button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 34px;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text-2);
+  transition: background 0.2s, color 0.2s;
+}
+.segmented button[aria-selected='true'] {
+  color: var(--text);
+  background: var(--surface);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.1);
+}
+.seg-check {
+  width: 17px;
+  height: 17px;
+}
+.segmented button[aria-selected='false'] .seg-check {
+  display: none;
+}
+
+/* ---------------------------------------------------------------- Boleto */
+.ticket {
+  position: relative;
+  border-radius: var(--r-lg);
+  background: var(--surface);
+  box-shadow: var(--shadow-1);
+  margin-bottom: 26px;
+}
+.ticket__head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 18px;
+  border-radius: var(--r-lg) var(--r-lg) 0 0;
+  color: #fff;
+  background:
+    radial-gradient(circle at 90% 0%, rgba(255, 255, 255, 0.3), transparent 45%),
+    linear-gradient(135deg, #f2a93b, #b4541a);
+}
+/* Cabecera con foto: oscurecida para que el texto blanco se lea bien */
+.ticket__head.has-img {
+  background:
+    linear-gradient(180deg, rgba(7, 10, 13, 0.55), rgba(7, 10, 13, 0.25) 70%),
+    var(--img) center 35% / cover no-repeat,
+    #b4541a;
+}
+.ticket__eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.6px;
+  opacity: 0.9;
+}
+.ticket__eyebrow::before {
+  content: '';
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #b9f6ca;
+}
+.ticket__title {
+  font-size: 20px;
+  font-weight: 700;
+  margin: 4px 0 2px;
+}
+.ticket__sub {
+  font-size: 13.5px;
+  opacity: 0.9;
+}
+.ticket__route {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 12px;
+  padding: 20px 18px 16px;
+}
+.ticket__route > div:not(.ticket__line) {
+  display: grid;
+  gap: 1px;
+}
+.ticket__route strong {
+  font-size: 26px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+}
+.ticket__route span,
+.ticket__route time {
+  font-size: 13px;
+  color: var(--text-2);
+}
+.ticket__route time {
+  font-weight: 600;
+  color: var(--text);
+}
+.ticket__line {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--brand);
+}
+.ticket__dash {
+  flex: 1;
+  border-top: 2px dashed var(--surface-3);
+}
+.ticket__plane {
+  width: 22px;
+  height: 22px;
+  transform: rotate(90deg);
+}
+.ticket__line small {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 22px;
+  text-align: center;
+  font-size: 11px;
+  color: var(--text-3);
+  white-space: nowrap;
+}
+.ticket__cut {
+  position: relative;
+  height: 0;
+  margin: 0 18px;
+  border-top: 2px dashed var(--surface-3);
+}
+.ticket__cut::before,
+.ticket__cut::after {
+  content: '';
+  position: absolute;
+  top: -12px;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--bg);
+}
+.ticket__cut::before {
+  left: -30px;
+}
+.ticket__cut::after {
+  right: -30px;
+}
+.ticket__meta {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  padding: 16px 18px 18px;
+}
+.ticket__meta dt {
+  font-size: 11.5px;
+  color: var(--text-3);
+  font-weight: 500;
+}
+.ticket__meta dd {
+  font-size: 14px;
+  font-weight: 700;
+}
+
+/* ---------------------------------------------------------------- Línea de tiempo */
+.timeline {
+  display: grid;
+  gap: 0;
+  margin-bottom: 20px;
+}
+.timeline li {
+  position: relative;
+  display: flex;
+  gap: 14px;
+  padding-bottom: 18px;
+}
+.timeline li:not(:last-child)::before {
+  content: '';
+  position: absolute;
+  left: 19px;
+  top: 42px;
+  bottom: 2px;
+  width: 2px;
+  border-radius: 2px;
+  background: var(--surface-3);
+}
+.timeline__dot {
+  width: 40px;
+  height: 40px;
+  flex: none;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  color: var(--brand);
+  background: var(--brand-soft);
+}
+.timeline__dot svg {
+  width: 19px;
+  height: 19px;
+}
+.timeline strong {
+  display: block;
+  font-size: 15px;
+  padding-top: 2px;
+}
+
+/* ---------------------------------------------------------------- Botón flotante (Android) */
+.fab {
+  position: sticky;
+  bottom: 4px;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: max-content;
+  height: 56px;
+  margin: 8px 0 0 auto;
+  padding: 0 20px 0 16px;
+  border-radius: 16px;
+  font-weight: 600;
+  font-size: 15px;
+  color: var(--brand-strong);
+  background: var(--brand-soft);
+  box-shadow: 0 6px 16px -4px rgba(0, 0, 0, 0.25);
+}
+.fab svg {
+  width: 22px;
+  height: 22px;
+}
+
+/* ---------------------------------------------------------------- Detalle de destino */
+.detail {
+  min-height: 100%;
+}
+.detail__hero {
+  height: calc(var(--sat) + 290px);
+  display: flex;
+  flex-direction: column;
+}
+.detail__hero .media__art {
+  height: 55%;
+}
+.detail__actions {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  justify-content: space-between;
+  padding: calc(var(--sat) + 10px) var(--pad-r) 0 var(--pad-l);
+}
+.detail__actions-right {
+  display: flex;
+  gap: 10px;
+}
+.detail__body {
+  position: relative;
+  margin-top: -26px;
+  padding: 24px var(--pad-r) var(--pad-b) var(--pad-l);
+  border-radius: 26px 26px 0 0;
+  background: var(--bg);
+}
+.detail__title {
+  display: grid;
+  gap: 6px;
+  justify-items: start;
+  margin-bottom: 18px;
+}
+.facts {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  margin-bottom: 18px;
+  padding: 14px 0;
+  border-radius: var(--r-md);
+  background: var(--surface);
+  box-shadow: var(--shadow-1);
+}
+.facts > div {
+  display: grid;
+  gap: 4px;
+  justify-items: center;
+  text-align: center;
+}
+.facts > div + div {
+  border-left: 1px solid var(--line);
+}
+.facts dt {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 12px;
+  color: var(--text-3);
+}
+.facts dt svg {
+  width: 14px;
+  height: 14px;
+}
+.facts dt .i-star {
+  color: var(--star);
+}
+.facts dd {
+  font-size: 14px;
+  font-weight: 700;
+}
+.detail__desc {
+  color: var(--text-2);
+  font-size: 15px;
+  line-height: 1.55;
+  margin-bottom: 22px;
+}
+.includes {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-bottom: 22px;
+}
+.includes li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px;
+  font-size: 13.5px;
+  font-weight: 500;
+  border-radius: var(--r-md);
+  background: var(--surface);
+}
+.includes__icon {
+  width: 34px;
+  height: 34px;
+  flex: none;
+  border-radius: 10px;
+  display: grid;
+  place-items: center;
+  color: var(--brand);
+  background: var(--brand-soft);
+}
+.includes__icon svg {
+  width: 18px;
+  height: 18px;
+}
+.cta-bar {
+  position: sticky;
+  bottom: 12px;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 12px 12px 18px;
+  border-radius: var(--r-lg);
+  background: color-mix(in srgb, var(--surface) 88%, transparent);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  box-shadow: var(--shadow-2);
+}
+.cta-bar__price {
+  display: grid;
+  line-height: 1.2;
+}
+.cta-bar__price strong {
+  font-size: 21px;
+  color: var(--brand);
+}
+.cta-bar__price .muted {
+  font-size: 11.5px;
+}
+
+/* Detalle en horizontal: imagen a la izquierda, información a la derecha */
+@container (min-width: 620px) {
+  .detail {
+    display: grid;
+    grid-template-columns: 42% minmax(0, 1fr);
+    height: 100%;
+  }
+  .detail__hero {
+    height: 100%;
+  }
+  .detail__body {
+    margin-top: 0;
+    border-radius: 0;
+    overflow-y: auto;
+    padding-top: calc(var(--sat) + 22px);
+    padding-left: 28px;
+    scrollbar-width: none;
+  }
+}
+
+/* ---------------------------------------------------------------- Perfil */
+.profile {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin: 8px 0 20px;
+}
+.avatar {
+  width: 76px;
+  height: 76px;
+  flex: none;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: 26px;
+  font-weight: 700;
+  color: #fff;
+  /* Mismo degradado azul del banner de Inicio */
+  background: linear-gradient(130deg, #062a65 0%, #0066ff 55%, #35adff 115%);
+  box-shadow: 0 0 0 4px var(--surface), var(--shadow-2);
+}
+.profile__info {
+  display: grid;
+  gap: 4px;
+  justify-items: start;
+  min-width: 0;
+}
+.profile__name {
+  font-size: 23px;
+  font-weight: 700;
+}
+.stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  margin-bottom: 24px;
+  padding: 16px 0;
+  border-radius: var(--r-lg);
+  background: var(--surface);
+  box-shadow: var(--shadow-1);
+}
+.stats > div {
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+}
+.stats > div + div {
+  border-left: 1px solid var(--line);
+}
+.stats strong {
+  font-size: 21px;
+  font-weight: 700;
+  color: var(--brand);
+}
+.stats span {
+  font-size: 12.5px;
+  color: var(--text-2);
+}
+
+/* ---------------------------------------------------------------- Listas de ajustes */
+.group {
+  margin-bottom: 22px;
+}
+.group__title {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-3);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  margin: 0 4px 8px;
+}
+.list {
+  overflow: hidden;
+  border-radius: var(--r-md);
+  background: var(--surface);
+  box-shadow: var(--shadow-1);
+}
+.row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 52px;
+  padding: 0 14px;
+  cursor: pointer;
+}
+.row:active {
+  background: var(--surface-2);
+}
+.list li + li .row::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: 56px;
+  border-top: 1px solid var(--line);
+}
+.row__icon {
+  width: 30px;
+  height: 30px;
+  flex: none;
+  border-radius: 8px;
+  display: grid;
+  place-items: center;
+  color: #fff;
+  background: var(--c);
+}
+.row__icon svg {
+  width: 18px;
+  height: 18px;
+}
+.row__label {
+  flex: 1;
+  min-width: 0;
+  font-size: 15.5px;
+}
+.row__value {
+  font-size: 14px;
+  color: var(--text-3);
+}
+.row__chevron {
+  width: 18px;
+  height: 18px;
+  color: var(--text-3);
+}
+.version {
+  margin: 16px 0 4px;
+  text-align: center;
+  font-size: 12px;
+  color: var(--text-3);
+}
+
+/* ---------------------------------------------------------------- Interruptor */
+.switch {
+  position: relative;
+  flex: none;
+  width: 51px;
+  height: 31px;
+}
+.switch input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  margin: 0;
+  cursor: pointer;
+}
+.switch span {
+  position: absolute;
+  inset: 0;
+  border-radius: 999px;
+  background: var(--surface-3);
+  transition: background 0.25s;
+  pointer-events: none;
+}
+.switch span::after {
+  content: '';
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 27px;
+  height: 27px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
+  transition: transform 0.25s var(--ease), width 0.25s, height 0.25s, top 0.25s, left 0.25s, background 0.25s;
+}
+.switch input:checked + span {
+  background: var(--success);
+}
+.switch input:checked + span::after {
+  transform: translateX(20px);
+}

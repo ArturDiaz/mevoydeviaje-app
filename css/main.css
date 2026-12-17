@@ -1,0 +1,14 @@
+/* Hoja principal: importa el resto en orden (Vite las une en un solo archivo al publicar) */
+@import './base.css';
+@import './device-frame.css';
+@import './layout.css';
+@import './components.css';
+@import './forms.css';
+@import './results.css';
+@import './platform-ios.css';
+@import './platform-android.css';
+
+/* Grosor de trazo de iconos según plataforma */
+svg.i[stroke='currentColor'] {
+  stroke-width: var(--icon-stroke);
+}

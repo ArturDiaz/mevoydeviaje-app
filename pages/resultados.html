@@ -1,0 +1,37 @@
+<!-- Resultados de búsqueda de vuelos. La búsqueda llega en la URL (la arma pages/vuelos.js):
+     #/resultados?trip=round&legs=LIM-MIA-2026-12-22_MIA-LIM-2026-12-29&adt=2&chd=0&inf=0&cabin=economy -->
+<section class="page" data-tab="inicio" data-title="Resultados" data-flush data-fullscreen>
+  <header class="app-bar">
+    <a class="app-bar__back" href="#/vuelos" data-back="#/vuelos" aria-label="Volver al buscador">
+      <i data-icon="chevron-left" class="only-ios"></i>
+      <i data-icon="arrow-left" class="only-android"></i>
+    </a>
+    <!-- Resumen de la búsqueda: al tocarlo se vuelve al buscador para editarla -->
+    <a class="res-summary" href="#/vuelos" data-back="#/vuelos" aria-label="Editar búsqueda">
+      <span class="res-summary__text">
+        <h1 class="res-summary__route" id="route"></h1>
+        <span class="res-summary__meta" id="meta"></span>
+      </span>
+      <span class="res-summary__edit">Editar</span>
+    </a>
+  </header>
+
+  <!-- Fechas cercanas (precio más bajo de cada día) + "Filtros" fijo a la derecha.
+       El orden (Recomendado / Más barato / Más rápido) está dentro de Filtros. -->
+  <div class="res-toolbar">
+    <div class="res-dates" id="dates" role="tablist" aria-label="Fechas cercanas"></div>
+    <button type="button" class="res-filter" id="open-filters">
+      <i data-icon="sliders"></i>Filtros<span class="res-filter__badge" id="filter-badge" hidden></span>
+    </button>
+  </div>
+
+  <div class="res-body">
+    <p class="res-count" id="count" aria-live="polite">Buscando los mejores precios…</p>
+    <div class="res-list" id="list"></div>
+    <div class="empty" id="empty" hidden>
+      <p>No hay vuelos con estos filtros.</p>
+      <button type="button" class="btn btn--sm btn--ghost" id="clear-filters">Quitar filtros</button>
+    </div>
+    <p class="res-legal" id="legal" hidden>Precios en dólares, con impuestos y tasas incluidos. Sujetos a disponibilidad.</p>
+  </div>
+</section>

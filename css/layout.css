@@ -1,0 +1,195 @@
+/* =====================================================================
+   layout.css — Estructura de la app dentro de la pantalla
+   Áreas seguras (notch, barra de estado, barra de gestos):
+     --sat (arriba) · --sab (abajo) · --sal (izquierda) · --sar (derecha)
+   En el celular real vienen de env(safe-area-inset-*);
+   en el marco se simulan según el equipo y la orientación.
+   ===================================================================== */
+
+.screen {
+  --sat: 0px;
+  --sab: 0px;
+  --sal: 0px;
+  --sar: 0px;
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-ui);
+  font-size: 15px;
+  line-height: 1.4;
+  -webkit-tap-highlight-color: transparent;
+  transition: background-color 0.3s;
+}
+
+/* Áreas seguras reales */
+html.is-native .screen {
+  --sat: env(safe-area-inset-top, 0px);
+  --sab: env(safe-area-inset-bottom, 0px);
+  --sal: env(safe-area-inset-left, 0px);
+  --sar: env(safe-area-inset-right, 0px);
+}
+
+/* Áreas seguras simuladas */
+html.is-framed[data-platform='ios'][data-orientation='portrait'] .screen {
+  --sat: 59px;
+  --sab: 34px;
+}
+html.is-framed[data-platform='ios'][data-orientation='landscape'] .screen {
+  --sal: 59px;
+  --sar: 59px;
+  --sab: 21px;
+}
+html.is-framed[data-platform='android'][data-orientation='portrait'] .screen {
+  --sat: 40px;
+  --sab: 20px;
+}
+html.is-framed[data-platform='android'][data-orientation='landscape'] .screen {
+  --sat: 28px;
+  --sab: 14px;
+  --sal: 34px;
+}
+
+/* ---------------------------------------------------------------- Rejilla principal */
+.app {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr) auto;
+  grid-template-areas: 'view' 'nav';
+}
+
+.view {
+  /* Márgenes internos: los usan las páginas para elementos "a sangre" */
+  --pad-t: calc(var(--sat) + 12px);
+  --pad-l: calc(var(--sal) + 20px);
+  --pad-r: calc(var(--sar) + 20px);
+  --pad-b: 28px;
+
+  grid-area: view;
+  position: relative;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+  container-type: inline-size;
+  padding: var(--pad-t) var(--pad-r) var(--pad-b) var(--pad-l);
+}
+.view::-webkit-scrollbar {
+  display: none;
+}
+.view--flush {
+  padding: 0;
+}
+
+/* Android horizontal: navigation rail a la izquierda (guía Material 3) */
+html[data-platform='android'][data-orientation='landscape'] .app {
+  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
+  grid-template-areas: 'nav view';
+}
+html[data-platform='android'][data-orientation='landscape'] .view {
+  --pad-l: 24px;
+  --pad-r: calc(var(--sar) + 24px);
+  --pad-b: calc(var(--sab) + 20px);
+}
+
+/* Pantallas completas (formularios): sin barra de pestañas */
+.screen:has(.page[data-fullscreen]) .tab-bar {
+  display: none;
+}
+.screen:has(.page[data-fullscreen]) .view {
+  --pad-l: calc(var(--sal) + 20px);
+  --pad-b: calc(var(--sab) + 16px);
+}
+
+/* Animación de entrada de cada página */
+.view--enter > .page {
+  animation: page-in 0.32s var(--ease) both;
+}
+@keyframes page-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+/* ---------------------------------------------------------------- Barra de estado */
+.status-bar {
+  position: absolute;
+  z-index: 30;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: var(--sat);
+  pointer-events: none;
+  color: var(--text);
+  background: color-mix(in srgb, var(--bg) 80%, transparent);
+  backdrop-filter: blur(18px) saturate(1.6);
+  -webkit-backdrop-filter: blur(18px) saturate(1.6);
+  font-variant-numeric: tabular-nums;
+  transition: background-color 0.3s, color 0.3s;
+}
+html.is-native .status-bar > * {
+  display: none; /* en el celular real la dibuja el sistema */
+}
+.status-bar .sb-icons {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.status-bar svg {
+  height: 12px;
+  width: auto;
+  fill: currentColor;
+}
+
+/* Páginas con imagen a sangre (detalle): barra de estado transparente */
+.screen:has(.page[data-hero]) .status-bar {
+  background: transparent;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  color: #fff;
+}
+
+/* ---------------------------------------------------------------- Barra de pestañas */
+.tab-bar {
+  grid-area: nav;
+  position: relative;
+  z-index: 20;
+  display: flex;
+  justify-content: space-around;
+  align-items: stretch;
+  padding: 0 var(--sar) var(--sab) var(--sal);
+  user-select: none;
+  -webkit-user-select: none;
+  transition: background-color 0.3s;
+}
+.tab {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  color: var(--text-3);
+  transition: color 0.2s;
+}
+.tab.is-active {
+  color: var(--brand);
+}
+.tab__icon {
+  display: grid;
+  place-items: center;
+}
+.tab__icon svg {
+  width: 24px;
+  height: 24px;
+}
+.tab__label {
+  white-space: nowrap;
+}
+.tab:active .tab__icon {
+  transform: scale(0.92);
+}

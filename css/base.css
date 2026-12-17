@@ -1,0 +1,162 @@
+/* =====================================================================
+   base.css — Reset y variables de diseño (colores, radios, sombras)
+   Cambia aquí los colores de marca y se actualiza toda la app.
+   ===================================================================== */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  height: 100%;
+}
+
+body {
+  font-family: var(--font-ui);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  -webkit-text-size-adjust: 100%;
+  text-rendering: optimizeLegibility;
+}
+
+img,
+svg {
+  display: block;
+  max-width: 100%;
+}
+a {
+  color: inherit;
+  text-decoration: none;
+}
+button,
+input {
+  font: inherit;
+  color: inherit;
+}
+button {
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+}
+h1, h2, h3, h4, p, dl, dd, figure {
+  margin: 0;
+}
+ul,
+ol {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+[hidden] {
+  display: none !important;
+}
+
+/*
+  Paleta oficial de mevoydeviaje.com (tomada de la web, Replica-MVDV/css/styles.css)
+  · Azul principal  #0066ff  (escala 50 → 950: #ebf7ff #d1ebff #aedeff #76cbff #35adff
+                               #078aff #0075ff #0068ff #0052d7 #003f9b #062a65)
+  · Azul del logo   #044793
+  · Rosa            #fd009e   · Verde   #07a26e   · Naranja #ed8937
+  · Violeta         #7c3aed   · Cian    #1794e0   · Rojo    #d92020
+  · Grises          #fafafa #f3f4f6 #e2e5e9 #d1d5db #9aa4b1 #6a7481 #4b5562 #3a424b #25282c #1a1e23 #070a0d
+*/
+:root {
+  /* Marca */
+  --brand: #0066ff;
+  --brand-strong: #003f9b;
+  --brand-soft: #d1ebff;
+  --brand-logo: #044793;
+  --accent: #fd009e;
+  --accent-soft: #ffe3f9;
+
+  /* Colores de apoyo (iconos, categorías, etiquetas) */
+  --c-green: #07a26e;
+  --c-orange: #ed8937;
+  --c-violet: #7c3aed;
+  --c-cyan: #1794e0;
+  --c-pink: #fd009e;
+
+  /* Estados */
+  --success: #07a26e;
+  --danger: #d92020;
+  --star: #ed8937;
+
+  /* Superficies y texto */
+  --bg: #f9fbff;
+  --surface: #ffffff;
+  --surface-2: #eceef5;
+  --surface-3: #e2e5e9;
+  --text: #25282c;
+  --text-2: #4b5562;
+  --text-3: #9aa4b1;
+  --line: rgba(0, 102, 255, 0.08);
+  --input-border: #c3c9d1; /* borde de campos de texto, contraste suficiente sobre blanco */
+  --on-brand: #ffffff;
+
+  /* Sombras teñidas de azul, como en la web */
+  --shadow-1: 0 0 0 1px rgba(0, 102, 255, 0.05), 0 8px 20px -12px rgba(0, 102, 255, 0.22);
+  --shadow-2: 0 25px 40px -18px rgba(0, 102, 255, 0.28), 0 0 0 1px rgba(0, 102, 255, 0.08);
+
+  /* Forma */
+  --r-sm: 10px;
+  --r-md: 14px;
+  --r-lg: 20px;
+  --r-xl: 28px;
+
+  /* Poppins: tipografía de mevoydeviaje.com (pesos 400, 500, 600 y 700) */
+  --font-ui: 'Poppins', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --icon-stroke: 1.8;
+  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+/* Tema oscuro: la web no tiene uno; es una propuesta con la misma escala de azules y grises */
+[data-theme='dark'] {
+  color-scheme: dark;
+  --brand: #35adff;
+  --brand-strong: #aedeff;
+  --brand-soft: #062a65;
+  --brand-logo: #ffffff;
+  --accent: #ff4dbd;
+  --accent-soft: #3d0b2c;
+
+  --c-green: #34c98f;
+  --c-orange: #f4ba7d;
+  --c-violet: #a78bfa;
+  --c-cyan: #4ab2f1;
+  --c-pink: #ff6fcb;
+
+  --success: #34c98f;
+  --danger: #fd6b6b;
+  --star: #f4ba7d;
+
+  --bg: #070a0d;
+  --surface: #1a1e23;
+  --surface-2: #25282c;
+  --surface-3: #3a424b;
+  --text: #f3f4f6;
+  --text-2: #9aa4b1;
+  --text-3: #6a7481;
+  --line: rgba(255, 255, 255, 0.08);
+  --input-border: #4b5562;
+  --on-brand: #00132f;
+
+  --shadow-1: 0 1px 2px rgba(0, 0, 0, 0.4);
+  --shadow-2: 0 25px 40px -18px rgba(0, 0, 0, 0.7);
+}
+
+/* Logo: versión azul en tema claro, versión blanca en tema oscuro */
+[data-theme='dark'] .logo-light,
+:root:not([data-theme='dark']) .logo-dark {
+  display: none;
+}
+
+/* Utilidades por plataforma: muestra un elemento solo en iOS o solo en Android */
+[data-platform='android'] .only-ios,
+[data-platform='ios'] .only-android {
+  display: none !important;
+}

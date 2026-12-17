@@ -1,0 +1,108 @@
+/* =====================================================================
+   platform-ios.css — Ajustes con el estilo de iOS (Human Interface Guidelines)
+   Se aplica cuando <html data-platform="ios">
+   ===================================================================== */
+
+[data-platform='ios'] .screen {
+  --icon-stroke: 1.8;
+}
+
+/* Títulos grandes (Large Title) */
+[data-platform='ios'] .page-title {
+  font-size: 29px;
+  font-weight: 600;
+  letter-spacing: -0.3px;
+}
+[data-platform='ios'] .section-title {
+  font-size: 18px;
+  font-weight: 600;
+  letter-spacing: -0.2px;
+}
+
+/* ---------------------------------------------------------------- Barra de estado simulada */
+html.is-framed[data-platform='ios'] .status-bar {
+  display: grid;
+  grid-template-columns: 1fr 124px 1fr;
+  align-items: start;
+  padding-top: 19px;
+  font-size: 16.5px;
+  font-weight: 600;
+  letter-spacing: -0.2px;
+}
+html.is-framed[data-platform='ios'] .status-bar .sb-time {
+  justify-self: center;
+  padding-left: 14px;
+  line-height: 20px;
+}
+html.is-framed[data-platform='ios'] .status-bar .sb-icons {
+  justify-self: center;
+  padding-right: 10px;
+  height: 20px;
+}
+html.is-framed[data-platform='ios'] .sb-battery {
+  height: 13px;
+}
+/* En horizontal iOS oculta la barra de estado */
+html[data-platform='ios'][data-orientation='landscape'] .status-bar {
+  display: none;
+}
+
+/* ---------------------------------------------------------------- Tab bar */
+[data-platform='ios'] .tab-bar {
+  min-height: calc(50px + var(--sab));
+  padding-top: 7px;
+  background: color-mix(in srgb, var(--surface) 82%, transparent);
+  backdrop-filter: blur(22px) saturate(1.8);
+  -webkit-backdrop-filter: blur(22px) saturate(1.8);
+  border-top: 0.5px solid var(--line);
+}
+[data-platform='ios'] .tab {
+  gap: 2px;
+  justify-content: flex-start;
+}
+[data-platform='ios'] .tab__icon svg {
+  width: 26px;
+  height: 26px;
+}
+[data-platform='ios'] .tab__label {
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.1px;
+}
+
+/* Horizontal: tab bar compacta, icono y texto lado a lado */
+[data-platform='ios'][data-orientation='landscape'] .tab-bar {
+  min-height: calc(40px + var(--sab));
+  padding-top: 6px;
+  justify-content: center;
+  gap: 36px;
+}
+[data-platform='ios'][data-orientation='landscape'] .tab {
+  flex: none;
+  flex-direction: row;
+  gap: 7px;
+}
+[data-platform='ios'][data-orientation='landscape'] .tab__icon svg {
+  width: 22px;
+  height: 22px;
+}
+[data-platform='ios'][data-orientation='landscape'] .tab__label {
+  font-size: 13px;
+  font-weight: 500;
+}
+
+/* ---------------------------------------------------------------- Componentes */
+[data-platform='ios'] .search-field {
+  height: 44px;
+  border-radius: 12px;
+}
+[data-platform='ios'] .btn {
+  border-radius: 14px;
+}
+[data-platform='ios'] .list {
+  border-radius: 12px;
+}
+[data-platform='ios'] .group__title {
+  font-weight: 500;
+  margin-left: 16px;
+}

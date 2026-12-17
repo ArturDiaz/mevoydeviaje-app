@@ -1,0 +1,89 @@
+<section class="page" data-tab="inicio" data-title="Buscar vuelos" data-flush data-fullscreen>
+  <header class="app-bar">
+    <a class="app-bar__back" href="#/inicio" data-back="#/inicio" aria-label="Volver">
+      <i data-icon="chevron-left" class="only-ios"></i>
+      <i data-icon="arrow-left" class="only-android"></i>
+    </a>
+    <h1 class="app-bar__title">Buscar vuelos</h1>
+  </header>
+
+  <form class="form" id="flight-form" novalidate>
+    <div class="segmented" role="tablist" aria-label="Tipo de viaje">
+      <button type="button" role="tab" aria-selected="true" data-trip="round">
+        <i data-icon="check" class="only-android seg-check"></i>Ida y vuelta
+      </button>
+      <button type="button" role="tab" aria-selected="false" data-trip="oneway">
+        <i data-icon="check" class="only-android seg-check"></i>Solo ida
+      </button>
+      <button type="button" role="tab" aria-selected="false" data-trip="multi">
+        <i data-icon="check" class="only-android seg-check"></i>Multidestino
+      </button>
+    </div>
+
+    <div class="form__grid">
+      <!-- Multidestino: tramos (los arma vuelos.js) -->
+      <div class="legs" id="legs" data-mode="multi"></div>
+
+      <div class="form__col" data-mode="simple">
+        <div class="route">
+          <button type="button" class="field" data-pick="origin">
+            <span class="field__icon"><i data-icon="plane" class="takeoff"></i></span>
+            <span class="field__text">
+              <span class="field__label">Origen</span>
+              <span class="field__value" data-value="origin"></span>
+              <span class="field__sub" data-sub="origin"></span>
+            </span>
+          </button>
+          <button type="button" class="field" data-pick="destination">
+            <span class="field__icon"><i data-icon="plane" class="landing"></i></span>
+            <span class="field__text">
+              <span class="field__label">Destino</span>
+              <span class="field__value" data-value="destination"></span>
+              <span class="field__sub" data-sub="destination"></span>
+            </span>
+          </button>
+          <button type="button" class="route__swap" id="swap" aria-label="Invertir origen y destino">
+            <i data-icon="swap"></i>
+          </button>
+        </div>
+      </div>
+
+      <div class="form__col">
+        <div class="dates" data-mode="simple">
+          <button type="button" class="field" data-pick="depart">
+            <span class="field__icon"><i data-icon="calendar"></i></span>
+            <span class="field__text">
+              <span class="field__label">Ida</span>
+              <span class="field__value" data-value="depart"></span>
+            </span>
+          </button>
+          <button type="button" class="field" data-pick="return">
+            <span class="field__icon"><i data-icon="calendar"></i></span>
+            <span class="field__text">
+              <span class="field__label">Regreso</span>
+              <span class="field__value" data-value="return"></span>
+            </span>
+          </button>
+        </div>
+
+        <button type="button" class="field" data-pick="passengers">
+          <span class="field__icon"><i data-icon="users"></i></span>
+          <span class="field__text">
+            <span class="field__label">Pasajeros y cabina</span>
+            <span class="field__value" data-value="passengers"></span>
+          </span>
+          <i data-icon="chevron" class="row__chevron"></i>
+        </button>
+      </div>
+    </div>
+
+    <p class="form__section-title">Búsquedas recientes</p>
+    <div class="recent" id="recent"></div>
+
+    <div class="form-actions">
+      <button type="submit" class="btn btn--block btn--lg" id="submit">
+        <i data-icon="search"></i>Buscar vuelos
+      </button>
+    </div>
+  </form>
+</section>

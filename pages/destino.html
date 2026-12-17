@@ -1,0 +1,47 @@
+<section class="page detail" data-tab="explorar" data-title="Destino" data-flush data-hero>
+  <div class="detail__hero media" id="hero">
+    <div class="detail__actions">
+      <a class="round-btn" href="#/explorar" data-back="#/explorar" aria-label="Volver">
+        <i data-icon="chevron-left" class="only-ios"></i>
+        <i data-icon="arrow-left" class="only-android"></i>
+      </a>
+      <div class="detail__actions-right">
+        <button type="button" class="round-btn" aria-label="Compartir"><i data-icon="share"></i></button>
+        <span id="fav-slot"></span>
+      </div>
+    </div>
+  </div>
+
+  <div class="detail__body">
+    <div class="detail__title">
+      <span class="tag" id="d-tag"></span>
+      <h1 class="page-title" id="d-name"></h1>
+      <p class="muted with-icon"><i data-icon="pin"></i><span id="d-country"></span></p>
+    </div>
+
+    <dl class="facts">
+      <div><dt><i data-icon="star"></i>Valoración</dt><dd id="d-rating"></dd></div>
+      <div><dt><i data-icon="clock"></i>Duración</dt><dd id="d-duration"></dd></div>
+      <div><dt><i data-icon="users"></i>Grupo</dt><dd>2 – 12</dd></div>
+    </dl>
+
+    <p class="detail__desc" id="d-desc"></p>
+
+    <h2 class="section-title">El paquete incluye</h2>
+    <ul class="includes">
+      <li><span class="includes__icon"><i data-icon="plane"></i></span>Vuelo ida y vuelta</li>
+      <li><span class="includes__icon"><i data-icon="bed"></i></span>Hotel con desayuno</li>
+      <li><span class="includes__icon"><i data-icon="bus"></i></span>Traslados</li>
+      <li><span class="includes__icon"><i data-icon="shield"></i></span>Asistencia al viajero</li>
+    </ul>
+
+    <div class="cta-bar">
+      <div class="cta-bar__price">
+        <span class="muted">Desde</span>
+        <strong id="d-price"></strong>
+        <span class="muted">por persona</span>
+      </div>
+      <a class="btn" href="#/viajes">Reservar</a>
+    </div>
+  </div>
+</section>

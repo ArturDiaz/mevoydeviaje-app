@@ -1,0 +1,98 @@
+<section class="page" data-tab="inicio" data-title="Inicio">
+  <header class="topbar">
+    <!-- Logo + logo de soporte (Continental Travel), como en mevoydeviaje.com en móvil -->
+    <a class="brand" href="#/inicio">
+      <img class="brand__wordmark logo-light" src="img/logo-mevoydeviaje-2026.png" alt="mevoydeviaje.com" />
+      <img class="brand__wordmark logo-dark" src="img/logo-mvdv-blanco-new.png" alt="mevoydeviaje.com" />
+      <span class="brand__divider" aria-hidden="true"></span>
+      <img class="brand__support logo-light" src="img/logo-continental-color.png" alt="Continental Travel" />
+      <img class="brand__support logo-dark" src="img/logo-continental-blanco.webp" alt="Continental Travel" />
+    </a>
+    <button type="button" class="icon-btn" aria-label="Notificaciones">
+      <i data-icon="bell"></i><span class="badge-dot"></span>
+    </button>
+  </header>
+
+  <div class="page-header">
+    <p class="eyebrow" id="greeting">Hola</p>
+    <h1 class="page-title">¿A dónde vamos?</h1>
+  </div>
+
+  <!-- En horizontal: buscador a la izquierda y categorías a la derecha; el resto va debajo del banner -->
+  <div class="home-top">
+    <a class="search-field" href="#/explorar">
+      <i data-icon="search"></i>
+      <span>Busca ofertas y destinos…</span>
+    </a>
+
+    <nav class="categories" aria-label="Categorías">
+      <a class="category" href="#/vuelos">
+        <span class="category__icon" style="--c: var(--brand)"><i data-icon="plane"></i></span>Vuelos
+      </a>
+      <a class="category" href="#/solicitud?tipo=hotel">
+        <span class="category__icon" style="--c: var(--c-orange)"><i data-icon="bed"></i></span>Hoteles
+      </a>
+      <a class="category" href="#/explorar?de=paquetes">
+        <span class="category__icon" style="--c: var(--c-violet)"><i data-icon="gift"></i></span>Paquetes
+      </a>
+      <a class="category" href="#/solicitud?tipo=tour">
+        <span class="category__icon" style="--c: var(--c-green)"><i data-icon="pin"></i></span>Tours
+      </a>
+    </nav>
+  </div>
+
+  <!-- Carrusel de banners: un mensaje por lámina (pasa solo cada 5 s y se puede deslizar) -->
+  <section class="promo-carousel" aria-roledescription="carrusel" aria-label="Promociones">
+    <div class="promo-track" id="promo-track">
+      <!-- 1 · Descuento con urgencia -->
+      <article class="promo" aria-label="1 de 2">
+        <div class="promo__main">
+          <p class="promo__eyebrow"><i data-icon="clock"></i>Solo esta semana · <span id="promo-ends">termina pronto</span></p>
+          <h2 class="promo__title">Hasta 30% de descuento en paquetes al Caribe</h2>
+          <a class="btn btn--light btn--sm" href="#/explorar?cat=Playa">Ver ofertas</a>
+        </div>
+      </article>
+
+      <!-- 2 · Cuotas: el precio mensual es lo más grande; los bancos dan confianza -->
+      <article class="promo promo--green" aria-label="2 de 2">
+        <div class="promo__main">
+          <p class="promo__eyebrow"><i data-icon="card"></i>Paga en cuotas</p>
+          <h2 class="promo__title">Hasta 12 cuotas sin intereses</h2>
+          <p class="promo__installment">Paquetes desde <strong id="promo-monthly">US$ 46</strong><span>/mes</span></p>
+        </div>
+        <div class="promo__banks" aria-label="Con BCP, BBVA, Interbank y Diners Club">
+          <img src="img/bancos/bcp.svg" alt="BCP" />
+          <img src="img/bancos/bbva.svg" alt="BBVA" />
+          <img src="img/bancos/interbank.svg" alt="Interbank" />
+          <img src="img/bancos/diners.svg" alt="Diners Club" />
+        </div>
+      </article>
+    </div>
+    <div class="promo-dots" id="promo-dots"></div>
+  </section>
+
+  <div class="section-head">
+    <h2 class="section-title">Ofertas destacadas</h2>
+    <a class="link" href="#/vuelos">Ver todo</a>
+  </div>
+  <!-- Vuelos baratos a destinos internacionales (como en mevoydeviaje.com) -->
+  <div class="h-scroll" id="featured"></div>
+
+  <div class="section-head">
+    <h2 class="section-title">Vuelos baratos nacionales</h2>
+    <a class="link" href="#/vuelos">Ver todo</a>
+  </div>
+  <div class="h-scroll" id="national"></div>
+
+  <div class="section-head">
+    <h2 class="section-title">Tu próximo viaje</h2>
+  </div>
+  <a class="list-card" href="#/viajes">
+    <span class="list-card__media" id="next-trip-media"></span>
+    <span class="list-card__body">
+      <strong>Cusco · Machu Picchu</strong>
+      <span class="muted with-icon"><i data-icon="calendar"></i>12 – 15 feb 2027</span>
+    </span>
+    <span class="pill pill--brand">En 57 días</span>
+  </a>
+</section>

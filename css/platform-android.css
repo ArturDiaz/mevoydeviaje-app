@@ -1,0 +1,232 @@
+/* =====================================================================
+   platform-android.css — Ajustes con el estilo de Android (Material Design 3)
+   Se aplica cuando <html data-platform="android">
+   ===================================================================== */
+
+[data-platform='android'] .screen {
+  --icon-stroke: 2;
+  --r-lg: 18px;
+}
+
+[data-platform='android'] .page-title {
+  font-size: 26px;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+[data-platform='android'] .section-title {
+  font-size: 17px;
+  font-weight: 500;
+  letter-spacing: 0;
+}
+[data-platform='android'] .dest-card h3,
+[data-platform='android'] .profile__name,
+[data-platform='android'] .ticket__title {
+  font-weight: 500;
+}
+
+/* ---------------------------------------------------------------- Barra de estado simulada */
+html.is-framed[data-platform='android'] .status-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 2px calc(var(--sar) + 24px) 0 calc(var(--sal) + 24px);
+  font-size: 14px;
+  font-weight: 500;
+}
+html.is-framed[data-platform='android'] .status-bar .sb-gap {
+  display: none;
+}
+html.is-framed[data-platform='android'] .sb-icons {
+  gap: 7px;
+}
+html.is-framed[data-platform='android'] .sb-wifi {
+  order: 1;
+}
+html.is-framed[data-platform='android'] .sb-signal {
+  order: 2;
+}
+html.is-framed[data-platform='android'] .sb-battery {
+  order: 3;
+  height: 11px;
+}
+
+/* ---------------------------------------------------------------- Navigation bar (vertical) */
+[data-platform='android'] .tab-bar {
+  min-height: calc(80px + var(--sab));
+  padding-top: 12px;
+  padding-bottom: calc(var(--sab) + 14px);
+  background: var(--surface-2);
+}
+[data-platform='android'] .tab {
+  gap: 4px;
+  justify-content: flex-start;
+  color: var(--text-2);
+}
+[data-platform='android'] .tab.is-active {
+  color: var(--text);
+}
+[data-platform='android'] .tab__icon {
+  width: 64px;
+  height: 32px;
+  border-radius: 16px;
+  transition: background 0.25s var(--ease);
+}
+[data-platform='android'] .tab.is-active .tab__icon {
+  color: var(--brand-strong);
+  background: var(--brand-soft);
+}
+[data-platform='android'] .tab__label {
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.3px;
+}
+[data-platform='android'] .tab.is-active .tab__label {
+  font-weight: 700;
+}
+
+/* ---------------------------------------------------------------- Navigation rail (horizontal) */
+[data-platform='android'][data-orientation='landscape'] .tab-bar {
+  flex-direction: column;
+  justify-content: center;
+  gap: 14px;
+  width: calc(var(--sal) + 88px);
+  min-height: 0;
+  padding: calc(var(--sat) + 12px) 0 calc(var(--sab) + 12px) var(--sal);
+  background: var(--bg);
+  border-right: 1px solid var(--line);
+}
+[data-platform='android'][data-orientation='landscape'] .tab {
+  flex: none;
+}
+[data-platform='android'][data-orientation='landscape'] .tab__icon {
+  width: 56px;
+}
+
+/* ---------------------------------------------------------------- Componentes */
+[data-platform='android'] .search-field {
+  height: 56px;
+  border-radius: 28px;
+  background: var(--surface-2);
+  box-shadow: none;
+}
+[data-platform='android'] .btn {
+  border-radius: 999px;
+  font-weight: 500;
+  letter-spacing: 0.2px;
+}
+[data-platform='android'] .icon-btn {
+  background: var(--surface-2);
+  box-shadow: none;
+}
+[data-platform='android'] .dest-card,
+[data-platform='android'] .list-card,
+[data-platform='android'] .stats,
+[data-platform='android'] .facts {
+  background: var(--surface);
+  box-shadow: 0 1px 3px rgba(14, 23, 38, 0.08);
+}
+[data-platform='android'] .category__icon {
+  border-radius: 16px;
+}
+
+/* Chips con forma Material (esquinas de 8 px y check al seleccionar) */
+[data-platform='android'] .chip {
+  height: 32px;
+  border-radius: 8px;
+  padding: 0 14px;
+  background: transparent;
+  border-color: var(--text-3);
+}
+[data-platform='android'] .chip.is-active {
+  color: var(--brand-strong);
+  background: var(--brand-soft);
+  border-color: transparent;
+  padding-left: 8px;
+}
+[data-platform='android'] .chip__check {
+  display: block;
+}
+
+/* Botones segmentados Material */
+[data-platform='android'] .segmented {
+  padding: 0;
+  overflow: hidden;
+  border-radius: 999px;
+  background: transparent;
+  border: 1px solid var(--text-3);
+}
+[data-platform='android'] .segmented button {
+  height: 40px;
+  border-radius: 0;
+  font-weight: 500;
+}
+[data-platform='android'] .segmented button + button {
+  border-left: 1px solid var(--text-3);
+}
+[data-platform='android'] .segmented button[aria-selected='true'] {
+  color: var(--brand-strong);
+  background: var(--brand-soft);
+  box-shadow: none;
+}
+
+/* Listas Material: sin separadores, iconos sin fondo */
+[data-platform='android'] .list {
+  border-radius: 20px;
+  box-shadow: none;
+  background: var(--surface);
+}
+[data-platform='android'] .list li + li .row::before {
+  display: none;
+}
+[data-platform='android'] .row {
+  min-height: 56px;
+  padding: 0 18px;
+  gap: 16px;
+}
+[data-platform='android'] .row__icon {
+  width: 24px;
+  height: 24px;
+  color: var(--text-2);
+  background: none;
+}
+[data-platform='android'] .row__icon svg {
+  width: 22px;
+  height: 22px;
+}
+[data-platform='android'] .group__title {
+  text-transform: none;
+  letter-spacing: 0.1px;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--brand);
+}
+
+/* Interruptor Material 3 */
+[data-platform='android'] .switch {
+  width: 52px;
+  height: 32px;
+}
+[data-platform='android'] .switch span {
+  background: var(--surface-3);
+  box-shadow: inset 0 0 0 2px var(--text-3);
+}
+[data-platform='android'] .switch span::after {
+  top: 8px;
+  left: 8px;
+  width: 16px;
+  height: 16px;
+  background: var(--text-3);
+  box-shadow: none;
+}
+[data-platform='android'] .switch input:checked + span {
+  background: var(--brand);
+  box-shadow: none;
+}
+[data-platform='android'] .switch input:checked + span::after {
+  top: 4px;
+  left: 4px;
+  width: 24px;
+  height: 24px;
+  background: var(--on-brand);
+  transform: translateX(20px);
+}

@@ -1,0 +1,39 @@
+<!-- Solicitud de cotización por WhatsApp (hoteles y tours). El tipo llega en la URL:
+     #/solicitud?tipo=hotel   ·   #/solicitud?tipo=tour   (los campos los arma solicitud.js) -->
+<section class="page" data-tab="inicio" data-title="Solicitud" data-flush data-fullscreen>
+  <header class="app-bar">
+    <a class="app-bar__back" href="#/inicio" data-back="#/inicio" aria-label="Volver">
+      <i data-icon="chevron-left" class="only-ios"></i>
+      <i data-icon="arrow-left" class="only-android"></i>
+    </a>
+    <h1 class="app-bar__title" id="req-title">Solicitud</h1>
+  </header>
+
+  <form class="form" id="req-form" novalidate>
+    <p class="form__intro" id="req-intro"></p>
+
+    <!-- Datos de contacto: se rellena con el perfil, pero se puede editar (p. ej. si viaja otra persona) -->
+    <label class="field field--input" data-pick="name">
+      <span class="field__icon"><i data-icon="user"></i></span>
+      <span class="field__text">
+        <span class="field__label">Nombre y apellido</span>
+        <input id="req-name" type="text" autocomplete="name" autocapitalize="words" enterkeyhint="next"
+          placeholder="¿A nombre de quién?" maxlength="60" />
+      </span>
+    </label>
+
+    <div class="form__grid" id="req-fields"></div>
+
+    <label class="textarea-field">
+      <span class="field__label">Comentarios (opcional)</span>
+      <textarea id="req-notes" rows="3" maxlength="300"></textarea>
+    </label>
+
+    <div class="form-actions">
+      <button type="submit" class="btn btn--block btn--lg btn--whatsapp" id="req-submit">
+        <i data-icon="whatsapp"></i>Enviar por WhatsApp
+      </button>
+      <p class="form-actions__hint">Un asesor te responde en minutos · Sin compromiso</p>
+    </div>
+  </form>
+</section>

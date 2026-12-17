@@ -1,0 +1,108 @@
+<section class="page" data-tab="viajes" data-title="Mis viajes">
+  <header class="page-header">
+    <h1 class="page-title">Mis viajes</h1>
+  </header>
+
+  <div class="segmented" role="tablist" aria-label="Viajes">
+    <button type="button" role="tab" aria-selected="true" data-panel="proximos">
+      <i data-icon="check" class="only-android seg-check"></i>Próximos
+    </button>
+    <button type="button" role="tab" aria-selected="false" data-panel="pasados">
+      <i data-icon="check" class="only-android seg-check"></i>Pasados
+    </button>
+  </div>
+
+  <div data-panel-id="proximos" class="split">
+    <div class="split__main">
+      <article class="ticket">
+        <div class="ticket__head" data-photo="img/machu-picchu.png">
+          <div>
+            <p class="ticket__eyebrow">Confirmado</p>
+            <h2 class="ticket__title">Cusco · Machu Picchu</h2>
+            <p class="ticket__sub">12 – 15 feb 2027 · 2 pasajeros</p>
+          </div>
+          <span class="pill pill--glass">En 57 días</span>
+        </div>
+
+        <div class="ticket__route">
+          <div>
+            <strong>LIM</strong>
+            <span>Lima</span>
+            <time>08:15</time>
+          </div>
+          <div class="ticket__line">
+            <span class="ticket__dash"></span>
+            <i data-icon="plane" class="ticket__plane"></i>
+            <span class="ticket__dash"></span>
+            <small>1 h 25 min · Directo</small>
+          </div>
+          <div class="ta-right">
+            <strong>CUZ</strong>
+            <span>Cusco</span>
+            <time>09:40</time>
+          </div>
+        </div>
+
+        <div class="ticket__cut" aria-hidden="true"></div>
+
+        <dl class="ticket__meta">
+          <div><dt>Reserva</dt><dd>MVD-48291</dd></div>
+          <div><dt>Vuelo</dt><dd>MV 204</dd></div>
+          <div><dt>Asientos</dt><dd>14A · 14B</dd></div>
+        </dl>
+      </article>
+    </div>
+
+    <div class="split__side">
+      <h2 class="section-title">Itinerario</h2>
+      <ol class="timeline">
+        <li>
+          <span class="timeline__dot"><i data-icon="plane"></i></span>
+          <div><strong>Vuelo Lima → Cusco</strong><p class="muted">Jue 12 feb · 08:15</p></div>
+        </li>
+        <li>
+          <span class="timeline__dot"><i data-icon="bed"></i></span>
+          <div><strong>Hotel en el centro histórico</strong><p class="muted">Check-in 14:00 · 3 noches</p></div>
+        </li>
+        <li>
+          <span class="timeline__dot"><i data-icon="pin"></i></span>
+          <div><strong>Tour Valle Sagrado</strong><p class="muted">Vie 13 feb · 07:00</p></div>
+        </li>
+        <li>
+          <span class="timeline__dot"><i data-icon="pin"></i></span>
+          <div><strong>Machu Picchu</strong><p class="muted">Sáb 14 feb · 05:30</p></div>
+        </li>
+      </ol>
+    </div>
+  </div>
+
+  <div data-panel-id="pasados" class="stack" hidden>
+    <a class="list-card" href="#/destino?id=cartagena">
+      <span class="list-card__media media" style="--c1:#22C1D6;--c2:#0D6E8C"></span>
+      <span class="list-card__body">
+        <strong>Cartagena</strong>
+        <span class="muted with-icon"><i data-icon="calendar"></i>Jul 2026 · 5 días</span>
+      </span>
+      <i data-icon="chevron" class="list-card__chevron"></i>
+    </a>
+    <a class="list-card" href="#/destino?id=buenos-aires">
+      <span class="list-card__media media" style="--c1:#8C93F5;--c2:#4236C4"></span>
+      <span class="list-card__body">
+        <strong>Buenos Aires</strong>
+        <span class="muted with-icon"><i data-icon="calendar"></i>Mar 2026 · 4 días</span>
+      </span>
+      <i data-icon="chevron" class="list-card__chevron"></i>
+    </a>
+    <a class="list-card" href="#/destino?id=madrid">
+      <span class="list-card__media media" style="--c1:#F27BB8;--c2:#B21C5E"></span>
+      <span class="list-card__body">
+        <strong>Madrid</strong>
+        <span class="muted with-icon"><i data-icon="calendar"></i>Oct 2025 · 7 días</span>
+      </span>
+      <i data-icon="chevron" class="list-card__chevron"></i>
+    </a>
+  </div>
+
+  <!-- Botón flotante: solo en Android (patrón Material) -->
+  <a class="fab only-android" href="#/explorar"><i data-icon="plus"></i>Nuevo viaje</a>
+</section>
