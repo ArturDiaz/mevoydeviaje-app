@@ -232,6 +232,16 @@ export function searchFlights(search) {
   return { results, carriers: carriers.map((c) => ({ code: c, name: AIRLINES[c] })) };
 }
 
+/**
+ * Desglose de un precio final (ya incluye impuestos y cargos). Simulado:
+ * impuestos y tasas ≈ 24 % (mín. US$ 18) y cargo por servicio ≈ 4 % (mín. US$ 5).
+ */
+export function priceBreakdown(price) {
+  const taxes = Math.max(18, Math.round(price * 0.24));
+  const fee = Math.max(5, Math.round(price * 0.04));
+  return { base: price - taxes - fee, taxes, fee };
+}
+
 /** Precio total para todos los pasajeros (niños 75 %, infantes 10 %). */
 export const totalFor = (s, perAdult) =>
   Math.round(perAdult * s.adults + perAdult * 0.75 * s.children + perAdult * 0.1 * s.infants);

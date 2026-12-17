@@ -1,0 +1,61 @@
+<!-- Checkout de vuelos: pasajeros, contacto, medio de pago y resumen de la compra.
+     Llega desde el detalle del vuelo (botón "Continuar" en las tarifas):
+     #/checkout?<búsqueda>&f=<vuelo>&o=<horario de cada tramo>&fare=<basic|standard|flex>
+     Primero los datos, en secciones colapsadas (se ve de un vistazo qué falta), luego el resumen.
+     Es una simulación: no se envía ni se cobra nada. -->
+<section class="page" data-tab="inicio" data-title="Completa tu reserva" data-flush data-fullscreen>
+  <header class="app-bar">
+    <a class="app-bar__back" id="co-back" href="#/vuelos" data-back="#/vuelos" aria-label="Volver a los resultados">
+      <i data-icon="chevron-left" class="only-ios"></i>
+      <i data-icon="arrow-left" class="only-android"></i>
+    </a>
+    <h1 class="app-bar__title" id="co-title">Completa tu reserva</h1>
+  </header>
+
+  <form class="form co" id="co-form" novalidate>
+    <div class="co__layout">
+      <div class="co__main">
+        <!-- Avance: cuántas secciones están listas -->
+        <div class="co-progress">
+          <div class="co-progress__text">
+            <strong id="co-prog"></strong>
+            <span>Toca cada sección para completarla</span>
+          </div>
+          <span class="co-progress__bar"><i id="co-prog-bar"></i></span>
+        </div>
+
+        <p class="form__section-title">Pasajeros</p>
+        <div class="co-stack" id="co-pax"></div>
+
+        <p class="form__section-title">Contacto</p>
+        <div id="co-contact"></div>
+
+        <p class="form__section-title">Medio de pago</p>
+        <div id="co-pay"></div>
+      </div>
+
+      <!-- Resumen de la compra (debajo de los datos en vertical; columna fija a la derecha en horizontal) -->
+      <aside class="co__aside" id="co-summary"></aside>
+
+      <div class="co-f co__terms">
+        <label class="co-terms">
+          <input type="checkbox" id="co-terms" />
+          <span class="co-check" aria-hidden="true"><i data-icon="check"></i></span>
+          <span>Acepto los <u>términos y condiciones</u>, las condiciones de la tarifa y la <u>política de privacidad</u>.</span>
+        </label>
+        <small class="co-msg"></small>
+      </div>
+    </div>
+
+    <div class="form-actions co-actions">
+      <div class="co-total">
+        <small id="co-total-label">Total</small>
+        <strong id="co-total"></strong>
+      </div>
+      <button type="submit" class="btn btn--lg co-pay-btn" id="co-submit"></button>
+    </div>
+  </form>
+
+  <!-- Confirmación (se muestra en lugar del formulario al terminar) -->
+  <div class="co-done" id="co-done" hidden></div>
+</section>

@@ -5,10 +5,10 @@
  */
 import { cabins, formatPrice } from '../js/data.js';
 import { icon } from '../js/icons.js';
-import { openSheet, toast } from '../components/sheet.js';
+import { openSheet } from '../components/sheet.js';
 import {
   addDays, cheapestPrice, decodeSearch, encodeSearch, faresFor, findAirport,
-  fmtDuration, fmtTime, searchFlights, totalFor,
+  fmtDuration, fmtTime, priceBreakdown, searchFlights, totalFor,
 } from '../js/flights.js';
 
 const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
@@ -196,15 +196,7 @@ export function init(view, params) {
       </ul>`;
   };
 
-  /**
-   * Desglose del precio de la tarjeta (ya incluye impuestos y cargos).
-   * Simulado: impuestos y tasas ≈ 24 % (mín. US$ 18) y cargo por servicio ≈ 4 % (mín. US$ 5).
-   */
-  function breakdown(price) {
-    const taxes = Math.max(18, Math.round(price * 0.24));
-    const fee = Math.max(5, Math.round(price * 0.04));
-    return { base: price - taxes - fee, taxes, fee };
-  }
+  const breakdown = priceBreakdown; // desglose del precio de la tarjeta (impuestos y cargos ya incluidos)
 
   function openPrice(f) {
     const { base, taxes, fee } = breakdown(f.price);
@@ -627,11 +619,12 @@ export function init(view, params) {
         back.addEventListener('click', () => go(1));
         next.addEventListener('click', () => {
           if (step === 1) return go(2);
+          // Al checkout: la búsqueda + el vuelo, el horario elegido en cada tramo y la tarifa
           next.classList.add('is-loading');
+          const opts = f.legs.map((l, i) => f.options[i].indexOf(l)).join('-');
           setTimeout(() => {
-            sheet.close();
-            toast(`Tarifa ${fare.name} de ${f.airlineName} elegida · Siguiente paso: datos de pasajeros`);
-          }, 900);
+            location.hash = `#/checkout?${encodeSearch(search)}&f=${f.id}&o=${opts}&fare=${fare.id}`;
+          }, 500);
         });
         go(startStep);
         if (focus === 'bags') {
