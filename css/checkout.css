@@ -4,11 +4,16 @@
    ===================================================================== */
 
 /* ---------------------------------------------------------------- Estructura */
+/* Mismo ritmo en todo: título de sección + tarjeta, con 14px entre bloques (también antes del resumen) */
 .co__layout,
 .co__main,
+.co__aside,
 .co-stack {
   display: grid;
   gap: 14px;
+}
+.co__aside {
+  align-content: start;
 }
 .co-stack {
   gap: 10px;
@@ -226,32 +231,60 @@
   opacity: 0;
   pointer-events: none;
 }
-.co-method__head {
+/* Lista de medios de pago: una fila compacta por opción (crece sin problema si se suman más);
+   solo la elegida se despliega con su contenido justo debajo */
+.co-mlist {
+  display: grid;
+  border-radius: var(--r-md);
+  box-shadow: inset 0 0 0 1.5px var(--input-border);
+}
+.co-mopt {
+  scroll-margin-top: 70px;
+  border-radius: var(--r-md);
+  transition: background 0.15s, box-shadow 0.15s;
+}
+.co-mopt + .co-mopt {
+  border-top: 1px solid var(--line);
+}
+.co-mopt.is-on {
+  position: relative;
+  border-top-color: transparent;
+  background: color-mix(in srgb, var(--brand) 7%, var(--surface));
+  box-shadow: inset 0 0 0 2px var(--brand);
+}
+.co-mopt.is-on + .co-mopt {
+  border-top-color: transparent;
+}
+.co-mopt__head {
   display: flex;
   align-items: center;
   gap: 12px;
-  padding: 14px 16px;
-  border-radius: var(--r-lg);
-  background: var(--surface);
-  box-shadow: inset 0 0 0 1.5px var(--input-border), var(--shadow-1);
-  transition: box-shadow 0.2s;
+  min-height: 64px;
+  padding: 10px 14px;
+  cursor: pointer;
 }
-.co-method__head > span:nth-child(2) {
+.co-mopt__head input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+.co-mopt__text {
   flex: 1;
+  min-width: 0;
   display: grid;
-  gap: 2px;
+  gap: 1px;
 }
-.co-method__head strong {
-  font-size: 15px;
+.co-mopt__text strong {
+  font-size: 14.5px;
   font-weight: 600;
 }
-.co-method__head small {
-  font-size: 12.5px;
+.co-mopt__text small {
+  font-size: 12px;
   color: var(--text-2);
 }
 .co-method__icon {
-  width: 40px;
-  height: 40px;
+  width: 38px;
+  height: 38px;
   flex: none;
   display: grid;
   place-items: center;
@@ -260,8 +293,8 @@
   background: var(--surface-2);
 }
 .co-method__icon svg {
-  width: 21px;
-  height: 21px;
+  width: 20px;
+  height: 20px;
 }
 .co-radio {
   width: 22px;
@@ -271,28 +304,25 @@
   border: 2px solid var(--input-border);
   transition: border 0.15s;
 }
-.co-method input:checked + .co-method__head .co-radio {
+.co-mopt.is-on .co-radio {
   border: 7px solid var(--brand);
 }
-.co-method input:focus-visible + .co-method__head {
+.co-mopt.is-on .co-method__icon {
+  color: var(--brand);
+  background: color-mix(in srgb, var(--brand) 14%, var(--surface));
+}
+.co-mopt__head:has(input:focus-visible) {
   outline: 2px solid var(--brand);
-  outline-offset: 2px;
+  outline-offset: -2px;
+  border-radius: var(--r-md);
 }
-/* El método elegido y sus campos forman una sola tarjeta con borde azul */
-.co-method:has(input:checked) .co-method__head {
-  border-radius: var(--r-lg) var(--r-lg) 0 0;
-  box-shadow: inset 0 0 0 2px var(--brand);
-}
-.co-method__body {
+.co-mopt__body {
   display: grid;
   gap: 12px;
-  margin-top: -10px;
-  padding: 4px 16px 16px;
-  border-radius: 0 0 var(--r-lg) var(--r-lg);
-  background: var(--surface);
-  box-shadow: inset 2px 0 var(--brand), inset -2px 0 var(--brand), inset 0 -2px var(--brand), var(--shadow-1);
+  padding: 0 14px 14px;
+  animation: co-in 0.25s var(--ease);
 }
-.co-method__body[hidden] {
+.co-mopt__body[hidden] {
   display: none;
 }
 .co-secure {
@@ -820,8 +850,26 @@
 .co-acc__body[hidden] {
   display: none;
 }
-.co-acc__done {
+/* Botón secundario: azul suave con borde azul (se ve como botón, pero no compite con "Pagar") */
+.co-acc__done.btn {
+  min-height: 48px;
   margin-top: 2px;
+  gap: 8px;
+  font-weight: 600;
+  color: var(--brand);
+  background: color-mix(in srgb, var(--brand) 14%, var(--surface));
+  box-shadow: inset 0 0 0 1.5px var(--brand);
+}
+.co-acc__done.btn:hover {
+  background: color-mix(in srgb, var(--brand) 20%, var(--surface));
+}
+.co-acc__done.btn:active {
+  background: color-mix(in srgb, var(--brand) 24%, var(--surface));
+  transform: scale(0.98);
+}
+.co-acc__done svg {
+  width: 18px;
+  height: 18px;
 }
 .co__terms {
   margin-top: -2px;
@@ -833,4 +881,295 @@
 }
 [data-theme='dark'] .co-acc__state {
   color: #fbbf24;
+}
+
+/* Etiqueta del selector de sexo (va al final del pasajero, antes de "Listo") */
+.co-seg__label {
+  margin: 2px 4px -6px;
+  font-size: 12.5px;
+  color: var(--text-2);
+}
+
+/* ---------------------------------------------------------------- Tiempo para completar la reserva */
+.co-progress__row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.co-clock {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 10px;
+  border-radius: 99px;
+  font-size: 14px;
+  color: var(--text);
+  background: var(--surface-2);
+  font-variant-numeric: tabular-nums;
+  transition: background 0.3s, color 0.3s;
+}
+.co-clock svg {
+  width: 16px;
+  height: 16px;
+  color: var(--text-2);
+}
+.co-clock b {
+  font-weight: 700;
+}
+/* Últimos 2 minutos: se pone en rojo para avisar */
+.co-clock.is-warn {
+  color: var(--danger);
+  background: color-mix(in srgb, var(--danger) 13%, transparent);
+  animation: co-pulse 1s ease-in-out infinite alternate;
+}
+.co-clock.is-warn svg {
+  color: currentColor;
+}
+@keyframes co-pulse {
+  to { opacity: 0.65; }
+}
+.co-timeup {
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+  padding: 4px 4px 8px;
+  text-align: center;
+}
+.co-timeup__icon {
+  width: 60px;
+  height: 60px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  color: #d97706;
+  background: color-mix(in srgb, #f59e0b 16%, transparent);
+}
+.co-timeup__icon svg {
+  width: 30px;
+  height: 30px;
+}
+.co-timeup p {
+  margin: 0;
+  font-size: 14.5px;
+  line-height: 1.5;
+  color: var(--text-2);
+}
+
+/* Vencimiento del pasaporte (solo viajes internacionales) */
+.co-pexp {
+  display: grid;
+  gap: 6px;
+}
+.co-pexp[hidden] {
+  display: none;
+}
+.co-pexp__hint {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  margin: 0 4px;
+  font-size: 12px;
+  line-height: 1.4;
+  color: var(--text-2);
+}
+.co-pexp__hint svg {
+  width: 14px;
+  height: 14px;
+  flex: none;
+  margin-top: 1px;
+}
+
+/* Fecha con calendario (botón con apariencia de campo) */
+.co-date {
+  width: 100%;
+  text-align: left;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+.co-date__val {
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.co-date__val.is-empty {
+  font-weight: 500;
+  color: var(--text-3);
+}
+.co-date__icon {
+  width: 19px;
+  height: 19px;
+  flex: none;
+  color: var(--text-3);
+}
+
+/* ---------------------------------------------------------------- Procesando el pago (pantalla completa) */
+.co-processing {
+  position: absolute;
+  inset: 0;
+  z-index: 60;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background: color-mix(in srgb, var(--bg) 94%, transparent);
+  backdrop-filter: blur(6px);
+  opacity: 0;
+  transition: opacity 0.25s var(--ease);
+}
+.co-processing.is-open {
+  opacity: 1;
+}
+.co-processing__box {
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  width: 100%;
+  max-width: 320px;
+  text-align: center;
+}
+.co-processing__spin {
+  position: relative;
+  width: 84px;
+  height: 84px;
+  display: grid;
+  place-items: center;
+  margin-bottom: 10px;
+  color: var(--brand);
+}
+.co-processing__spin i {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: 4px solid color-mix(in srgb, var(--brand) 16%, transparent);
+  border-top-color: var(--brand);
+  animation: co-spin 0.9s linear infinite;
+}
+.co-processing__spin svg {
+  width: 32px;
+  height: 32px;
+}
+@keyframes co-spin {
+  to { transform: rotate(360deg); }
+}
+.co-processing h2 {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 700;
+}
+.co-processing p {
+  margin: 0 0 14px;
+  font-size: 14px;
+  color: var(--text-2);
+}
+.co-processing__steps {
+  display: grid;
+  gap: 12px;
+  width: 100%;
+  margin: 0 0 18px;
+  padding: 16px;
+  list-style: none;
+  text-align: left;
+  border-radius: var(--r-lg);
+  background: var(--surface);
+  box-shadow: inset 0 0 0 1px var(--input-border), var(--shadow-1);
+}
+.co-processing__steps li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 14px;
+  color: var(--text-3);
+  transition: color 0.2s;
+}
+.co-processing__steps li.is-active {
+  font-weight: 600;
+  color: var(--text);
+}
+.co-processing__steps li.is-done {
+  color: var(--text-2);
+}
+.co-processing__dot {
+  position: relative;
+  width: 22px;
+  height: 22px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  color: transparent;
+  border: 2px solid var(--input-border);
+  transition: background 0.2s, border-color 0.2s, color 0.2s;
+}
+.co-processing__dot svg {
+  width: 13px;
+  height: 13px;
+}
+.is-active .co-processing__dot {
+  border-color: color-mix(in srgb, var(--brand) 25%, transparent);
+  border-top-color: var(--brand);
+  animation: co-spin 0.8s linear infinite;
+}
+.is-done .co-processing__dot {
+  color: #fff;
+  border-color: var(--c-green);
+  background: var(--c-green);
+  animation: none;
+}
+.co-processing small {
+  font-size: 12.5px;
+  color: var(--text-3);
+}
+
+/* ---------------------------------------------------------------- Comprobante: boleta o factura */
+.co-inv {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  border-radius: var(--r-md);
+  background: var(--surface-2);
+  cursor: pointer;
+}
+.co-inv__text {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  gap: 1px;
+  font-size: 12.5px;
+  color: var(--text-2);
+}
+.co-inv__text strong {
+  font-size: 14.5px;
+  color: var(--text);
+}
+.co-inv__fields {
+  display: grid;
+  gap: 12px;
+}
+.co-inv__fields[hidden] {
+  display: none;
+}
+.co-inv__looking {
+  color: var(--text-3);
+}
+.co-inv__ok {
+  font-weight: 600;
+  color: var(--c-green);
+}
+.co-done__invoice {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12.5px;
+  color: var(--text-2);
+}
+.co-done__invoice svg {
+  width: 16px;
+  height: 16px;
+  flex: none;
 }

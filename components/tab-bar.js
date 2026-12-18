@@ -10,7 +10,7 @@ import { icon } from '../js/icons.js';
 
 export const TABS = [
   { id: 'inicio', label: 'Inicio', icon: 'home' },
-  { id: 'explorar', label: 'Ofertas', icon: 'tag' },
+  { id: 'explorar', label: 'Ofertas', icon: 'offer' },
   { id: 'viajes', label: 'Mis viajes', icon: 'suitcase' },
   { id: 'perfil', label: 'Perfil', icon: 'user' },
 ];

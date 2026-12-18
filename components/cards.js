@@ -41,18 +41,21 @@ const shortDate = (k) => {
 /**
  * Tarjeta de oferta de vuelo (copiada de mevoydeviaje.com con el look de la app):
  * foto, "Vuelos baratos", ciudad, salida desde Lima, aerolínea, precio ida y vuelta
- * y fechas de referencia. Abre el buscador con la oferta cargada.
+ * y fechas de referencia. Lanza la búsqueda directo (Lima ⇄ destino, fechas de la oferta, 1 adulto).
  */
-export function flightCard(o) {
+export function flightCard(o, variant = 'scroll') {
   return `
-    <article class="dest-card dest-card--scroll flight-card">
+    <article class="dest-card dest-card--${variant} flight-card">
       <div class="media has-img" style="--img:url('${new URL(o.img, document.baseURI).href}')">
         <span class="tag tag--glass">Vuelos baratos</span>
       </div>
       <div class="dest-card__body">
-        <h3><a class="stretched" href="#/vuelos?offer=${o.code}">${o.city}</a></h3>
+        <h3><a class="stretched" href="#/resultados?trip=round&legs=LIM-${o.code}-${o.depart}_${o.code}-LIM-${o.return}&adt=1&chd=0&inf=0&cabin=economy">${o.city}</a></h3>
         <p class="muted with-icon">${icon('plane', 'flight-card__plane')}Saliendo de Lima</p>
-        <p class="flight-card__airline">Por ${o.airlineName}</p>
+        <p class="flight-card__airline">
+          <span class="airline-badge flight-card__logo"><img src="${new URL(`img/logos/${o.airline}.png`, document.baseURI).href}" alt="" width="55" height="55" loading="lazy" onerror="this.parentNode.textContent='${o.airline}'" /></span>
+          ${o.airlineName}
+        </p>
         <div class="dest-card__foot">
           <p class="price"><small>Ida y vuelta desde</small>${formatPrice(o.price)}</p>
         </div>

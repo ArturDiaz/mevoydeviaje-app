@@ -5,8 +5,8 @@
  * No hay backend: igual que en la web, las fechas son relativas a hoy y el precio varía
  * un poco cada día (±3 %) para que se vean "vivas". Las imágenes están en public/img/vuelos.
  *
- * Al tocar una tarjeta se abre el buscador con la oferta ya cargada (#/vuelos?offer=CODE),
- * que es como está vinculada en la web (AirSearch.html?offer=CODE).
+ * Al tocar una tarjeta se lanza la búsqueda directo: #/resultados con Lima ⇄ destino y las
+ * fechas de la oferta (en la web abre AirSearch.html?offer=CODE).
  */
 
 // daysOut: días desde hoy hasta la ida · stay: noches hasta la vuelta

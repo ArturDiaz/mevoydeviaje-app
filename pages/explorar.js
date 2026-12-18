@@ -1,6 +1,7 @@
 import { categories, destinations } from '../js/data.js';
 import { destinationCard } from '../components/cards.js';
 import { icon } from '../js/icons.js';
+import { aiButton, bindAssistant } from '../components/assistant.js';
 
 export function init(view, params) {
   const chipsEl = view.querySelector('#chips');
@@ -51,4 +52,7 @@ export function init(view, params) {
 
   renderChips();
   renderResults();
+
+  view.querySelector('#float-actions').innerHTML = aiButton('¿Buscas una oferta? Pregúntame');
+  bindAssistant(view, { mode: 'offers' });
 }

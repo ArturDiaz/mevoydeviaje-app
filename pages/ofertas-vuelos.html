@@ -1,0 +1,43 @@
+<!-- Landing de ofertas de vuelos (solo vuelo, sin paquete). Llega desde "Ver todo" del home:
+     #/ofertas-vuelos?tipo=internacional | nacional
+     Mismas ofertas que el carrusel (js/offers.js); cada tarjeta lanza la búsqueda directo.
+     Sin banner: lo primero que se ve son las ofertas con precio. -->
+<section class="page" data-tab="inicio" data-title="Vuelos baratos" data-flush data-fullscreen>
+  <header class="app-bar">
+    <a class="app-bar__back" href="#/inicio" data-back="#/inicio" aria-label="Volver al inicio">
+      <i data-icon="chevron-left" class="only-ios"></i>
+      <i data-icon="arrow-left" class="only-android"></i>
+    </a>
+    <h1 class="app-bar__title">Vuelos baratos</h1>
+  </header>
+
+  <div class="fo">
+    <div class="segmented" role="tablist" aria-label="Tipo de vuelo" id="fo-tabs">
+      <button type="button" role="tab" aria-selected="true" data-type="internacional">
+        <i data-icon="check" class="only-android seg-check"></i>Internacionales
+      </button>
+      <button type="button" role="tab" aria-selected="false" data-type="nacional">
+        <i data-icon="check" class="only-android seg-check"></i>Nacionales
+      </button>
+    </div>
+
+    <div class="fo-bar">
+      <p class="fo-count" id="fo-count"></p>
+      <div class="chips fo-sort" id="fo-sort" role="tablist" aria-label="Ordenar">
+        <button type="button" class="chip is-active" data-sort="price">Más baratos</button>
+        <button type="button" class="chip" data-sort="date">Salen antes</button>
+      </div>
+    </div>
+
+    <div class="grid-dest" id="fo-list"></div>
+
+    <!-- Al final de la lista: si su destino no está, que lo busque -->
+    <a class="fo-more" href="#/vuelos">
+      <span class="fo-more__icon"><i data-icon="search"></i></span>
+      <span class="fo-more__text"><strong>¿No está tu destino?</strong><span>Busca vuelos a cualquier ciudad y fecha</span></span>
+      <i data-icon="chevron" class="fo-more__chevron"></i>
+    </a>
+
+    <p class="fo-note">Precios referenciales en clase económica para las fechas indicadas. Pueden cambiar según disponibilidad.</p>
+  </div>
+</section>

@@ -17,8 +17,8 @@ export function init(view) {
   promoCarousel(view);
 
   // Ofertas de la web: internacionales arriba, nacionales debajo
-  view.querySelector('#featured').innerHTML = offersByType('internacional').map(flightCard).join('');
-  view.querySelector('#national').innerHTML = offersByType('nacional').map(flightCard).join('');
+  view.querySelector('#featured').innerHTML = offersByType('internacional').map((o) => flightCard(o)).join('');
+  view.querySelector('#national').innerHTML = offersByType('nacional').map((o) => flightCard(o)).join('');
 
   const next = getDestination('cusco');
   const media = view.querySelector('#next-trip-media');

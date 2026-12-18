@@ -299,10 +299,10 @@
   background: linear-gradient(130deg, #062a65 0%, #0066ff 55%, #35adff 115%);
   box-shadow: 0 18px 30px -18px rgba(0, 102, 255, 0.6);
 }
-/* Lámina de cuotas en verde (color de la web asociado a dinero y ahorro) */
-.promo--green {
-  background: linear-gradient(130deg, #034a32 0%, #07a26e 58%, #3fd49a 115%);
-  box-shadow: 0 18px 30px -18px rgba(7, 162, 110, 0.6);
+/* Variante violeta (1.ª lámina del carrusel): mismo violeta del ícono Paquetes (--c-violet); la azul es la de base */
+.promo--violet {
+  background: linear-gradient(130deg, #33106f 0%, var(--c-violet) 58%, #b48cff 115%);
+  box-shadow: 0 18px 30px -18px rgba(124, 58, 237, 0.6);
 }
 .promo::before,
 .promo::after {
@@ -756,8 +756,21 @@
   transform: rotate(45deg);
 }
 .flight-card__airline {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  margin-top: 6px;
   font-size: 12.5px;
+  font-weight: 600;
   color: var(--text-2);
+}
+/* Logo de la aerolínea en ficha blanca (se lee igual en modo oscuro) */
+.flight-card__logo {
+  width: 24px;
+  height: 24px;
+  border-radius: 6px;
+  padding: 2px;
+  box-shadow: none !important; /* sin borde: el isotipo queda pegado al nombre */
 }
 .flight-card .dest-card__foot {
   margin-top: 8px;
@@ -1434,4 +1447,1341 @@
 }
 .switch input:checked + span::after {
   transform: translateX(20px);
+}
+
+/* ---------------------------------------------------------------- Mis viajes: lista de próximos */
+.trips {
+  display: grid;
+  gap: 14px;
+  align-content: start;
+}
+@container (min-width: 620px) {
+  .trips {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+  }
+}
+.trip-card {
+  display: block;
+  overflow: hidden;
+  border-radius: var(--r-lg);
+  background: var(--surface);
+  box-shadow: var(--shadow-1);
+  color: inherit;
+  text-decoration: none;
+  transition: transform 0.15s var(--ease);
+}
+.trip-card:active {
+  transform: scale(0.99);
+}
+.trip-card__head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 10px;
+  min-height: 112px;
+  padding: 16px 18px;
+  color: #fff;
+  background: linear-gradient(135deg, #f2a93b, #b4541a);
+}
+.trip-card__head.has-img {
+  background:
+    linear-gradient(180deg, rgba(7, 10, 13, 0.6), rgba(7, 10, 13, 0.2) 80%),
+    var(--img) center 40% / cover no-repeat,
+    #1b2a3a;
+}
+.trip-card__title {
+  margin: 4px 0 2px;
+  font-size: 19px;
+  font-weight: 700;
+}
+.trip-card__sub {
+  font-size: 13px;
+  opacity: 0.92;
+}
+.trip-card__legs {
+  display: grid;
+  gap: 12px;
+  padding: 14px 18px 12px;
+}
+.trip-leg {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 2px 10px;
+  align-items: center;
+}
+.trip-leg__label {
+  padding: 2px 8px;
+  border-radius: 6px;
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+  color: var(--brand);
+  background: color-mix(in srgb, var(--brand) 10%, transparent);
+}
+.trip-leg__date {
+  font-size: 12.5px;
+  color: var(--text-2);
+}
+.trip-leg__route {
+  grid-column: 1 / -1;
+  font-size: 15px;
+  font-variant-numeric: tabular-nums;
+}
+.trip-leg__route b {
+  font-weight: 700;
+}
+.trip-leg__route sup {
+  font-size: 10px;
+  color: var(--danger);
+}
+.trip-leg__arrow {
+  font-style: normal;
+  color: var(--text-3);
+}
+.trip-leg__stops {
+  grid-column: 1 / -1;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--c-green);
+}
+.trip-leg__stops.has-stops {
+  color: #c27a00;
+}
+[data-theme='dark'] .trip-leg__stops.has-stops {
+  color: #f5b544;
+}
+.trip-card__foot {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px 18px 14px;
+  border-top: 1px dashed var(--surface-3);
+  font-size: 13px;
+  color: var(--text-2);
+}
+.trip-card__foot b {
+  color: var(--text);
+}
+.trip-card__more {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  font-weight: 600;
+  color: var(--brand);
+}
+.trip-card__more svg {
+  width: 16px;
+  height: 16px;
+}
+
+/* ---------------------------------------------------------------- Detalle de un viaje */
+.tv {
+  display: grid;
+  align-content: start;
+  padding: 4px 16px 24px;
+}
+.tv-ticket {
+  margin-bottom: 20px;
+}
+.tv-leg__head {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+}
+.tv-leg__head .itin__head {
+  flex: 1;
+  min-width: 0;
+}
+.itin .tv-lay {
+  align-items: flex-start;
+  color: #8a5600;
+  background: color-mix(in srgb, #f5a524 14%, var(--surface));
+}
+[data-theme='dark'] .itin .tv-lay {
+  color: #f5c26b;
+}
+.tv-lay span {
+  display: grid;
+  gap: 1px;
+}
+.tv-lay small {
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--text-2);
+}
+@container (min-width: 620px) {
+  .tv {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    column-gap: 24px;
+  }
+  .tv > .tv-ticket,
+  .tv > .section-title {
+    grid-column: 1 / -1;
+  }
+}
+
+/* ---------------------------------------------------------------- Flotantes (asistente IA + FAB) */
+.float-actions {
+  position: sticky;
+  bottom: 12px;
+  z-index: 6;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 12px;
+  margin-top: 8px;
+  pointer-events: none; /* solo los botones reciben toques, no el hueco entre ellos */
+}
+.float-actions > * {
+  pointer-events: auto;
+}
+.float-actions .fab {
+  position: static;
+  margin: 0;
+}
+.tv + .float-actions {
+  margin: -60px 16px 0 0; /* en el detalle del viaje no ocupa espacio extra al final */
+}
+/* Botón del asistente: azul de la marca con destello */
+.ai-fab {
+  position: relative;
+  width: 56px;
+  height: 56px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: 50%;
+  color: #fff;
+  background: linear-gradient(135deg, color-mix(in srgb, var(--brand) 70%, #7cc4ff), var(--brand));
+  box-shadow: 0 8px 20px -4px color-mix(in srgb, var(--brand) 60%, transparent);
+  cursor: pointer;
+  transition: transform 0.15s var(--ease);
+}
+.ai-fab:active {
+  transform: scale(0.94);
+}
+.ai-fab > svg {
+  width: 27px;
+  height: 27px;
+}
+.ai-fab__hint {
+  position: absolute;
+  right: calc(100% + 10px);
+  top: 50%;
+  padding: 8px 12px;
+  border-radius: 12px;
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+  color: var(--text);
+  background: var(--surface);
+  box-shadow: var(--shadow-1), 0 0 0 1px var(--line);
+  opacity: 0;
+  transform: translate(8px, -50%);
+  transition: opacity 0.3s, transform 0.3s var(--ease);
+  pointer-events: none;
+}
+.ai-fab.is-hint .ai-fab__hint {
+  opacity: 1;
+  transform: translate(0, -50%);
+}
+
+/* ---------------------------------------------------------------- Chat del asistente */
+.ai-chat {
+  display: grid;
+  gap: 12px;
+  align-content: start;
+  padding-bottom: 8px;
+}
+.ai-intro {
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  padding: 8px 12px 16px;
+  text-align: center;
+}
+.ai-intro strong {
+  margin-top: 6px;
+  font-size: 16px;
+}
+.ai-intro span:last-child {
+  max-width: 290px;
+  font-size: 13.5px;
+  color: var(--text-2);
+}
+.ai-avatar {
+  width: 30px;
+  height: 30px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  color: #fff;
+  background: linear-gradient(135deg, color-mix(in srgb, var(--brand) 70%, #7cc4ff), var(--brand));
+}
+.ai-avatar svg {
+  width: 17px;
+  height: 17px;
+}
+.ai-avatar--lg {
+  width: 56px;
+  height: 56px;
+}
+.ai-avatar--lg svg {
+  width: 28px;
+  height: 28px;
+}
+.ai-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: flex-start;
+}
+.ai-msg {
+  max-width: 84%;
+  padding: 10px 13px;
+  border-radius: 4px 16px 16px 16px;
+  font-size: 14px;
+  line-height: 1.5;
+  background: var(--surface-2);
+  animation: wa-in 0.3s var(--ease) both;
+}
+.ai-row .ai-msg {
+  flex: 1;
+  max-width: calc(100% - 38px);
+}
+.ai-msg--me {
+  justify-self: end;
+  border-radius: 16px 4px 16px 16px;
+  color: #fff;
+  background: var(--brand);
+}
+.ai-escalate {
+  margin-left: 38px;
+  min-height: 42px;
+  padding: 0 16px;
+  font-size: 14px;
+}
+.ai-escalate svg {
+  width: 19px;
+  height: 19px;
+}
+.ai-thinking {
+  display: inline-flex;
+  gap: 4px;
+  padding: 4px 0;
+}
+.ai-thinking span {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--brand);
+  animation: wa-dot 1.2s infinite;
+}
+.ai-thinking span:nth-child(2) {
+  animation-delay: 0.2s;
+}
+.ai-thinking span:nth-child(3) {
+  animation-delay: 0.4s;
+}
+.ai-chips {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  margin: 0 -16px 10px;
+  padding: 0 16px;
+  scrollbar-width: none;
+}
+.ai-chips:empty {
+  display: none;
+}
+.ai-chips .chip {
+  flex: none;
+}
+.ai-input {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+.ai-input input {
+  flex: 1;
+  min-width: 0;
+  height: 46px;
+  padding: 0 16px;
+  border: 1px solid var(--input-border);
+  border-radius: 23px;
+  font: inherit;
+  font-size: 15px;
+  color: var(--text);
+  background: var(--surface);
+}
+.ai-input input:focus {
+  outline: none;
+  border-color: var(--brand);
+}
+.ai-send {
+  width: 46px;
+  height: 46px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: 50%;
+  color: #fff;
+  background: var(--brand);
+  cursor: pointer;
+}
+.ai-send svg {
+  width: 20px;
+  height: 20px;
+}
+.ai-note {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 4px;
+  margin-top: 8px;
+  font-size: 11.5px;
+  color: var(--text-3);
+}
+.ai-note svg {
+  width: 13px;
+  height: 13px;
+}
+
+/* ---------------------------------------------------------------- Información (FAQ, promociones, legales) */
+.info {
+  display: grid;
+  align-content: start;
+  gap: 16px;
+  padding: 4px 16px 28px;
+}
+.info-search {
+  margin-bottom: 0;
+}
+.info-group[hidden],
+.info-q[hidden] {
+  display: none;
+}
+.info-faq {
+  overflow: hidden;
+  border-radius: var(--r-md);
+  background: var(--surface);
+  box-shadow: var(--shadow-1);
+}
+.info-q + .info-q {
+  border-top: 1px solid var(--line);
+}
+.info-q summary {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 16px;
+  font-size: 14.5px;
+  font-weight: 600;
+  list-style: none;
+  cursor: pointer;
+}
+.info-q summary::-webkit-details-marker {
+  display: none;
+}
+.info-q summary svg {
+  width: 18px;
+  height: 18px;
+  flex: none;
+  color: var(--text-3);
+  transform: rotate(90deg);
+  transition: transform 0.2s var(--ease);
+}
+.info-q[open] summary svg {
+  transform: rotate(-90deg);
+}
+.info-q p {
+  padding: 0 16px 14px;
+  font-size: 14px;
+  line-height: 1.55;
+  color: var(--text-2);
+}
+.info-empty,
+.info-lead,
+.info-small {
+  font-size: 13.5px;
+  color: var(--text-2);
+}
+.info-small {
+  font-size: 12px;
+  color: var(--text-3);
+}
+.info-cta {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 16px;
+  border-radius: var(--r-md);
+  background: color-mix(in srgb, var(--brand) 9%, var(--surface));
+}
+.info-cta div {
+  flex: 1;
+  display: grid;
+  gap: 2px;
+  font-size: 12.5px;
+  color: var(--text-2);
+}
+.info-cta strong {
+  font-size: 14px;
+  color: var(--text);
+}
+.info-cta .btn {
+  min-height: 40px;
+  padding: 0 14px;
+  font-size: 14px;
+}
+/* Promociones */
+.info-promos {
+  display: grid;
+  gap: 12px;
+}
+@container (min-width: 620px) {
+  .info-promos {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+.offer-card {
+  display: flex;
+  gap: 14px;
+  padding: 14px;
+  border-radius: var(--r-md);
+  background: var(--surface);
+  box-shadow: var(--shadow-1);
+}
+.offer-card__media {
+  width: 64px;
+  height: 64px;
+  flex: none;
+  border-radius: 14px;
+  background: var(--surface-2);
+}
+.offer-card__media.has-img {
+  background: var(--img) center / cover no-repeat;
+}
+.offer-card__media--bank {
+  display: grid;
+  place-items: center;
+  padding: 10px;
+  background: #fff;
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+.offer-card__media--bank img {
+  max-width: 100%;
+  max-height: 100%;
+}
+.offer-card__body {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  gap: 3px;
+}
+.offer-card__body strong {
+  font-size: 15px;
+}
+.offer-card__body p {
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--text-2);
+}
+.offer-card__foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 6px;
+}
+.offer-card__until {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-right: auto;
+  font-size: 12px;
+  font-weight: 600;
+  color: #c27a00;
+}
+[data-theme='dark'] .offer-card__until {
+  color: #f5b544;
+}
+.offer-card__until svg {
+  width: 14px;
+  height: 14px;
+}
+.offer-card__code {
+  padding: 4px 10px;
+  border: 1.5px dashed var(--brand);
+  border-radius: 8px;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  color: var(--brand);
+  background: color-mix(in srgb, var(--brand) 8%, transparent);
+  cursor: pointer;
+}
+.offer-card__code.is-copied {
+  border-style: solid;
+  color: #fff;
+  background: var(--c-green);
+  border-color: var(--c-green);
+}
+.offer-card__link {
+  display: inline-flex;
+  align-items: center;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--brand);
+}
+.offer-card__link svg {
+  width: 15px;
+  height: 15px;
+}
+/* Textos legales */
+.info-updated {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12.5px;
+  color: var(--text-3);
+}
+.info-updated svg {
+  width: 15px;
+  height: 15px;
+}
+.info-legal h2 {
+  margin-bottom: 4px;
+  font-size: 15.5px;
+  font-weight: 700;
+}
+.info-legal p {
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--text-2);
+}
+
+/* ---------------------------------------------------------------- Detalle del viaje: equipaje por pasajero */
+.tv-bagsbox {
+  display: grid;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+.tv-pax {
+  padding: 14px 16px;
+  border-radius: var(--r-md);
+  background: var(--surface);
+  box-shadow: var(--shadow-1);
+}
+.tv-pax__head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin-bottom: 6px;
+}
+.tv-pax__head strong {
+  font-size: 15px;
+}
+.tv-pax__head span {
+  font-size: 12px;
+  color: var(--text-3);
+}
+.tv-bags {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.tv-bag {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 9px 0;
+}
+.tv-bag + .tv-bag {
+  border-top: 1px solid var(--line);
+}
+.tv-bag__icon {
+  width: 36px;
+  height: 36px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  border-radius: 10px;
+  color: var(--brand);
+  background: var(--brand-soft);
+}
+.tv-bag__icon svg {
+  width: 20px;
+  height: 20px;
+}
+.tv-bag__label {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  font-size: 14px;
+  font-weight: 600;
+}
+.tv-bag__label small {
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--text-3);
+}
+.tv-bag__state {
+  flex: none;
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+}
+.tv-bag__state.is-in {
+  color: var(--c-green);
+  background: color-mix(in srgb, var(--c-green) 13%, transparent);
+}
+.tv-bag__state.is-bought {
+  color: var(--brand);
+  background: color-mix(in srgb, var(--brand) 13%, transparent);
+}
+.tv-bag__state.is-out {
+  color: var(--text-3);
+  background: var(--surface-2);
+}
+.tv-add {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  min-height: 34px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 999px;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--brand);
+  background: color-mix(in srgb, var(--brand) 13%, var(--surface));
+  box-shadow: inset 0 0 0 1.5px var(--brand);
+  cursor: pointer;
+}
+.tv-add svg {
+  width: 15px;
+  height: 15px;
+}
+
+/* ---------------------------------------------------------------- Check-in */
+.trip-card {
+  cursor: pointer;
+}
+.trip-card.is-checkin {
+  box-shadow: var(--shadow-1), inset 0 0 0 2px color-mix(in srgb, var(--c-green) 55%, transparent);
+}
+.trip-card__checkin {
+  display: grid;
+  gap: 10px;
+  padding: 12px 18px 16px;
+  border-top: 1px dashed var(--surface-3);
+  font-size: 13px;
+  color: var(--text-2);
+}
+.trip-card__checkin > span {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.trip-card__checkin b {
+  color: var(--c-green);
+}
+.trip-card__checkin .btn svg,
+.ck-box .btn svg {
+  width: 18px;
+  height: 18px;
+}
+.ck-dot {
+  width: 9px;
+  height: 9px;
+  flex: none;
+  border-radius: 50%;
+  background: var(--c-green);
+  box-shadow: 0 0 0 0 color-mix(in srgb, var(--c-green) 50%, transparent);
+  animation: ck-pulse 1.8s infinite;
+}
+@keyframes ck-pulse {
+  70% { box-shadow: 0 0 0 7px transparent; }
+}
+.ck-box {
+  display: grid;
+  gap: 12px;
+  margin-bottom: 20px;
+  padding: 14px 16px;
+  border-radius: var(--r-md);
+  background: var(--surface);
+  box-shadow: var(--shadow-1);
+}
+.ck-box.is-open {
+  background: color-mix(in srgb, var(--c-green) 9%, var(--surface));
+  box-shadow: var(--shadow-1), inset 0 0 0 1.5px color-mix(in srgb, var(--c-green) 45%, transparent);
+}
+.ck-box__text {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+}
+.ck-box__text > svg {
+  width: 20px;
+  height: 20px;
+  flex: none;
+  color: var(--brand);
+}
+.ck-box__text .ck-dot {
+  margin-top: 6px;
+}
+.ck-box__text div {
+  display: grid;
+  gap: 2px;
+  font-size: 13px;
+  color: var(--text-2);
+}
+.ck-box__text strong {
+  font-size: 14.5px;
+  color: var(--text);
+}
+.ck-remind,
+.ck-stay,
+.bk-secondary {
+  color: var(--brand);
+  background: color-mix(in srgb, var(--brand) 12%, var(--surface));
+  box-shadow: inset 0 0 0 1.5px var(--brand);
+}
+.ck-remind:disabled {
+  opacity: 0.7;
+}
+.ck-stay {
+  margin-top: 10px;
+}
+/* Aviso "Vas a salir de la app" */
+.ck-exit {
+  display: grid;
+  gap: 14px;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--text-2);
+}
+.ck-exit b {
+  color: var(--text);
+}
+.ck-exit__route {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 14px;
+  padding: 6px 0 2px;
+}
+.ck-exit__app {
+  width: 55px;
+  height: 55px;
+  display: grid;
+  place-items: center;
+  border-radius: 16px;
+  color: #fff;
+  background: var(--brand);
+}
+.ck-exit__app svg {
+  width: 28px;
+  height: 28px;
+}
+.ck-exit__arrow {
+  display: flex;
+  color: var(--text-3);
+}
+.ck-exit__arrow svg {
+  width: 18px;
+  height: 18px;
+  margin: 0 -5px;
+}
+.ck-exit__arrow svg:last-child {
+  opacity: 0.5;
+}
+.ck-data {
+  display: grid;
+  gap: 10px;
+  padding: 14px;
+  border-radius: var(--r-md);
+  background: var(--surface-2);
+}
+.ck-data__title {
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+  color: var(--text-3);
+}
+.ck-data__row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  font-size: 13.5px;
+}
+.ck-data__row > b {
+  letter-spacing: 0.5px;
+}
+.ck-copy {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 10px;
+  border: 1.5px dashed var(--brand);
+  border-radius: 8px;
+  font: inherit;
+  letter-spacing: 1px;
+  color: var(--brand);
+  background: var(--surface);
+  cursor: pointer;
+}
+.ck-copy b {
+  color: var(--brand);
+}
+.ck-copy svg {
+  width: 15px;
+  height: 15px;
+}
+.ck-exit__note {
+  display: flex;
+  gap: 8px;
+  font-size: 12.5px;
+  color: var(--text-3);
+}
+.ck-exit__note svg {
+  width: 16px;
+  height: 16px;
+  flex: none;
+  margin-top: 2px;
+}
+.sheet__foot [data-go] svg {
+  width: 18px;
+  height: 18px;
+}
+
+/* ---------------------------------------------------------------- Buscador de reservas */
+.trips > .bk-row {
+  grid-column: 1 / -1;
+}
+.bk-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 12px 14px;
+  border: 1.5px dashed color-mix(in srgb, var(--brand) 45%, transparent);
+  border-radius: var(--r-md);
+  font: inherit;
+  text-align: left;
+  color: inherit;
+  background: color-mix(in srgb, var(--brand) 6%, var(--surface));
+  cursor: pointer;
+}
+.bk-row__icon {
+  width: 40px;
+  height: 40px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  border-radius: 12px;
+  color: #fff;
+  background: var(--brand);
+}
+.bk-row__icon svg {
+  width: 20px;
+  height: 20px;
+}
+.bk-row__text {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  gap: 1px;
+  font-size: 12.5px;
+  color: var(--text-2);
+}
+.bk-row__text strong {
+  font-size: 15px;
+  color: var(--text);
+}
+.bk-row__chevron {
+  width: 18px;
+  height: 18px;
+  flex: none;
+  color: var(--text-3);
+}
+.bk {
+  display: grid;
+  gap: 12px;
+}
+.bk[hidden],
+.bk-result[hidden] {
+  display: none;
+}
+.bk__lead,
+.bk__hint {
+  font-size: 13.5px;
+  color: var(--text-2);
+}
+.bk__hint {
+  font-size: 12px;
+  text-align: center;
+  color: var(--text-3);
+}
+.bk__field input {
+  text-transform: none;
+}
+.bk__field input[name='code'] {
+  text-transform: uppercase;
+}
+.bk__field input[name='code']::placeholder {
+  text-transform: none;
+}
+.bk__error {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  font-size: 13px;
+  color: var(--danger);
+  background: color-mix(in srgb, var(--danger) 10%, transparent);
+}
+.bk__error svg {
+  width: 17px;
+  height: 17px;
+  flex: none;
+}
+.bk .btn svg,
+.bk-actions .btn svg {
+  width: 18px;
+  height: 18px;
+}
+.bk-spin {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  border: 2.5px solid rgba(255, 255, 255, 0.4);
+  border-top-color: #fff;
+  animation: co-spin 0.8s linear infinite;
+}
+.bk-result {
+  display: grid;
+  gap: 14px;
+}
+.bk-result__found {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 700;
+  color: var(--c-green);
+}
+.bk-result__found svg {
+  width: 20px;
+  height: 20px;
+}
+.bk-card {
+  display: flex;
+  gap: 12px;
+  padding: 12px;
+  border-radius: var(--r-md);
+  background: var(--surface);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+.bk-card__img {
+  width: 64px;
+  height: 64px;
+  flex: none;
+  border-radius: 12px;
+  background: var(--surface-2);
+}
+.bk-card__img.has-img {
+  background: var(--img) center / cover no-repeat;
+}
+.bk-card__body {
+  display: grid;
+  align-content: center;
+  gap: 1px;
+  font-size: 13px;
+  color: var(--text-2);
+}
+.bk-card__body strong {
+  font-size: 16px;
+  color: var(--text);
+}
+.bk-codes {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+.bk-codes dt {
+  font-size: 11.5px;
+  color: var(--text-3);
+}
+.bk-codes dd {
+  font-size: 13.5px;
+  font-weight: 700;
+}
+.bk-codes dd.is-open {
+  color: var(--c-green);
+}
+.bk-actions {
+  display: grid;
+  gap: 10px;
+}
+.bk-again {
+  padding: 8px;
+  border: 0;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--brand);
+  background: none;
+  cursor: pointer;
+}
+.ck-exit__route .airline-badge {
+  width: 55px;
+  height: 55px;
+  border-radius: 16px;
+  background: #fff;
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+.ck-exit__route .airline-badge img {
+  width: 40px;
+  height: 40px;
+}
+/* Enlaces dentro de las respuestas del asistente (ofertas, promociones) */
+.ai-msg a {
+  font-weight: 600;
+  color: var(--brand);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.ai-msg s {
+  font-size: 12.5px;
+  color: var(--text-3);
+}
+
+/* ---------------------------------------------------------------- Landing de ofertas de vuelos */
+.fo {
+  display: grid;
+  gap: 16px;
+  align-content: start;
+  padding: 4px 16px 28px;
+}
+.fo .segmented {
+  margin: 0;
+}
+.fo-bar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+.fo-count {
+  display: grid;
+  gap: 1px;
+  font-size: 13.5px;
+  color: var(--text-2);
+}
+.fo-count small {
+  font-size: 12px;
+  color: var(--text-3);
+}
+.fo-count b {
+  color: var(--text);
+}
+.fo-sort {
+  margin: 0;
+  padding: 0;
+}
+/* En grilla, la tarjeta de vuelo ocupa su celda (no el ancho fijo del carrusel) */
+.flight-card.dest-card--grid {
+  width: auto;
+}
+.fo-more {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  border: 1.5px dashed color-mix(in srgb, var(--brand) 45%, transparent);
+  border-radius: var(--r-md);
+  color: inherit;
+  background: color-mix(in srgb, var(--brand) 6%, var(--surface));
+}
+.fo-more__icon {
+  width: 40px;
+  height: 40px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  border-radius: 12px;
+  color: #fff;
+  background: var(--brand);
+}
+.fo-more__icon svg {
+  width: 20px;
+  height: 20px;
+}
+.fo-more__text {
+  flex: 1;
+  display: grid;
+  gap: 1px;
+  font-size: 12.5px;
+  color: var(--text-2);
+}
+.fo-more__text strong {
+  font-size: 15px;
+  color: var(--text);
+}
+.fo-more__chevron {
+  width: 18px;
+  height: 18px;
+  color: var(--text-3);
+}
+.fo-note {
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--text-3);
+}
+
+/* =====================================================================
+   Splash de arranque (components/splash.js) — una vez por sesión
+   ===================================================================== */
+.splash {
+  position: absolute;
+  inset: 0;
+  z-index: 1000;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  background: radial-gradient(120% 80% at 50% 40%, #0a5ad1 0%, #044793 55%, #021f47 100%);
+  animation: splash-bg 1.6s var(--ease) both;
+}
+.splash__brand {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  justify-items: center;
+  gap: 18px;
+}
+/* Isotipo blanco sin ficha: se recorta del mismo PNG del logotipo (en el archivo de 500×72
+   el isotipo ocupa x 0–60). Ancho visible 64px → escala 64/60 */
+.splash__icon {
+  display: block;
+  width: 64px;
+  height: 77px;
+  overflow: hidden;
+  filter: drop-shadow(0 10px 18px rgba(0, 10, 40, 0.35));
+  animation: splash-icon 0.7s cubic-bezier(0.34, 1.56, 0.64, 1) 0.1s both;
+}
+.splash__icon img {
+  display: block;
+  width: calc(64px * 500 / 60);
+  max-width: none;
+  height: auto;
+}
+/* Solo el texto "mevoydeviaje.com": se recorta el isotipo que trae el PNG a la izquierda
+   (en el archivo de 500px el texto empieza en x=62, es decir 438px de texto) */
+.splash__word {
+  display: block;
+  width: 200px;
+  overflow: hidden;
+  animation: splash-word 0.5s var(--ease) 0.5s both;
+}
+.splash__word img {
+  display: block;
+  width: calc(100% * 500 / 438);
+  max-width: none;
+  height: auto;
+  margin-left: calc(-100% * 62 / 438);
+}
+/* Ondas que se expanden desde el centro */
+.splash__ring {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 120px;
+  height: 120px;
+  margin: -90px 0 0 -60px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(255, 255, 255, 0.35);
+  animation: splash-ring 1.4s ease-out 0.25s both;
+}
+.splash__ring--2 {
+  animation-delay: 0.5s;
+}
+/* Barra de carga fina al pie */
+.splash__bar {
+  position: absolute;
+  bottom: calc(var(--sab, 0px) + 56px);
+  left: 50%;
+  width: 72px;
+  height: 3px;
+  margin-left: -36px;
+  border-radius: 3px;
+  overflow: hidden;
+  background: rgba(255, 255, 255, 0.2);
+}
+.splash__bar i {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: #fff;
+  animation: splash-bar 1.3s var(--ease) 0.2s both;
+}
+/* Salida: el fondo es una gran esfera que se encoge hacia arriba y sale de la pantalla;
+   su borde curvo se ve pasar mientras la app aparece debajo. El logo sube y se desvanece antes. */
+.splash.is-leaving {
+  animation: splash-out 0.9s cubic-bezier(0.55, 0, 0.3, 1) forwards;
+  box-shadow: inset 0 -40px 80px -40px rgba(120, 190, 255, 0.45);
+}
+.splash.is-leaving .splash__brand {
+  animation: splash-brand-out 0.45s cubic-bezier(0.5, 0, 0.75, 0) forwards;
+}
+.splash.is-leaving .splash__bar,
+.splash.is-leaving .splash__ring {
+  animation: splash-fade 0.2s linear forwards;
+}
+@keyframes splash-bg {
+  from { background-size: 140% 140%; filter: brightness(0.85); }
+  to { background-size: 100% 100%; filter: brightness(1); }
+}
+@keyframes splash-icon {
+  from { opacity: 0; transform: scale(0.4) rotate(-12deg); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes splash-word {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes splash-ring {
+  from { opacity: 0.9; transform: scale(0.6); }
+  to { opacity: 0; transform: scale(4.5); }
+}
+@keyframes splash-bar {
+  from { width: 0; }
+  to { width: 100%; }
+}
+@keyframes splash-out {
+  /* 80% ya cubre las 4 esquinas: el borde curvo empieza justo bajo la pantalla y se ve subir */
+  0% { clip-path: circle(80% at 50% 45%); opacity: 1; }
+  40% { opacity: 1; }
+  100% { clip-path: circle(50% at 50% -80%); opacity: 0.55; }
+}
+@keyframes splash-brand-out {
+  to { opacity: 0; transform: translateY(-90px) scale(0.85); }
+}
+@keyframes splash-fade {
+  to { opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .splash, .splash * { animation-duration: 0.01s !important; animation-delay: 0s !important; }
 }

@@ -49,7 +49,7 @@ export const destinations = [
     rating: 4.8,
     reviews: 932,
     colors: ['#22C1D6', '#0D6E8C'],
-    image: null,
+    image: 'img/destinos/cartagena.png',
     // Datos de paquete (como las tarjetas de mevoydeviaje.com)
     nights: 4, oldPrice: 790, includes: ['Vuelo', 'Hotel', 'Traslado', 'Seguro'], badge: 'Venta nocturna',
   },

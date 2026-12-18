@@ -1,13 +1,16 @@
 /**
- * Checkout de vuelos (simulado): resumen de la compra → pasajeros → contacto → medio de pago.
+ * Checkout de vuelos (simulado): pasajeros → contacto → medio de pago, en secciones colapsables,
+ * y el resumen de la compra. Los medios de pago salen de PAY_METHODS (sumar uno = agregar un objeto):
  *   · Tarjeta de crédito o débito: número, titular, vencimiento, CVV y cuotas sin intereses.
- *   · Pago en efectivo o banca móvil: se genera un código de pago con 2 horas de plazo.
+ *   · Yape: celular y código de aprobación.
+ *   · Efectivo o banca móvil: se genera un código de pago con 2 horas de plazo.
  * Al confirmar se muestra la reserva (o el código de pago) en la misma pantalla.
  * No se envía ni se cobra nada: es un prototipo.
  */
 import { cabins, formatPrice, user } from '../js/data.js';
 import { icon } from '../js/icons.js';
-import { toast } from '../components/sheet.js';
+import { openSheet, toast } from '../components/sheet.js';
+import { pickDay, toKey } from '../components/pickers.js';
 import {
   decodeSearch, encodeSearch, faresFor, findAirport, fmtDuration, fmtTime,
   priceBreakdown, searchFlights, totalFor,
@@ -122,7 +125,7 @@ export function init(view, params) {
         <span>Total${pax > 1 ? ` · ${plural(pax, 'pasajero', 'pasajeros')}` : ''}</span>
         <strong>${formatPrice(total)}</strong>
       </div>
-      <p class="co-sum__note">${icon('shield')}Precio reservado por <b id="co-timer">15:00</b></p>
+      <p class="co-sum__note">${icon('shield')}Precio reservado por <b id="co-timer">12:00</b></p>
     </div>`;
 
   $('#co-sum-toggle').addEventListener('click', (e) => {
@@ -131,14 +134,43 @@ export function init(view, params) {
     e.currentTarget.setAttribute('aria-expanded', String(open));
   });
 
-  // Cuenta regresiva del precio reservado (solo visual)
-  const until = Date.now() + 15 * 60 * 1000;
-  const timer = setInterval(() => {
-    const el = $('#co-timer');
-    if (!el) return clearInterval(timer); // se salió de la página
+  // Cuenta regresiva: 12 minutos para completar la reserva. Al terminar, se avisa y se vuelve
+  // al resultado de búsqueda para ver precios y disponibilidad actualizados.
+  // (?ttl=SEGUNDOS en la URL acorta el tiempo, solo para probar)
+  const TTL = Number(params.get('ttl')) || 12 * 60;
+  const until = Date.now() + TTL * 1000;
+  const mmss = (s) => `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
+  const tick = () => {
+    const clock = $('#co-clock');
+    if (!clock) return clearInterval(timer); // se salió de la página
     const s = Math.max(0, Math.round((until - Date.now()) / 1000));
-    el.textContent = `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
-  }, 1000);
+    clock.querySelector('b').textContent = mmss(s);
+    clock.classList.toggle('is-warn', s <= 120);
+    if ($('#co-timer')) $('#co-timer').textContent = mmss(s);
+    if (s === 0) {
+      clearInterval(timer);
+      timeUp();
+    }
+  };
+  const timer = setInterval(tick, 1000);
+  setTimeout(tick);
+
+  function timeUp() {
+    const goResults = () => location.replace(resultsHash);
+    openSheet({
+      title: 'Se acabó el tiempo',
+      body: `
+        <div class="co-timeup">
+          <span class="co-timeup__icon">${icon('clock')}</span>
+          <p>Pasaron 12 minutos y los precios y asientos pueden haber cambiado. Vamos a actualizar los resultados de tu búsqueda para que elijas con información al día.</p>
+        </div>`,
+      footer: `<button type="button" class="btn btn--block btn--lg" data-refresh>${icon('rotate')}Actualizar resultados</button>`,
+      onMount: (el) => el.querySelector('[data-refresh]').addEventListener('click', goResults),
+      onClose: () => {
+        if (location.hash.startsWith('#/checkout')) goResults();
+      },
+    });
+  }
 
   // ---------------------------------------------------------------- Campos
   const input = ({ name, label, value = '', type = 'text', attrs = '', placeholder = '', prefix = '' }) => `
@@ -162,6 +194,19 @@ export function init(view, params) {
       </label>
       <small class="co-msg"></small>
     </div>`;
+  // Fecha con calendario: se toca y abre el selector de día; el valor (DD/MM/AAAA) va en un input oculto
+  const dateField = ({ name, label }) => `
+    <div class="co-f" data-f="${name}">
+      <button type="button" class="field field--input co-field co-date" data-date="${name}">
+        <span class="field__text">
+          <span class="field__label">${label}</span>
+          <span class="co-date__val is-empty">Elegir</span>
+        </span>
+        ${icon('calendar', 'co-date__icon')}
+      </button>
+      <input type="hidden" name="${name}" />
+      <small class="co-msg"></small>
+    </div>`;
   const radios = ({ name, options, value }) => `
     <div class="co-f" data-f="${name}">
       <div class="co-seg" role="radiogroup">
@@ -181,11 +226,13 @@ export function init(view, params) {
       </button>
       <div class="co-acc__body" hidden>
         ${body}
-        <button type="button" class="btn btn--block co-acc__done" data-done>${done}</button>
+        ${done ? `<button type="button" class="btn btn--block co-acc__done" data-done>${icon('check')}${done}</button>` : ''}
       </div>
     </section>`;
 
   // ---------------------------------------------------------------- Pasajeros
+  // Vencimiento del pasaporte: solo en viajes internacionales y si el documento es pasaporte
+  const needsExpiry = (docId) => !domestic && docId === 'passport';
   const passengers = PAX_TYPES.flatMap((t) => Array.from({ length: search[t.key] }, (_, n) => ({ type: t, n: n + 1 })));
   $('#co-pax').innerHTML = passengers
     .map((p, i) => {
@@ -201,15 +248,21 @@ export function init(view, params) {
           ${input({ name: `${id}-first`, label: 'Nombres', value: me ? user.firstName : '', attrs: 'autocomplete="given-name" autocapitalize="words" maxlength="40"' })}
           ${input({ name: `${id}-last`, label: 'Apellidos', value: me ? user.name.split(' ').slice(1).join(' ') : '', attrs: 'autocomplete="family-name" autocapitalize="words" maxlength="40"' })}
         </div>
-        ${radios({ name: `${id}-sex`, options: [['M', 'Masculino'], ['F', 'Femenino']], value: me ? 'M' : '' })}
         <div class="co-grid">
-          ${input({ name: `${id}-birth`, label: 'Nacimiento', placeholder: 'DD/MM/AAAA', attrs: 'inputmode="numeric" maxlength="10" data-mask="date"' })}
+          ${dateField({ name: `${id}-birth`, label: 'Nacimiento' })}
           ${select({ name: `${id}-nat`, label: 'Nacionalidad', options: COUNTRIES.map((c) => [c, c]), value: 'Perú' })}
         </div>
         <div class="co-grid">
           ${select({ name: `${id}-doc`, label: 'Documento', options: DOCS.map((d) => [d.id, d.label]), value: domestic ? 'dni' : 'passport' })}
           ${input({ name: `${id}-docnum`, label: 'N.º de documento', attrs: 'autocapitalize="characters" maxlength="12"' })}
-        </div>`,
+        </div>
+        <!-- Viaje internacional con pasaporte: la aerolínea pide su fecha de vencimiento -->
+        <div class="co-pexp" data-pexp="${i}" ${needsExpiry(domestic ? 'dni' : 'passport') ? '' : 'hidden'}>
+          ${dateField({ name: `${id}-pexp`, label: 'Vencimiento del pasaporte' })}
+          <p class="co-pexp__hint">${icon('info')}Debe estar vigente durante todo el viaje, hasta el ${fmtDate(search.legs.at(-1).date).toLowerCase()}.</p>
+        </div>
+        <p class="co-seg__label">Sexo (como figura en el documento)</p>
+        ${radios({ name: `${id}-sex`, options: [['M', 'Masculino'], ['F', 'Femenino']], value: me ? 'M' : '' })}`,
       });
     })
     .join('');
@@ -222,63 +275,143 @@ export function init(view, params) {
     body: `
     <p class="co-card__intro">${icon('info')}Aquí te enviamos la confirmación y los boletos.</p>
     ${input({ name: 'email', label: 'Correo electrónico', type: 'email', value: user.email, attrs: 'autocomplete="email" inputmode="email"' })}
-    ${input({ name: 'phone', label: 'Celular', type: 'tel', prefix: '+51', placeholder: '987 654 321', attrs: 'autocomplete="tel-national" inputmode="tel" maxlength="11" data-mask="phone"' })}`,
+    ${input({ name: 'phone', label: 'Celular', type: 'tel', prefix: '+51', placeholder: '987 654 321', attrs: 'autocomplete="tel-national" inputmode="tel" maxlength="11" data-mask="phone"' })}
+    <!-- Comprobante: boleta por defecto (a nombre del titular); factura solo si la pide -->
+    <label class="co-inv">
+      <span class="co-inv__text"><strong>¿Necesitas factura?</strong><span>Si no, emitimos boleta a nombre del titular</span></span>
+      <span class="switch"><input type="checkbox" name="invoice" /><span></span></span>
+    </label>
+    <div class="co-inv__fields" data-invoice hidden>
+      ${input({ name: 'ruc', label: 'RUC', placeholder: '11 dígitos', attrs: 'inputmode="numeric" maxlength="11" data-mask="ruc"' })}
+      ${input({ name: 'bizname', label: 'Razón social', placeholder: 'Se completa con el RUC', attrs: 'autocomplete="organization" maxlength="80"' })}
+      ${input({ name: 'bizaddr', label: 'Dirección fiscal', placeholder: 'Se completa con el RUC', attrs: 'autocomplete="street-address" maxlength="120"' })}
+    </div>`,
   });
 
   // ---------------------------------------------------------------- Medio de pago
+  // Cada medio de pago es una entrada de PAY_METHODS: para sumar uno nuevo (Plin, PayPal…)
+  // basta con agregar un objeto aquí; la lista, el botón, la validación y la confirmación lo toman solos.
+  //   paid: true  → se cobra al momento (reserva confirmada)
+  //   paid: false → se genera un código y la reserva queda separada 2 horas
   const per = (n) => formatPrice(Math.ceil(total / n));
+  const digits = (name) => val(name).replace(/\D/g, '');
+  const PAY_METHODS = [
+    {
+      id: 'card',
+      icon: 'card',
+      title: 'Tarjeta crédito o débito',
+      sub: 'Visa, Mastercard, Amex, Diners',
+      paid: true,
+      useLabel: 'Usar esta tarjeta',
+      steps: ['Validando tus datos', 'Confirmando el pago con tu banco', 'Reservando tus asientos', 'Emitiendo tus boletos'],
+      body: () => `
+        ${input({ name: 'card', label: 'Número de tarjeta', placeholder: '0000 0000 0000 0000', attrs: 'inputmode="numeric" autocomplete="cc-number" maxlength="19" data-mask="card"' })}
+        ${input({ name: 'holder', label: 'Nombre en la tarjeta', placeholder: 'Como aparece en la tarjeta', attrs: 'autocomplete="cc-name" autocapitalize="characters" maxlength="40"' })}
+        <div class="co-grid co-grid--fixed">
+          ${input({ name: 'exp', label: 'Vencimiento', placeholder: 'MM/AA', attrs: 'inputmode="numeric" autocomplete="cc-exp" maxlength="5" data-mask="exp"' })}
+          ${input({ name: 'cvv', label: 'CVV', placeholder: '123', type: 'password', attrs: 'inputmode="numeric" autocomplete="cc-csc" maxlength="4"' })}
+        </div>
+        ${select({
+          name: 'installments',
+          label: 'Cuotas (solo tarjetas de crédito)',
+          options: INSTALLMENTS.map((n) => [String(n), n === 1 ? `Sin cuotas · ${formatPrice(total)}` : `${n} cuotas sin intereses de ${per(n)}`]),
+          value: '1',
+        })}
+        <p class="co-secure">${icon('shield')}Pago seguro: tus datos viajan cifrados y no los guardamos.</p>`,
+      errors: () => {
+        const e = [];
+        if (digits('card').length < 15) e.push(['card', 'Revisa el número de la tarjeta']);
+        if (val('holder').length < 4) e.push(['holder', 'Escribe el nombre del titular']);
+        const [mm, yy] = val('exp').split('/').map(Number);
+        const now = new Date();
+        if (!mm || mm > 12 || !yy || 2000 + yy < now.getFullYear() || (2000 + yy === now.getFullYear() && mm < now.getMonth() + 1)) e.push(['exp', 'Fecha no válida']);
+        if (!/^\d{3,4}$/.test(val('cvv'))) e.push(['cvv', '3 o 4 dígitos']);
+        return e;
+      },
+      summary: () => `Tarjeta •••• ${digits('card').slice(-4)}${Number(val('installments')) > 1 ? ` · ${val('installments')} cuotas` : ''}`,
+      paidLabel: () => {
+        const n = Number(val('installments'));
+        return n > 1 ? `Pagado · ${n} cuotas de ${per(n)}` : `Pagado con tarjeta •••• ${digits('card').slice(-4)}`;
+      },
+    },
+    {
+      id: 'yape',
+      icon: 'smartphone',
+      title: 'Yape',
+      sub: 'Celular y código de aprobación',
+      paid: true,
+      useLabel: 'Usar Yape',
+      steps: ['Validando tus datos', 'Confirmando el pago con Yape', 'Reservando tus asientos', 'Emitiendo tus boletos'],
+      body: () => `
+        <p class="co-cash__text">Abre Yape, entra al menú y toca <b>Código de aprobación</b>. Ingrésalo aquí junto a tu celular.</p>
+        ${input({ name: 'yape-phone', label: 'Celular de Yape', type: 'tel', prefix: '+51', placeholder: '987 654 321', attrs: 'inputmode="tel" maxlength="11" data-mask="phone"' })}
+        ${input({ name: 'yape-code', label: 'Código de aprobación', placeholder: '6 dígitos', attrs: 'inputmode="numeric" maxlength="6" data-mask="otp"' })}
+        <p class="co-secure">${icon('shield')}El código cambia cada pocos minutos; úsalo apenas lo veas.</p>`,
+      errors: () => {
+        const e = [];
+        if (!/^9\d{8}$/.test(digits('yape-phone'))) e.push(['yape-phone', 'El celular tiene 9 dígitos y empieza con 9']);
+        if (!/^\d{6}$/.test(val('yape-code'))) e.push(['yape-code', 'El código tiene 6 dígitos']);
+        return e;
+      },
+      summary: () => `Yape · +51 ${val('yape-phone')}`,
+      paidLabel: () => `Pagado con Yape · +51 ${val('yape-phone')}`,
+    },
+    {
+      id: 'cash',
+      icon: 'doc',
+      title: 'Efectivo o banca móvil',
+      sub: 'Código de pago · tienes 2 horas',
+      paid: false,
+      useLabel: 'Usar código de pago',
+      steps: ['Validando tus datos', 'Separando tus asientos', 'Generando tu código de pago'],
+      body: () => `
+        <p class="co-cash__text">Al confirmar te damos un <b>código de pago</b>. Págalo desde:</p>
+        <ul class="co-channels">
+          ${CASH_CHANNELS.map(([ic, t]) => `<li>${icon(ic)}${t}</li>`).join('')}
+        </ul>
+        <p class="co-secure">${icon('clock')}Tu reserva se mantiene 2 horas. Si no pagas, se libera sin costo.</p>`,
+      errors: () => [],
+      summary: () => 'Efectivo o banca móvil · código de pago',
+      paidLabel: () => 'Total a pagar',
+    },
+  ];
+
   $('#co-pay').innerHTML = acc({
     key: 'pay',
     ic: 'card',
     title: 'Medio de pago',
+    done: '', // cada medio de pago trae su propio botón al final de su contenido
     body: `
-    <div class="co-stack">
-    <label class="co-method">
-      <input type="radio" name="method" value="card" checked />
-      <span class="co-method__head">
-        <span class="co-method__icon">${icon('card')}</span>
-        <span><strong>Tarjeta de crédito o débito</strong><small>Visa, Mastercard, American Express, Diners</small></span>
-        <span class="co-radio" aria-hidden="true"></span>
-      </span>
-    </label>
-    <div class="co-method__body" data-body="card">
-      ${input({ name: 'card', label: 'Número de tarjeta', placeholder: '0000 0000 0000 0000', attrs: 'inputmode="numeric" autocomplete="cc-number" maxlength="19" data-mask="card"' })}
-      ${input({ name: 'holder', label: 'Nombre en la tarjeta', placeholder: 'Como aparece en la tarjeta', attrs: 'autocomplete="cc-name" autocapitalize="characters" maxlength="40"' })}
-      <div class="co-grid co-grid--fixed">
-        ${input({ name: 'exp', label: 'Vencimiento', placeholder: 'MM/AA', attrs: 'inputmode="numeric" autocomplete="cc-exp" maxlength="5" data-mask="exp"' })}
-        ${input({ name: 'cvv', label: 'CVV', placeholder: '123', type: 'password', attrs: 'inputmode="numeric" autocomplete="cc-csc" maxlength="4"' })}
-      </div>
-      ${select({
-        name: 'installments',
-        label: 'Cuotas (solo tarjetas de crédito)',
-        options: INSTALLMENTS.map((n) => [String(n), n === 1 ? `Sin cuotas · ${formatPrice(total)}` : `${n} cuotas sin intereses de ${per(n)}`]),
-        value: '1',
-      })}
-      <p class="co-secure">${icon('shield')}Pago seguro: tus datos viajan cifrados y no los guardamos.</p>
-    </div>
-
-    <label class="co-method">
-      <input type="radio" name="method" value="cash" />
-      <span class="co-method__head">
-        <span class="co-method__icon">${icon('smartphone')}</span>
-        <span><strong>Pago en efectivo o banca móvil</strong><small>Con un código de pago · tienes 2 horas</small></span>
-        <span class="co-radio" aria-hidden="true"></span>
-      </span>
-    </label>
-    <div class="co-method__body" data-body="cash" hidden>
-      <p class="co-cash__text">Al confirmar te damos un <b>código de pago</b>. Págalo desde:</p>
-      <ul class="co-channels">
-        ${CASH_CHANNELS.map(([ic, t]) => `<li>${icon(ic)}${t}</li>`).join('')}
-      </ul>
-      <p class="co-secure">${icon('clock')}Tu reserva se mantiene 2 horas. Si no pagas, se libera sin costo.</p>
-    </div>
+    <div class="co-mlist" role="radiogroup" aria-label="Medio de pago">
+      ${PAY_METHODS.map(
+        (m, i) => `
+        <div class="co-mopt" data-method="${m.id}">
+          <label class="co-mopt__head">
+            <input type="radio" name="method" value="${m.id}" ${i === 0 ? 'checked' : ''} />
+            <span class="co-radio" aria-hidden="true"></span>
+            <span class="co-method__icon">${icon(m.icon)}</span>
+            <span class="co-mopt__text"><strong>${m.title}</strong><small>${m.sub}</small></span>
+          </label>
+          <div class="co-mopt__body" data-body="${m.id}" ${i === 0 ? '' : 'hidden'}>${m.body()}
+            <button type="button" class="btn btn--block co-acc__done" data-done>${icon('check')}${m.useLabel}</button>
+          </div>
+        </div>`,
+      ).join('')}
     </div>`,
   });
 
   const method = () => view.querySelector('input[name="method"]:checked').value;
-  const paintMethod = () => {
-    view.querySelectorAll('[data-body]').forEach((b) => (b.hidden = b.dataset.body !== method()));
-    $('#co-submit').innerHTML = method() === 'card' ? `${icon('shield')}Pagar ${formatPrice(total)}` : `${icon('clock')}Generar código`;
+  const pm = () => PAY_METHODS.find((m) => m.id === method());
+  const paintMethod = (scroll = false) => {
+    const m = pm();
+    view.querySelectorAll('.co-mopt').forEach((o) => {
+      const on = o.dataset.method === m.id;
+      o.classList.toggle('is-on', on);
+      o.querySelector('[data-body]').hidden = !on;
+    });
+    // Al elegir, la vista baja a la opción elegida con su contenido
+    if (scroll) setTimeout(() => view.querySelector(`[data-method="${m.id}"]`).scrollIntoView({ behavior: 'smooth', block: 'start' }), 50);
+    $('#co-submit').innerHTML = m.paid ? `${icon('shield')}Pagar ${formatPrice(total)}` : `${icon('clock')}Generar código`;
   };
   $('#co-total-label').textContent = `Total${pax > 1 ? ` · ${plural(pax, 'pasajero', 'pasajeros')}` : ''}`;
   $('#co-total').textContent = formatPrice(total);
@@ -290,6 +423,8 @@ export function init(view, params) {
     exp: (v) => v.replace(/\D/g, '').slice(0, 4).replace(/^(\d{2})(\d)/, '$1/$2'),
     card: (v) => v.replace(/\D/g, '').slice(0, 16).replace(/(\d{4})(?=\d)/g, '$1 '),
     phone: (v) => v.replace(/\D/g, '').slice(0, 9).replace(/^(\d{3})(\d)/, '$1 $2').replace(/^(\d{3}) (\d{3})(\d)/, '$1 $2 $3'),
+    otp: (v) => v.replace(/\D/g, '').slice(0, 6),
+    ruc: (v) => v.replace(/\D/g, '').slice(0, 11),
   };
   const form = $('#co-form');
   form.addEventListener('input', (e) => {
@@ -298,10 +433,17 @@ export function init(view, params) {
     if (t.name === 'cvv') t.value = t.value.replace(/\D/g, '');
     clearError(t.name);
     if (t.name === 'card') paintBrand(t.value);
+    if (t.name === 'ruc') lookupRuc(t.value);
     refreshPaxDone();
   });
   form.addEventListener('change', (e) => {
-    if (e.target.name === 'method') paintMethod();
+    if (e.target.name === 'method') paintMethod(true);
+    if (e.target.name === 'invoice') {
+      view.querySelector('[data-invoice]').hidden = !e.target.checked;
+      if (e.target.checked) form.elements.ruc.focus();
+    }
+    const docOf = /^p(\d+)-doc$/.exec(e.target.name);
+    if (docOf) view.querySelector(`[data-pexp="${docOf[1]}"]`).hidden = !needsExpiry(e.target.value);
     clearError(e.target.name);
     if (e.target.id === 'co-terms') e.target.closest('.co-f').classList.remove('is-error');
     refreshPaxDone();
@@ -342,6 +484,42 @@ export function init(view, params) {
     return a;
   };
   const travelDate = fromKey(search.legs[0].date);
+  const returnDate = fromKey(search.legs.at(-1).date);
+
+  // ---------------------------------------------------------------- Fechas con calendario
+  const shiftYears = (d, n, days = 0) => new Date(d.getFullYear() + n, d.getMonth(), d.getDate() + days);
+  const earlier = (a, b) => (a < b ? a : b);
+  // Rango permitido de cada fecha: nacimiento según el tipo de pasajero (edad al viajar),
+  // vencimiento del pasaporte desde hoy en adelante
+  function dateRange(name) {
+    const [, i, kind] = /^p(\d+)-(birth|pexp)$/.exec(name);
+    const today = new Date();
+    if (kind === 'pexp') return { title: 'Vencimiento del pasaporte', min: toKey(today), max: toKey(shiftYears(today, 15)), view: toKey(returnDate) };
+    const t = passengers[Number(i)].type;
+    const max = earlier(shiftYears(travelDate, -t.min), today);
+    const min = shiftYears(travelDate, -(t.max + 1), 1);
+    return {
+      title: `Nacimiento · ${t.label} ${passengers[Number(i)].n}`,
+      min: toKey(min),
+      max: toKey(max),
+      view: toKey(t.key === 'adults' ? shiftYears(travelDate, -30) : max),
+    };
+  }
+  view.addEventListener('click', async (e) => {
+    const btn = e.target.closest('[data-date]');
+    if (!btn) return;
+    const name = btn.dataset.date;
+    const hidden = form.elements[name];
+    const cur = parseDate(hidden.value);
+    const key = await pickDay({ ...dateRange(name), value: cur ? toKey(cur) : null });
+    if (!key) return;
+    const [yy, mm, dd] = key.split('-');
+    hidden.value = `${dd}/${mm}/${yy}`;
+    const out = btn.querySelector('.co-date__val');
+    out.textContent = hidden.value; // 12/05/1985: entra completo en media columna
+    out.classList.remove('is-empty');
+    hidden.dispatchEvent(new Event('input', { bubbles: true }));
+  });
 
   function checkPax(i, mark) {
     const p = passengers[i];
@@ -353,7 +531,7 @@ export function init(view, params) {
     if (!name.test(val(`${id}-last`))) err(`${id}-last`, 'Escribe los apellidos');
     if (!form.elements[`${id}-sex`].value) err(`${id}-sex`, 'Elige una opción');
     const birth = parseDate(val(`${id}-birth`));
-    if (!birth || birth > new Date()) err(`${id}-birth`, 'Usa el formato DD/MM/AAAA');
+    if (!birth || birth > new Date()) err(`${id}-birth`, 'Elige tu fecha de nacimiento');
     else {
       const age = ageAt(birth, travelDate);
       if (age < p.type.min || age > p.type.max) err(`${id}-birth`, `Para ${p.type.label.toLowerCase()}: ${p.type.hint.toLowerCase()}`);
@@ -361,16 +539,21 @@ export function init(view, params) {
     const doc = DOCS.find((d) => d.id === val(`${id}-doc`));
     if (!doc.test.test(val(`${id}-docnum`))) err(`${id}-docnum`, doc.msg);
     if (!domestic && doc.id === 'dni' && val(`${id}-nat`) !== 'Perú') err(`${id}-doc`, 'Para viajar fuera del país usa pasaporte');
+    if (needsExpiry(doc.id)) {
+      const exp = parseDate(val(`${id}-pexp`));
+      if (!exp) err(`${id}-pexp`, 'Elige la fecha de vencimiento');
+      else if (exp < returnDate) err(`${id}-pexp`, 'Tu pasaporte vence antes de terminar el viaje');
+    }
     if (mark) errors.forEach(([n, m]) => setError(n, m));
     return errors.length === 0;
   }
   // ---------------------------------------------------------------- Secciones colapsables
-  const contactOk = () => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(val('email')) && /^9\d{8}$/.test(val('phone').replace(/\D/g, ''));
-  const payOk = () => {
-    if (method() !== 'card') return true;
-    const [mm, yy] = val('exp').split('/').map(Number);
-    return val('card').replace(/\D/g, '').length >= 15 && val('holder').length >= 4 && mm >= 1 && mm <= 12 && yy >= 0 && /^\d{3,4}$/.test(val('cvv'));
-  };
+  // RUC: 11 dígitos; 10 = persona con negocio, 15/17 = otros, 20 = empresa
+  const rucOk = () => /^(10|15|17|20)\d{9}$/.test(val('ruc'));
+  const wantsInvoice = () => form.elements.invoice?.checked;
+  const invoiceOk = () => !wantsInvoice() || (rucOk() && val('bizname').length > 2 && val('bizaddr').length > 5);
+  const contactOk = () => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(val('email')) && /^9\d{8}$/.test(val('phone').replace(/\D/g, '')) && invoiceOk();
+  const payOk = () => pm().errors().length === 0;
   const sections = () => [
     ...passengers.map((p, i) => ({
       key: `p${i}`,
@@ -380,16 +563,11 @@ export function init(view, params) {
         return n || p.type.hint;
       },
     })),
-    { key: 'contact', ok: contactOk(), sub: () => (contactOk() ? `${val('email')} · +51 ${val('phone')}` : 'Correo y celular') },
+    { key: 'contact', ok: contactOk(), sub: () => (contactOk() ? `${val('email')} · ${wantsInvoice() ? `Factura RUC ${val('ruc')}` : 'Boleta'}` : 'Correo, celular y comprobante') },
     {
       key: 'pay',
       ok: payOk(),
-      sub: () =>
-        method() === 'cash'
-          ? 'Efectivo o banca móvil · código de pago'
-          : payOk()
-            ? `Tarjeta •••• ${val('card').replace(/\D/g, '').slice(-4)}${Number(val('installments')) > 1 ? ` · ${val('installments')} cuotas` : ''}`
-            : 'Tarjeta o efectivo',
+      sub: () => (payOk() ? pm().summary() : PAY_METHODS.map((m) => m.title.split(' ')[0]).join(', ')),
     },
   ];
   const accEl = (key) => view.querySelector(`[data-acc="${key}"]`);
@@ -416,7 +594,9 @@ export function init(view, params) {
     const key = el.dataset.acc;
     el.querySelector('[data-toggle]').addEventListener('click', () => setOpen(key, !el.classList.contains('is-open')));
     // "Listo": valida la sección; si está bien, la cierra y abre la siguiente pendiente
-    el.querySelector('[data-done]').addEventListener('click', () => {
+    // (el botón puede estar dentro de la sección, p. ej. uno por medio de pago)
+    el.addEventListener('click', (ev) => {
+      if (!ev.target.closest('[data-done]')) return;
       const i = passengers.findIndex((_, n) => `p${n}` === key);
       let ok;
       if (i >= 0) ok = checkPax(i, true);
@@ -437,24 +617,41 @@ export function init(view, params) {
       (next ? accEl(next.key) : $('#co-summary')).scrollIntoView({ behavior: 'smooth', block: 'start' });
     });
   });
+  // Consulta del RUC (simulada): con 11 dígitos válidos completa razón social y dirección
+  let rucTimer;
+  function lookupRuc(v) {
+    clearTimeout(rucTimer);
+    const msg = form.elements.ruc.closest('.co-f').querySelector('.co-msg');
+    if (!/^(10|15|17|20)\d{9}$/.test(v)) {
+      if (msg) msg.textContent = '';
+      return;
+    }
+    if (msg) msg.innerHTML = '<span class="co-inv__looking">Consultando SUNAT…</span>';
+    rucTimer = setTimeout(() => {
+      const company = v.startsWith('20');
+      form.elements.bizname.value = company ? 'EMPRESA DEMO S.A.C.' : user.name.toUpperCase();
+      form.elements.bizaddr.value = company ? 'Av. Javier Prado Este 123, San Isidro, Lima' : 'Jr. Las Begonias 456, Miraflores, Lima';
+      ['bizname', 'bizaddr'].forEach(clearError);
+      if (msg) msg.innerHTML = '<span class="co-inv__ok">RUC activo y habido</span>';
+      refreshPaxDone();
+    }, 800);
+  }
+
   function validateContact() {
     let ok = true;
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(val('email'))) (setError('email', 'Revisa el correo'), (ok = false));
     if (!/^9\d{8}$/.test(val('phone').replace(/\D/g, ''))) (setError('phone', 'El celular tiene 9 dígitos y empieza con 9'), (ok = false));
+    if (wantsInvoice()) {
+      if (!rucOk()) (setError('ruc', 'El RUC tiene 11 dígitos y empieza con 10, 15, 17 o 20'), (ok = false));
+      if (val('bizname').length <= 2) (setError('bizname', 'Escribe la razón social'), (ok = false));
+      if (val('bizaddr').length <= 5) (setError('bizaddr', 'Escribe la dirección fiscal'), (ok = false));
+    }
     return ok;
   }
   function validatePay() {
-    let ok = true;
-    if (method() === 'card') {
-      if (val('card').replace(/\D/g, '').length < 15) (setError('card', 'Revisa el número de la tarjeta'), (ok = false));
-      if (val('holder').length < 4) (setError('holder', 'Escribe el nombre del titular'), (ok = false));
-      const [mm, yy] = val('exp').split('/').map(Number);
-      const now = new Date();
-      const expired = !mm || mm > 12 || !yy || 2000 + yy < now.getFullYear() || (2000 + yy === now.getFullYear() && mm < now.getMonth() + 1);
-      if (expired) (setError('exp', 'Fecha no válida'), (ok = false));
-      if (!/^\d{3,4}$/.test(val('cvv'))) (setError('cvv', '3 o 4 dígitos'), (ok = false));
-    }
-    return ok;
+    const errors = pm().errors();
+    errors.forEach(([n, m]) => setError(n, m));
+    return errors.length === 0;
   }
 
   function validate() {
@@ -475,9 +672,8 @@ export function init(view, params) {
   }
 
   refreshPaxDone();
-  // Al entrar se abre solo la primera sección pendiente; el resto queda colapsado
-  const firstPending = sections().find((s) => !s.ok);
-  if (firstPending) setOpen(firstPending.key, true);
+  // Al entrar todo queda colapsado: se ve de un vistazo qué hay que llenar.
+  // Al tocar "Listo" en una sección se abre sola la siguiente pendiente.
 
   // ---------------------------------------------------------------- Confirmar
   form.addEventListener('submit', (e) => {
@@ -490,21 +686,60 @@ export function init(view, params) {
     }
     const btn = $('#co-submit');
     btn.classList.add('is-loading');
-    btn.textContent = method() === 'card' ? 'Procesando pago…' : 'Generando código…';
-    setTimeout(() => showDone(), 1600);
+    btn.textContent = pm().paid ? 'Procesando pago…' : 'Generando código…';
+    clearInterval(timer); // ya no corre el tiempo mientras se procesa
+    processing(pm()).then(showDone);
   });
+
+  // Pantalla completa de carga mientras se procesa el pago: cubre toda la app (no se puede tocar nada)
+  // y va marcando cada paso; al terminar se muestra la confirmación.
+  function processing(m) {
+    const STEP_MS = 750;
+    const screen = document.getElementById('screen');
+    const layer = document.createElement('div');
+    layer.className = 'co-processing';
+    layer.setAttribute('role', 'alertdialog');
+    layer.setAttribute('aria-live', 'polite');
+    layer.innerHTML = `
+      <div class="co-processing__box">
+        <span class="co-processing__spin" aria-hidden="true"><i></i>${icon(m.paid ? 'shield' : 'doc')}</span>
+        <h2>${m.paid ? 'Procesando tu pago' : 'Generando tu código'}</h2>
+        <p>${formatPrice(total)} · ${m.title}</p>
+        <ol class="co-processing__steps">
+          ${m.steps.map((s) => `<li><span class="co-processing__dot">${icon('check')}</span>${s}</li>`).join('')}
+        </ol>
+        <small>No cierres ni actualices la app</small>
+      </div>`;
+    screen.appendChild(layer);
+    requestAnimationFrame(() => layer.classList.add('is-open'));
+    const items = [...layer.querySelectorAll('li')];
+    return new Promise((resolve) => {
+      items.forEach((li, i) => {
+        setTimeout(() => {
+          items[i - 1]?.classList.replace('is-active', 'is-done');
+          li.classList.add('is-active');
+        }, i * STEP_MS);
+      });
+      setTimeout(() => {
+        items.at(-1).classList.replace('is-active', 'is-done');
+        setTimeout(() => {
+          layer.classList.remove('is-open');
+          setTimeout(() => layer.remove(), 300);
+          resolve();
+        }, 450);
+      }, items.length * STEP_MS);
+    });
+  }
 
   const code = (chars, n) => Array.from({ length: n }, () => chars[Math.floor(Math.random() * chars.length)]).join('');
 
   function showDone() {
     clearInterval(timer);
-    const card = method() === 'card';
+    const card = pm().paid; // pagado al momento (tarjeta, Yape…) o con código
     const names = passengers.map((_, i) => `${val(`p${i}-first`)} ${val(`p${i}-last`)}`);
     const pnr = code('ABCDEFGHJKLMNPQRSTUVWXYZ23456789', 6);
     const cip = code('0123456789', 8);
     const due = new Date(Date.now() + 2 * 3600 * 1000).toLocaleTimeString('es-PE', { hour: '2-digit', minute: '2-digit' });
-    const n = Number(val('installments'));
-    const last4 = val('card').replace(/\D/g, '').slice(-4);
 
     $('#co-form').hidden = true;
     $('#co-title').textContent = card ? 'Reserva confirmada' : 'Código de pago';
@@ -552,8 +787,9 @@ export function init(view, params) {
         </ul>
         <p class="co-card__title">Pasajeros</p>
         <ul class="co-names">${names.map((nm) => `<li>${icon('user')}${esc(nm)}</li>`).join('')}</ul>
+        <p class="co-done__invoice">${icon('doc')}${wantsInvoice() ? `Factura a ${esc(val('bizname'))} · RUC ${val('ruc')}` : 'Boleta a nombre del titular'} · se envía a ${esc(val('email'))}</p>
         <div class="co-sum__total">
-          <span>${card ? (n > 1 ? `Pagado · ${n} cuotas de ${per(n)}` : `Pagado con tarjeta •••• ${last4}`) : 'Total a pagar'}</span>
+          <span>${pm().paidLabel()}</span>
           <strong>${formatPrice(total)}</strong>
         </div>
       </div>

@@ -389,10 +389,47 @@
 
 /* Esqueleto de carga */
 .fcard--skeleton {
-  grid-template-columns: 30px 1fr;
-  align-items: center;
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 14px;
   animation: none;
 }
+.sk-head,
+.sk-leg__row,
+.sk-foot,
+.sk-bags {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.sk-leg {
+  display: grid;
+  gap: 8px;
+}
+.sk-leg__row--sub {
+  justify-content: space-between;
+}
+.sk-foot {
+  justify-content: space-between;
+  align-items: flex-end;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+}
+.sk-price {
+  display: grid;
+  justify-items: end;
+  gap: 6px;
+}
+.sk--logo { width: 30px; height: 30px; border-radius: 9px; }
+.sk--time { width: 54px; height: 20px; flex: none; }
+.sk--track { flex: 1; height: 4px; }
+.sk--code { width: 32px; height: 10px; }
+.sk--bag { width: 22px; height: 22px; border-radius: 7px; }
+.sk--price { width: 96px; height: 22px; }
+.sk--w25 { width: 25%; height: 10px; }
+.sk--w30 { width: 30%; height: 10px; }
+.sk--w35 { width: 35%; }
+.sk--w60 { width: 70px; height: 10px; }
 .sk {
   display: block;
   height: 12px;

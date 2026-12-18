@@ -283,14 +283,25 @@ export function init(view, params) {
     $('#open-filters').classList.toggle('is-active', n > 0);
   }
 
-  // Esqueletos mientras "busca" (como en la web)
+  // Esqueletos mientras "busca" (como en la web): imitan la tarjeta real
+  // (aerolínea, ida y vuelta con horas y duración, maletas y precio)
+  const skLeg = () => `
+      <div class="sk-leg">
+        <span class="sk sk--w30"></span>
+        <div class="sk-leg__row"><span class="sk sk--time"></span><span class="sk sk--track"></span><span class="sk sk--time"></span></div>
+        <div class="sk-leg__row sk-leg__row--sub"><span class="sk sk--code"></span><span class="sk sk--w25"></span><span class="sk sk--code"></span></div>
+      </div>`;
   const skeletons = (n) => Array.from({ length: n }, () => `
     <div class="fcard fcard--skeleton" aria-hidden="true">
-      <span class="sk sk--circle"></span><span class="sk sk--line"></span>
-      <span class="sk sk--block"></span><span class="sk sk--line sk--short"></span>
+      <div class="sk-head"><span class="sk sk--logo"></span><span class="sk sk--w35"></span></div>
+      ${skLeg()}${search.legs.length > 1 ? skLeg() : ''}
+      <div class="sk-foot">
+        <div class="sk-bags"><span class="sk sk--bag"></span><span class="sk sk--bag"></span><span class="sk sk--bag"></span></div>
+        <div class="sk-price"><span class="sk sk--w60"></span><span class="sk sk--price"></span></div>
+      </div>
     </div>`).join('');
-  $('#list').innerHTML = skeletons(4);
-  const loading = setTimeout(renderList, 900);
+  $('#list').innerHTML = skeletons(3);
+  const loading = setTimeout(renderList, 1600);
 
   // ---------------------------------------------------------------- Más resultados al bajar
   // Se muestran de 5 en 5: al acercarse al final aparecen esqueletos y luego llegan los siguientes.
@@ -389,6 +400,10 @@ export function init(view, params) {
         ${opt('checkbox', 'carry', '1', 'Equipaje de mano <em class="option__sub">10 kg</em>', draft.carry, minFor('bags', (f) => f.baggage.carry && (!draft.checked || f.baggage.checked)), `<i class="option__icon">${icon('carryon')}</i>`)}
         ${opt('checkbox', 'checked', '1', 'Maleta de bodega <em class="option__sub">23 kg</em>', draft.checked, minFor('bags', (f) => f.baggage.checked && (!draft.carry || f.baggage.carry)), `<i class="option__icon">${icon('luggage')}</i>`)}
       </div>
+      <p class="form__section-title">Aerolíneas</p>
+      <div class="options">
+        ${carriers.map((c) => opt('checkbox', 'airline', c.code, c.name, draft.airlines.includes(c.code), minFor('airlines', (f) => f.airline === c.code), airlineLogo({ airline: c.code }))).join('')}
+      </div>
       <p class="form__section-title">Horario de salida</p>
       ${search.legs.map((leg, i) => `
         <div class="dp-leg">
@@ -406,10 +421,7 @@ export function init(view, params) {
             }).join('')}
           </div>
         </div>`).join('')}
-      <p class="form__section-title">Aerolíneas</p>
-      <div class="options">
-        ${carriers.map((c) => opt('checkbox', 'airline', c.code, c.name, draft.airlines.includes(c.code), minFor('airlines', (f) => f.airline === c.code), airlineLogo({ airline: c.code }))).join('')}
-      </div>`;
+`;
 
     const countDraft = () => {
       const saved = filters;
@@ -513,7 +525,7 @@ export function init(view, params) {
 
   /**
    * Detalle en dos pasos dentro de la misma hoja:
-   *   1 · Itinerario (escalas, vuelos, aeropuertos) → botón "Elegir tarifa"
+   *   1 · Itinerario (escalas, vuelos, aeropuertos) → botón "Continuar"
    *   2 · Tarifas (Básica / Estándar / Flex) con el total → "Continuar"
    */
   // startStep 2: desde "Agregar equipaje" se abren solo las tarifas (sin ‹ al itinerario: cerrar vuelve a resultados)
@@ -606,7 +618,7 @@ export function init(view, params) {
           });
           title.textContent = n === 1 ? 'Detalle del vuelo' : 'Elige tu tarifa';
           head.classList.toggle('has-back', n === 2 && startStep === 1);
-          next.innerHTML = n === 1 ? `Elegir tarifa${icon('chevron')}` : 'Continuar';
+          next.innerHTML = n === 1 ? `Continuar${icon('chevron')}` : 'Continuar';
           bodyEl.scrollTop = 0;
           paint();
         };
@@ -663,7 +675,8 @@ export function init(view, params) {
       openDetail(withChosen(results.find((r) => r.id === bagBtn.dataset.bags)), 1, 'bags');
       return;
     }
-    const hit = e.target.closest('[data-id]');
+    // Cualquier otro toque dentro de la tarjeta (también el espacio libre de la fila de horarios) abre el detalle
+    const hit = e.target.closest('.fcard')?.querySelector('[data-id]');
     if (hit) openDetail(withChosen(results.find((r) => r.id === hit.dataset.id)));
   });
 }

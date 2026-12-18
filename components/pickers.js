@@ -177,6 +177,104 @@ export function pickDates({ title = 'Fechas', range = true, start = null, end = 
   });
 }
 
+// =================================================================== Una fecha (nacimiento, vencimientos…)
+/**
+ * Calendario de un solo día con mes y año elegibles, para fechas lejanas (pasadas o futuras).
+ *   const key = await pickDay({ title: 'Fecha de nacimiento', value, min, max, view });
+ * value/min/max/view son claves AAAA-MM-DD; view es el mes que se muestra si no hay value.
+ * Los días fuera de [min, max] quedan deshabilitados. Devuelve la clave elegida o null.
+ */
+export function pickDay({ title = 'Elige una fecha', value = null, min = '1900-01-01', max = '2100-12-31', view = null } = {}) {
+  return new Promise((resolve) => {
+    let result = null;
+    let picked = value;
+    const clamp = (k) => (k < min ? min : k > max ? max : k);
+    const start = fromKey(clamp(value || view || todayKey()));
+    let y = start.getFullYear();
+    let m = start.getMonth();
+    const minD = fromKey(min);
+    const maxD = fromKey(max);
+    const MONTHS = Array.from({ length: 12 }, (_, i) =>
+      new Date(2000, i, 1).toLocaleDateString('es-PE', { month: 'long' }).replace(/^./, (c) => c.toUpperCase()),
+    );
+    const years = [];
+    for (let yy = maxD.getFullYear(); yy >= minD.getFullYear(); yy--) years.push(yy);
+
+    openSheet({
+      title,
+      body: `
+        <div class="dp1">
+          <div class="dp1__nav">
+            <button type="button" class="dp1__arrow" data-step="-1" aria-label="Mes anterior">${icon('chevron-left')}</button>
+            <label class="dp1__sel"><select data-m aria-label="Mes">${MONTHS.map((t, i) => `<option value="${i}">${t}</option>`).join('')}</select>${icon('chevron', 'dp1__chev')}</label>
+            <label class="dp1__sel"><select data-y aria-label="Año">${years.map((yy) => `<option value="${yy}">${yy}</option>`).join('')}</select>${icon('chevron', 'dp1__chev')}</label>
+            <button type="button" class="dp1__arrow" data-step="1" aria-label="Mes siguiente">${icon('chevron')}</button>
+          </div>
+          <div class="cal-weekdays dp1__weekdays"><span>L</span><span>M</span><span>M</span><span>J</span><span>V</span><span>S</span><span>D</span></div>
+          <div class="cal-grid" data-grid></div>
+          <p class="dp1__picked" data-picked></p>
+        </div>`,
+      footer: '<button type="button" class="btn btn--block" data-done>Listo</button>',
+      onClose: () => resolve(result),
+      onMount(el, sheet) {
+        const grid = el.querySelector('[data-grid]');
+        const selM = el.querySelector('[data-m]');
+        const selY = el.querySelector('[data-y]');
+        const done = el.querySelector('[data-done]');
+        const today = todayKey();
+
+        const render = () => {
+          // no salir del rango permitido
+          if (y < minD.getFullYear() || (y === minD.getFullYear() && m < minD.getMonth())) [y, m] = [minD.getFullYear(), minD.getMonth()];
+          if (y > maxD.getFullYear() || (y === maxD.getFullYear() && m > maxD.getMonth())) [y, m] = [maxD.getFullYear(), maxD.getMonth()];
+          selM.value = String(m);
+          selY.value = String(y);
+          const first = new Date(y, m, 1);
+          const days = new Date(y, m + 1, 0).getDate();
+          let cells = '<span></span>'.repeat((first.getDay() + 6) % 7);
+          for (let d = 1; d <= days; d++) {
+            const key = toKey(new Date(y, m, d));
+            const cls = `${key === today ? ' is-today' : ''}${key === picked ? ' is-start' : ''}`;
+            cells += `<button type="button" class="cal-day${cls}" data-day="${key}" ${key < min || key > max ? 'disabled' : ''}
+              aria-label="${fmtDateLong(key)}"><span>${d}</span></button>`;
+          }
+          grid.innerHTML = cells;
+          el.querySelector('[data-step="-1"]').disabled = y === minD.getFullYear() && m === minD.getMonth();
+          el.querySelector('[data-step="1"]').disabled = y === maxD.getFullYear() && m === maxD.getMonth();
+          el.querySelector('[data-picked]').textContent = picked
+            ? fromKey(picked).toLocaleDateString('es-PE', { day: 'numeric', month: 'long', year: 'numeric' })
+            : 'Toca un día';
+          done.disabled = !picked;
+          done.style.opacity = picked ? '' : '0.5';
+        };
+
+        selM.addEventListener('change', () => ((m = Number(selM.value)), render()));
+        selY.addEventListener('change', () => ((y = Number(selY.value)), render()));
+        el.addEventListener('click', (e) => {
+          const step = e.target.closest('[data-step]');
+          if (step && !step.disabled) {
+            const d = new Date(y, m + Number(step.dataset.step), 1);
+            [y, m] = [d.getFullYear(), d.getMonth()];
+            render();
+            return;
+          }
+          const day = e.target.closest('[data-day]');
+          if (day && !day.disabled) {
+            picked = day.dataset.day;
+            render();
+            return;
+          }
+          if (e.target.closest('[data-done]') && picked) {
+            result = picked;
+            sheet.close();
+          }
+        });
+        render();
+      },
+    });
+  });
+}
+
 // =================================================================== Contadores
 /**
  * rows: [{ key, label, hint, min, max }]   values: { key: número }

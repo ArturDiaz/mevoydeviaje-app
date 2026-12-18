@@ -13,6 +13,7 @@ import { enableTouchSimulation } from './touch-sim.js';
 import { renderStatusBar } from '../components/status-bar.js';
 import { renderTabBar, setActiveTab } from '../components/tab-bar.js';
 import { renderSimToolbar } from '../components/sim-toolbar.js';
+import { showSplash } from '../components/splash.js';
 
 const device = initDevice();
 
@@ -24,6 +25,8 @@ if (device.mode === 'framed') {
   enableTouchSimulation(document.getElementById('screen'));
 }
 
+// Pantalla de arranque (una vez por sesión); la app carga detrás mientras tanto
+showSplash(document.getElementById('screen'));
 startRouter(document.getElementById('view'), setActiveTab);
 
 // ---------------------------------------------------------------- Acciones globales

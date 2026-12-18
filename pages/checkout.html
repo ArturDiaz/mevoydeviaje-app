@@ -17,9 +17,13 @@
       <div class="co__main">
         <!-- Avance: cuántas secciones están listas -->
         <div class="co-progress">
-          <div class="co-progress__text">
-            <strong id="co-prog"></strong>
-            <span>Toca cada sección para completarla</span>
+          <div class="co-progress__row">
+            <div class="co-progress__text">
+              <strong id="co-prog"></strong>
+              <span>Toca cada sección para completarla</span>
+            </div>
+            <!-- Tiempo para completar la reserva (12 min); al terminar se actualizan los resultados -->
+            <span class="co-clock" id="co-clock" role="timer" aria-label="Tiempo para completar la reserva"><i data-icon="clock"></i><b>12:00</b></span>
           </div>
           <span class="co-progress__bar"><i id="co-prog-bar"></i></span>
         </div>
@@ -35,7 +39,10 @@
       </div>
 
       <!-- Resumen de la compra (debajo de los datos en vertical; columna fija a la derecha en horizontal) -->
-      <aside class="co__aside" id="co-summary"></aside>
+      <aside class="co__aside">
+        <p class="form__section-title">Tu compra</p>
+        <div id="co-summary"></div>
+      </aside>
 
       <div class="co-f co__terms">
         <label class="co-terms">
