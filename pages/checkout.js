@@ -11,6 +11,7 @@ import { cabins, formatPrice, user } from '../js/data.js';
 import { icon } from '../js/icons.js';
 import { openSheet, toast } from '../components/sheet.js';
 import { pickDay, toKey } from '../components/pickers.js';
+import { APP_COUPONS, findCoupon, redeemable, pointsFor, points, fmtPts, earnPoints, spendPoints, APP_MULTIPLIER } from '../js/loyalty.js';
 import {
   decodeSearch, encodeSearch, faresFor, findAirport, fmtDuration, fmtTime,
   priceBreakdown, searchFlights, totalFor,
@@ -66,7 +67,8 @@ export function init(view, params) {
   const legs = found.options.map((list, i) => list[idx[i]] || list[0]);
   const fare = faresFor(found).find((t) => t.id === params.get('fare')) || faresFor(found)[0];
   const perAdult = found.price + fare.extra;
-  const total = totalFor(search, perAdult);
+  const gross = totalFor(search, perAdult);
+  let total = gross; // baja con el cupón exclusivo de la app y con los puntos (ver recalc)
   const pax = search.adults + search.children + search.infants;
   const multi = search.trip === 'multi';
   const domestic = search.legs.every((l) => findAirport(l.from)?.country === 'Perú' && findAirport(l.to)?.country === 'Perú');
@@ -121,9 +123,11 @@ export function init(view, params) {
         </div>
         ${pax > 1 ? `<p class="co-sum__sub">Pasajeros</p><div class="pb">${paxRows}</div>` : ''}
       </div>
+      <!-- Cupón exclusivo de la app + canje de puntos (lo pinta recalc) -->
+      <div class="co-perks" id="co-perks"></div>
       <div class="co-sum__total">
         <span>Total${pax > 1 ? ` · ${plural(pax, 'pasajero', 'pasajeros')}` : ''}</span>
-        <strong>${formatPrice(total)}</strong>
+        <strong id="co-sum-total">${formatPrice(total)}</strong>
       </div>
       <p class="co-sum__note">${icon('shield')}Precio reservado por <b id="co-timer">12:00</b></p>
     </div>`;
@@ -416,6 +420,110 @@ export function init(view, params) {
   $('#co-total-label').textContent = `Total${pax > 1 ? ` · ${plural(pax, 'pasajero', 'pasajeros')}` : ''}`;
   $('#co-total').textContent = formatPrice(total);
   paintMethod();
+
+  // ---------------------------------------------------------------- Cupón app + puntos
+  // APPVIAJA (exclusivo de la app) viene aplicado; se puede cambiar o quitar.
+  // Los puntos se canjean con un interruptor: 100 pts = US$ 1, hasta el 50% de la compra.
+  let coupon = APP_COUPONS.find((x) => x.auto);
+  let usePts = false;
+  let ptsUsed = 0;
+  function recalc() {
+    const off = coupon ? coupon.calc(gross) : 0;
+    const red = redeemable(gross - off);
+    ptsUsed = usePts ? red.pts : 0;
+    total = gross - off - (usePts ? red.usd : 0);
+    const bal = points().balance;
+    $('#co-perks').innerHTML = `
+      <div class="co-perk">
+        <span class="co-perk__icon co-perk__icon--app">${icon('tag')}</span>
+        <div class="co-perk__text">
+          ${coupon
+            ? `<strong>${coupon.code} <em>Solo app</em></strong><small>${coupon.title}</small>`
+            : '<strong>¿Tienes un cupón?</strong><small>Hay cupones exclusivos de la app</small>'}
+        </div>
+        ${off ? `<b class="co-perk__off">− ${formatPrice(off)}</b>` : ''}
+        <button type="button" class="co-perk__btn" data-coupon>${coupon ? 'Cambiar' : 'Agregar'}</button>
+      </div>
+      <label class="co-perk${red.pts ? '' : ' is-disabled'}">
+        <span class="co-perk__icon co-perk__icon--pts">${icon('star')}</span>
+        <div class="co-perk__text">
+          <strong>Usar puntos</strong>
+          <small>${red.pts ? `${fmtPts(red.pts)} de tus ${fmtPts(bal)} pts` : `Tienes ${fmtPts(bal)} pts · desde 500`}</small>
+        </div>
+        ${usePts && red.usd ? `<b class="co-perk__off">− ${formatPrice(red.usd)}</b>` : ''}
+        <span class="switch"><input type="checkbox" data-usepts ${usePts ? 'checked' : ''} ${red.pts ? '' : 'disabled'} /><span></span></span>
+      </label>
+      <p class="co-earn">${icon('star')}Ganarás <b>${fmtPts(pointsFor(total))} puntos</b> con esta compra <em>x${APP_MULTIPLIER} por comprar en la app</em></p>`;
+    $('#co-sum-total').innerHTML = `${total < gross ? `<s>${formatPrice(gross)}</s>` : ''}${formatPrice(total)}`;
+    $('#co-total').textContent = formatPrice(total);
+    paintMethod();
+    const inst = view.querySelector('select[name="installments"]');
+    inst && [...inst.options].forEach((o) => {
+      const n = Number(o.value);
+      o.textContent = n === 1 ? `Sin cuotas · ${formatPrice(total)}` : `${n} cuotas sin intereses de ${per(n)}`;
+    });
+  }
+  recalc();
+
+  $('#co-perks').addEventListener('change', (e) => {
+    if (!e.target.matches('[data-usepts]')) return;
+    usePts = e.target.checked;
+    recalc();
+  });
+  $('#co-perks').addEventListener('click', (e) => {
+    if (!e.target.closest('[data-coupon]')) return;
+    openSheet({
+      title: 'Cupones',
+      body: `
+        <div class="cp">
+          <form class="cp-form" data-cpform novalidate>
+            <label class="field field--input"><span class="field__text"><span class="field__label">Código del cupón</span>
+              <input name="cpcode" placeholder="Ej. APPVIAJA" autocapitalize="characters" autocomplete="off" /></span></label>
+            <button type="submit" class="btn">Aplicar</button>
+          </form>
+          <small class="co-msg" data-cpmsg></small>
+          <p class="cp-title">Exclusivos de la app</p>
+          ${APP_COUPONS.map((x) => {
+            const v = x.calc(gross);
+            return `
+            <div class="cp-item${coupon?.code === x.code ? ' is-on' : ''}">
+              <span class="co-perk__icon co-perk__icon--app">${icon('tag')}</span>
+              <div><strong>${x.code}</strong><span>${x.title}</span><small>${x.sub}${v ? ` · ahorras ${formatPrice(v)}` : ""}</small></div>
+              ${coupon?.code === x.code
+                ? '<button type="button" class="btn btn--sm btn--ghost" data-cpoff>Quitar</button>'
+                : v ? `<button type="button" class="btn btn--sm" data-cpuse="${x.code}">Usar</button>` : '<em class="cp-na">No aplica</em>'}
+            </div>`;
+          }).join('')}
+          <p class="cp-note">${icon('info')}Un cupón por compra. Se puede usar junto con tus puntos.</p>
+        </div>`,
+      onMount(el, api) {
+        const apply = (code) => {
+          const x = findCoupon(code);
+          const msg = el.querySelector('[data-cpmsg]');
+          if (!x) return (msg.textContent = 'Ese cupón no existe o ya venció');
+          if (!x.calc(gross)) return (msg.textContent = 'Este cupón no aplica a esta compra');
+          coupon = x;
+          recalc();
+          api.close();
+          toast(`Cupón ${x.code} aplicado`);
+        };
+        el.querySelector('[data-cpform]').addEventListener('submit', (ev) => {
+          ev.preventDefault();
+          apply(el.querySelector('[name="cpcode"]').value);
+        });
+        el.addEventListener('click', (ev) => {
+          const u = ev.target.closest('[data-cpuse]');
+          if (u) apply(u.dataset.cpuse);
+          if (ev.target.closest('[data-cpoff]')) {
+            coupon = null;
+            recalc();
+            api.close();
+            toast('Cupón quitado');
+          }
+        });
+      },
+    });
+  });
 
   // ---------------------------------------------------------------- Máscaras al escribir
   const masks = {
@@ -736,6 +844,12 @@ export function init(view, params) {
   function showDone() {
     clearInterval(timer);
     const card = pm().paid; // pagado al momento (tarjeta, Yape…) o con código
+    const earned = pointsFor(total);
+    const routeName = `${city(search.legs[0].from)} → ${city(search.legs[0].to)}`;
+    if (card) {
+      if (ptsUsed) spendPoints(`Pago con puntos · ${routeName}`, ptsUsed);
+      earnPoints(`Compra · ${routeName}`, earned);
+    }
     const names = passengers.map((_, i) => `${val(`p${i}-first`)} ${val(`p${i}-last`)}`);
     const pnr = code('ABCDEFGHJKLMNPQRSTUVWXYZ23456789', 6);
     const cip = code('0123456789', 8);
@@ -761,6 +875,15 @@ export function init(view, params) {
         <strong>${card ? pnr : cip.replace(/(\d{4})(\d{4})/, '$1 $2')}</strong>
         <button type="button" class="btn btn--sm btn--light" data-copy="${card ? pnr : cip}">${icon('doc')}Copiar</button>
       </div>
+
+      <a class="co-card co-earned" href="#/puntos">
+        <span class="co-earned__icon">${icon('star')}</span>
+        <div>
+          <strong>${card ? `¡Sumaste ${fmtPts(earned)} puntos!` : `Sumarás ${fmtPts(earned)} puntos al pagar`}</strong>
+          <span>${card ? `Ahora tienes ${fmtPts(points().balance)} pts · x${APP_MULTIPLIER} por comprar en la app` : `x${APP_MULTIPLIER} por comprar en la app`}</span>
+        </div>
+        ${icon('chevron')}
+      </a>
 
       ${card ? '' : `
       <div class="co-card">

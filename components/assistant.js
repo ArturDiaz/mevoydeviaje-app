@@ -10,7 +10,7 @@
  *   bindAssistant(view, { trip })   → con trip el chat ya sabe de qué viaje se habla;
  *                                     sin trip (lista) pregunta cuál cuando hace falta
  */
-import { user, destinations, categories, formatPrice } from '../js/data.js';
+import { user, destinations, categories, formatPrice, toUsd } from '../js/data.js';
 import { icon } from '../js/icons.js';
 import { fmtTime, fmtDuration, findAirport } from '../js/flights.js';
 import { openSheet, toast } from './sheet.js';
@@ -121,13 +121,13 @@ function answer(intent, t) {
       });
       const missing = t.passengers.filter((p) => !p.checked && !p.bought);
       return {
-        html: `En tu viaje a <b>${t.title}</b> con ${t.airlineName}, ida y vuelta:<br>${per.join('<br>')}${missing.length ? `<br>${missing.map((p) => p.name.split(' ')[0]).join(' y ')} no tiene maleta de 23 kg: puedes agregarla por US$ ${BAG_PRICE} por tramo.` : ''}<br>Lo ves también en el detalle del viaje, sección <b>Equipaje</b>.`,
+        html: `En tu viaje a <b>${t.title}</b> con ${t.airlineName}, ida y vuelta:<br>${per.join('<br>')}${missing.length ? `<br>${missing.map((p) => p.name.split(' ')[0]).join(' y ')} no tiene maleta de 23 kg: puedes agregarla por ${formatPrice(BAG_PRICE)} por tramo.` : ''}<br>Lo ves también en el detalle del viaje, sección <b>Equipaje</b>.`,
         chips: missing.length ? ['Quiero agregar una maleta'] : undefined,
       };
     }
     case 'addbag':
       return {
-        html: `Puedes agregar una <b>maleta de 23 kg</b> a <b>${t.code}</b> por US$ ${BAG_PRICE} por tramo (US$ ${BAG_PRICE * t.legs.length} ida y vuelta, por pasajero). Sale más barato que pagarla en el aeropuerto. Como implica un pago, un asesor la agrega por ti.`,
+        html: `Puedes agregar una <b>maleta de 23 kg</b> a <b>${t.code}</b> por ${formatPrice(BAG_PRICE)} por tramo (${formatPrice(BAG_PRICE * t.legs.length)} ida y vuelta, por pasajero). Sale más barato que pagarla en el aeropuerto. Como implica un pago, un asesor la agrega por ti.`,
         escalate: true,
       };
     case 'checkin': {
@@ -156,7 +156,7 @@ function answer(intent, t) {
       return { html: WEATHER[t.dest] || 'Revisa el pronóstico unos días antes del viaje.' };
     case 'change':
       return {
-        html: `Puedes cambiar la fecha de tu viaje a <b>${t.title}</b>. Con tu tarifa, el cambio cuesta desde <b>US$ 75 por pasajero</b> más la diferencia de tarifa, si la hay. Como implica un pago, lo gestiona un asesor.`,
+        html: `Puedes cambiar la fecha de tu viaje a <b>${t.title}</b>. Con tu tarifa, el cambio cuesta desde <b>${formatPrice(75)} por pasajero</b> más la diferencia de tarifa, si la hay. Como implica un pago, lo gestiona un asesor.`,
         escalate: true,
       };
     case 'cancel':
@@ -187,10 +187,11 @@ function offerAnswer(q) {
 
   if (/promo|cuota|banco|descuento|tarjeta|cupon|codigo/.test(q))
     return {
-      html: 'Estas son las promociones vigentes:<br>• <b>Hasta 12 cuotas sin intereses</b> con tarjetas BCP<br>• <b>10% de descuento</b> con Interbank (código IBK10)<br>• <b>US$ 50 de descuento</b> con Diners en compras desde US$ 800<br>• <b>Doble de millas</b> con BBVA<br><a href="#/info?doc=promos">Ver todas las promociones</a>',
+      html: `Estas son las promociones vigentes:<br>• <b>Hasta 12 cuotas sin intereses</b> con tarjetas BCP<br>• <b>10% de descuento</b> con Interbank (código IBK10)<br>• <b>${formatPrice(50)} de descuento</b> con Diners en compras desde ${formatPrice(800)}<br>• <b>Doble de millas</b> con BBVA<br><a href="#/info?doc=promos">Ver todas las promociones</a>`,
     };
-  if (amount >= 50 && /dolar|usd|\$|presupuesto|tengo|hasta|menos|alcanza|gastar/.test(q)) {
-    const fits = byPrice().filter((x) => x.price <= amount);
+  if (amount >= 50 && /dolar|usd|\$|sol|presupuesto|tengo|hasta|menos|alcanza|gastar/.test(q)) {
+    const budget = Math.round(toUsd(amount)); // lo escrito está en la moneda del usuario
+    const fits = byPrice().filter((x) => x.price <= budget);
     return fits.length
       ? { html: `Con <b>${formatPrice(amount)}</b> por persona te alcanza para:<br>${fits.map(pkgLine).join('<br>')}<br>Los precios son por persona e incluyen vuelo y hotel.` }
       : { html: `Con ${formatPrice(amount)} aún no hay paquetes, pero el más económico es:<br>${pkgLine(byPrice()[0])}<br>También puedes buscar <a href="#/vuelos">solo el vuelo</a>.` };
@@ -221,7 +222,7 @@ export function openAssistant(trip, firstQuestion, { mode } = {}) {
   let busy = false;
 
   const starters = offersMode
-    ? ['¿Cuál es la oferta más barata?', 'Ofertas de playa', 'Tengo US$ 600, ¿qué me alcanza?', '¿Hay cuotas sin intereses?']
+    ? ['¿Cuál es la oferta más barata?', 'Ofertas de playa', `Tengo ${formatPrice(600)}, ¿qué me alcanza?`, '¿Hay cuotas sin intereses?']
     : trip
     ? ['¿A qué hora sale mi vuelo?', legStops(trip.legs[0]) ? '¿Cómo es la escala?' : '¿Qué equipaje llevo?', '¿Cuándo hago check-in?', '¿Qué documentos necesito?', 'Quiero cambiar la fecha']
     : ['¿Cuál es mi próximo viaje?', '¿Qué equipaje llevo?', '¿Cuándo hago check-in?', 'Hablar con un asesor'];

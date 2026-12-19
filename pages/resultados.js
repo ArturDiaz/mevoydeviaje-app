@@ -3,9 +3,11 @@
  *   resumen de la búsqueda (editar) → fechas cercanas → ordenar / filtrar → tarjetas
  *   → detalle del itinerario (escalas) → elegir tarifa → continuar.
  */
-import { cabins, formatPrice } from '../js/data.js';
+import { cabins, formatPrice, currency, CURRENCIES } from '../js/data.js';
 import { icon } from '../js/icons.js';
-import { openSheet } from '../components/sheet.js';
+import { openSheet, toast } from '../components/sheet.js';
+import { alertFor, addAlert, removeAlert } from '../js/alerts.js';
+import { APP_COUPONS } from '../js/loyalty.js';
 import {
   addDays, cheapestPrice, decodeSearch, encodeSearch, faresFor, findAirport,
   fmtDuration, fmtTime, priceBreakdown, searchFlights, totalFor,
@@ -274,6 +276,7 @@ export function init(view, params) {
     watchMore();
     $('#empty').hidden = list.length > 0;
     $('#legal').hidden = list.length === 0;
+    paintPerks();
     $('#count').textContent = list.length
       ? `${plural(list.length, 'vuelo', 'vuelos')}${activeFilters() ? ' con tus filtros' : ''} · desde ${formatPrice(Math.min(...list.map((f) => f.price)))} por persona`
       : '';
@@ -282,6 +285,41 @@ export function init(view, params) {
     $('#filter-badge').textContent = n;
     $('#open-filters').classList.toggle('is-active', n > 0);
   }
+
+  // ---------------------------------------------------------------- Alerta de precio + cupón app
+  // "Avísame si baja": guarda esta búsqueda (ruta, fechas, adultos) con el precio más bajo de hoy.
+  function paintPerks() {
+    const el = $('#perks');
+    if (!el || !results.length || search.trip === 'multi') return;
+    const a = alertFor(search);
+    const low = Math.min(...results.map((f) => f.price));
+    const app = APP_COUPONS.find((c) => c.auto);
+    el.hidden = false;
+    el.innerHTML = `
+      <button type="button" class="res-alert${a ? ' is-on' : ''}" data-alert aria-pressed="${Boolean(a)}">
+        <span class="res-alert__icon">${icon('bell')}</span>
+        <span class="res-alert__text">
+          <strong>${a ? 'Alerta de precio activa' : 'Avísame si baja el precio'}</strong>
+          <small>${a ? 'Te avisaremos si baja de ' + formatPrice(low) : 'Hoy desde ' + formatPrice(low) + ' por persona'}</small>
+        </span>
+        <span class="res-alert__cta">${a ? icon('check') + 'Activa' : 'Crear'}</span>
+      </button>
+      <p class="res-app"><span class="res-app__tag">APP</span><span>${app.title} con <b>${app.code}</b> · se aplica solo al pagar</span></p>`;
+  }
+  $('#perks').addEventListener('click', (e) => {
+    if (!e.target.closest('[data-alert]')) return;
+    const a = alertFor(search);
+    if (a) {
+      removeAlert(a.id);
+      toast('Alerta eliminada');
+    } else {
+      addAlert(search, Math.min(...results.map((f) => f.price)));
+      toast('Listo: te avisaremos si baja el precio');
+    }
+    paintPerks();
+  });
+
+  $('#legal-cur').textContent = CURRENCIES[currency()].long;
 
   // Esqueletos mientras "busca" (como en la web): imitan la tarjeta real
   // (aerolínea, ida y vuelta con horas y duración, maletas y precio)

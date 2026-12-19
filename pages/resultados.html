@@ -27,11 +27,13 @@
 
   <div class="res-body">
     <p class="res-count" id="count" aria-live="polite">Buscando los mejores precios…</p>
+    <!-- Alerta de precio de esta búsqueda + cupón exclusivo de la app -->
+    <div class="res-perks" id="perks" hidden></div>
     <div class="res-list" id="list"></div>
     <div class="empty" id="empty" hidden>
       <p>No hay vuelos con estos filtros.</p>
       <button type="button" class="btn btn--sm btn--ghost" id="clear-filters">Quitar filtros</button>
     </div>
-    <p class="res-legal" id="legal" hidden>Precios en dólares, con impuestos y tasas incluidos. Sujetos a disponibilidad.</p>
+    <p class="res-legal" id="legal" hidden>Precios en <span id="legal-cur">dólares</span>, con impuestos y tasas incluidos. Sujetos a disponibilidad.</p>
   </div>
 </section>

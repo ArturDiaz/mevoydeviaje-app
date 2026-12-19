@@ -1,3 +1,4 @@
+import { formatPrice } from '../js/data.js';
 import { icon } from '../js/icons.js';
 import { aiButton, bindAssistant, openAssistant } from '../components/assistant.js';
 import { checkinBox, bindCheckin } from '../components/checkin.js';
@@ -84,7 +85,7 @@ function bags(t) {
         ${row('backpack', 'Artículo personal<small>Bajo el asiento</small>', 'Incluido', 'is-in')}
         ${row('carryon', 'Equipaje de mano<small>Hasta 10 kg</small>', p.carry ? 'Incluido' : 'No incluido', p.carry ? 'is-in' : 'is-out')}
         ${p.checked ? row('luggage', `Maleta de 23 kg${p.checked > 1 ? ` × ${p.checked}` : ''}<small>En tu tarifa</small>`, 'Incluida', 'is-in') : ''}
-        ${p.bought ? row('luggage', `Maleta de 23 kg${p.bought > 1 ? ` × ${p.bought}` : ''}<small>US$ ${BAG_PRICE * n * p.bought} · ${n} tramo${n > 1 ? 's' : ''}</small>`, 'Comprada', 'is-bought') : ''}
+        ${p.bought ? row('luggage', `Maleta de 23 kg${p.bought > 1 ? ` × ${p.bought}` : ''}<small>${formatPrice(BAG_PRICE * n * p.bought)} · ${n} tramo${n > 1 ? 's' : ''}</small>`, 'Comprada', 'is-bought') : ''}
         ${total ? '' : row('luggage', 'Maleta de 23 kg<small>No incluida en tu tarifa</small>', `<button type="button" class="tv-add" data-addbag>${icon('plus')}Agregar</button>`, '')}
       </ul>
     </section>`;

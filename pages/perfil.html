@@ -11,8 +11,11 @@
   <div class="stats">
     <div><strong id="p-trips"></strong><span>Viajes</span></div>
     <div><strong id="p-countries"></strong><span>Países</span></div>
-    <div><strong id="p-points"></strong><span>Puntos</span></div>
+    <a href="#/puntos"><strong id="p-points"></strong><span>Puntos</span></a>
   </div>
+
+  <!-- Programa de puntos: saldo, nivel y avance; abre Mis puntos -->
+  <a class="pts-link" href="#/puntos" id="p-card" aria-label="Ver mis puntos"></a>
 
   <div class="split">
     <div class="split__main">
@@ -22,6 +25,7 @@
           <li><a class="row" href="#/perfil"><span class="row__icon" style="--c:var(--brand)"><i data-icon="user"></i></span><span class="row__label">Datos personales</span><i data-icon="chevron" class="row__chevron"></i></a></li>
           <li><a class="row" href="#/perfil"><span class="row__icon" style="--c:var(--c-violet)"><i data-icon="users"></i></span><span class="row__label">Pasajeros frecuentes</span><i data-icon="chevron" class="row__chevron"></i></a></li>
           <li><a class="row" href="#/perfil"><span class="row__icon" style="--c:var(--c-green)"><i data-icon="card"></i></span><span class="row__label">Métodos de pago</span><i data-icon="chevron" class="row__chevron"></i></a></li>
+          <li><a class="row" href="#/alertas?tab=alertas"><span class="row__icon" style="--c:var(--c-orange)"><i data-icon="bell"></i></span><span class="row__label">Alertas de precio</span><span class="row__value" id="p-alerts"></span><i data-icon="chevron" class="row__chevron"></i></a></li>
         </ul>
       </section>
     </div>
@@ -32,7 +36,7 @@
         <ul class="list">
           <li><label class="row"><span class="row__icon" style="--c:var(--c-orange)"><i data-icon="bell"></i></span><span class="row__label">Notificaciones</span><span class="switch"><input type="checkbox" checked /><span></span></span></label></li>
           <li><label class="row"><span class="row__icon" style="--c:var(--c-pink)"><i data-icon="mail"></i></span><span class="row__label">Ofertas por correo</span><span class="switch"><input type="checkbox" /><span></span></span></label></li>
-          <li><a class="row" href="#/perfil"><span class="row__icon" style="--c:var(--c-cyan)"><i data-icon="globe"></i></span><span class="row__label">Idioma y moneda</span><span class="row__value">Español · USD</span><i data-icon="chevron" class="row__chevron"></i></a></li>
+          <li><a class="row" href="#/perfil" data-currency><span class="row__icon" style="--c:var(--c-cyan)"><i data-icon="globe"></i></span><span class="row__label">Idioma y moneda</span><span class="row__value" id="p-currency"></span><i data-icon="chevron" class="row__chevron"></i></a></li>
         </ul>
       </section>
 

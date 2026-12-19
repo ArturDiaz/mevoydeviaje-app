@@ -1,3 +1,4 @@
+import { formatPrice } from '../js/data.js';
 import { offersByType } from '../js/offers.js';
 import { flightCard } from '../components/cards.js';
 import { icon } from '../js/icons.js';
@@ -25,7 +26,7 @@ export function init(view, params) {
       s.innerHTML = `${on ? icon('check', 'chip__check') : ''}${s.textContent.trim()}`;
     });
     const cheapest = [...offers].sort((a, b) => a.price - b.price)[0];
-    count.innerHTML = `<span>${offers.length} destinos · desde <b>US$ ${cheapest.price}</b></span><small>Ida y vuelta por persona, impuestos incluidos</small>`;
+    count.innerHTML = `<span>${offers.length} destinos · desde <b>${formatPrice(cheapest.price)}</b></span><small>Ida y vuelta por persona, impuestos incluidos</small>`;
     list.innerHTML = offers.map((o) => flightCard(o, 'grid')).join('');
     // La URL refleja la pestaña (al volver desde resultados se queda en la misma)
     history.replaceState(null, '', `#/ofertas-vuelos?tipo=${type}`);

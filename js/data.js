@@ -155,4 +155,44 @@ export const cabins = [
 
 export const getDestination = (id) => destinations.find((d) => d.id === id);
 
-export const formatPrice = (n) => `US$ ${n.toLocaleString('en-US')}`;
+// ---------------------------------------------------------------- Moneda
+// Los precios del mockup están en dólares. En Perú se muestran en soles (tipo de cambio fijo
+// de ejemplo); en cualquier otro país, en dólares. El país se deduce de la zona horaria y el
+// idioma del dispositivo. El usuario puede cambiarla en Perfil → Idioma y moneda, y
+// ?moneda=PEN | USD en la URL la fija (útil para presentar).
+export const PEN_RATE = 3.75; // S/ por US$ 1 (ejemplo)
+const CUR_KEY = 'mvdv.moneda';
+
+/** País del dispositivo: 'PE' si la zona horaria es Lima o el idioma es es-PE; si no, otro */
+export function detectCountry() {
+  const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || '';
+  const langs = navigator.languages || [navigator.language];
+  return tz === 'America/Lima' || langs.some((l) => /-PE$/i.test(l)) ? 'PE' : 'OTRO';
+}
+function pickCurrency() {
+  const q = new URLSearchParams(location.search).get('moneda');
+  if (q && /^(PEN|USD)$/i.test(q)) localStorage.setItem(CUR_KEY, q.toUpperCase());
+  if (q === 'auto') localStorage.removeItem(CUR_KEY);
+  return localStorage.getItem(CUR_KEY) || (detectCountry() === 'PE' ? 'PEN' : 'USD');
+}
+const CURRENCY = pickCurrency();
+export const currency = () => CURRENCY;
+export const currencyIsAuto = () => !localStorage.getItem(CUR_KEY);
+export const CURRENCIES = { PEN: { symbol: 'S/', name: 'Soles', long: 'soles' }, USD: { symbol: 'US$', name: 'Dólares', long: 'dólares americanos' } };
+/** Cambia la moneda (o 'auto' para volver a la detectada) y recarga para repintar todo */
+export function setCurrency(c) {
+  c === 'auto' ? localStorage.removeItem(CUR_KEY) : localStorage.setItem(CUR_KEY, c);
+  location.reload();
+}
+/** Monto que escribe el usuario (en su moneda) → dólares */
+export const toUsd = (n) => (CURRENCY === 'PEN' ? n / PEN_RATE : n);
+
+/** n en dólares → texto en la moneda del usuario: US$ 1,234 · S/ 4,628 (S/ 3.75 si es chico) */
+export const formatPrice = (n) => {
+  if (CURRENCY !== 'PEN') return `US$ ${n.toLocaleString('en-US')}`;
+  const v = n * PEN_RATE;
+  const small = Math.abs(v) < 10 && !Number.isInteger(v);
+  return `S/ ${small ? v.toFixed(2) : Math.round(v).toLocaleString('en-US')}`;
+};
+/** Reemplaza {$N} dentro de un texto por el precio N en la moneda del usuario */
+export const money = (text) => String(text).replace(/\{\$([\d.]+)\}/g, (_, n) => formatPrice(Number(n)));

@@ -1,8 +1,10 @@
+import { paintBell } from '../js/alerts.js';
 import { destinations, formatPrice, getDestination, user } from '../js/data.js';
 import { offersByType } from '../js/offers.js';
 import { flightCard, mediaStyle, mediaArt } from '../components/cards.js';
 
 export function init(view) {
+  paintBell(view); // punto rojo solo si hay avisos sin leer
   const hour = new Date().getHours();
   const saludo = hour < 12 ? 'Buenos días' : hour < 19 ? 'Buenas tardes' : 'Buenas noches';
   view.querySelector('#greeting').textContent = `${saludo}, ${user.firstName}`;
