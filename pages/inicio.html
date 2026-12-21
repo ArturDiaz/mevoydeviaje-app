@@ -1,4 +1,6 @@
-<section class="page" data-tab="inicio" data-title="Inicio">
+<section class="page" data-tab="inicio" data-title="Inicio" data-home-hero>
+  <!-- Cabecera azul (logos, saludo y buscador): llega hasta arriba, detrás de la barra de estado -->
+  <div class="home-hero">
   <header class="topbar">
     <!-- Logo + logo de soporte (Continental Travel), como en mevoydeviaje.com en móvil -->
     <a class="brand" href="#/inicio">
@@ -8,10 +10,14 @@
       <img class="brand__support logo-light" src="img/logo-continental-color.png" alt="Continental Travel" />
       <img class="brand__support logo-dark" src="img/logo-continental-blanco.webp" alt="Continental Travel" />
     </a>
-    <!-- Campanita: avisos (bajas de precio, check-in, cupones, puntos) y alertas de precio -->
-    <a class="icon-btn" href="#/alertas" aria-label="Notificaciones" data-bell>
-      <i data-icon="bell"></i><span class="badge-dot" hidden></span>
-    </a>
+    <div class="topbar__actions">
+      <!-- Call center: por ahora solo ícono, sin acción -->
+      <span class="icon-btn" role="img" aria-label="Call center"><i data-icon="headset"></i></span>
+      <!-- Campanita: avisos (bajas de precio, check-in, cupones, puntos) y alertas de precio -->
+      <a class="icon-btn" href="#/alertas" aria-label="Notificaciones" data-bell>
+        <i data-icon="bell"></i><span class="badge-dot" hidden></span>
+      </a>
+    </div>
   </header>
 
   <div class="page-header">
@@ -19,13 +25,14 @@
     <h1 class="page-title">¿A dónde vamos?</h1>
   </div>
 
-  <!-- En horizontal: buscador a la izquierda y categorías a la derecha; el resto va debajo del banner -->
+  <!-- Abre el buscador de vuelos con la lista de destinos ya abierta -->
+  <a class="search-field" href="#/vuelos?buscar=destino">
+    <i data-icon="search"></i>
+    <span>¿A dónde quieres viajar?</span>
+  </a>
+  </div>
+
   <div class="home-top">
-    <!-- Abre el buscador de vuelos con la lista de destinos ya abierta -->
-    <a class="search-field" href="#/vuelos?buscar=destino">
-      <i data-icon="search"></i>
-      <span>¿A dónde quieres viajar?</span>
-    </a>
 
     <!-- Por ahora solo Vuelos y Paquetes, a lo ancho. Hoteles y Tours quedan ocultos (hidden):
          para volver a mostrarlos, quitar hidden y la clase categories--wide. -->

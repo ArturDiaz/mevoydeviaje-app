@@ -301,7 +301,7 @@
 }
 /* Variante violeta (1.ª lámina del carrusel): mismo violeta del ícono Paquetes (--c-violet); la azul es la de base */
 .promo--violet {
-  background: linear-gradient(130deg, #33106f 0%, var(--c-violet) 58%, #b48cff 115%);
+  background: linear-gradient(130deg, #4a1fa8 0%, var(--c-violet) 58%, #b48cff 115%);
   box-shadow: 0 18px 30px -18px rgba(124, 58, 237, 0.6);
 }
 .promo::before,
@@ -2816,8 +2816,8 @@ a.icon-btn {
   color: #fff;
   background:
     radial-gradient(140% 120% at 100% 0%, color-mix(in srgb, var(--lv) 55%, transparent) 0%, transparent 55%),
-    linear-gradient(135deg, #021f47 0%, #044793 60%, #0a5ad1 120%);
-  box-shadow: 0 16px 30px -18px rgba(4, 71, 147, 0.8);
+    linear-gradient(135deg, var(--brand-navy) 0%, #00307f 55%, var(--brand-navy-2) 110%);
+  box-shadow: 0 16px 30px -18px rgba(0, 36, 102, 0.8);
 }
 .pts-card::after {
   content: '';
@@ -3691,7 +3691,7 @@ a.icon-btn {
   position: relative;
   display: grid;
   place-items: center;
-  background: #044793;
+  background: var(--brand-navy);
 }
 .offer-card__media--app img {
   width: 56%;
@@ -3708,7 +3708,7 @@ a.icon-btn {
   font-style: normal;
   font-weight: 700;
   white-space: nowrap;
-  color: #044793;
+  color: var(--brand-navy);
   background: #fff;
 }
 
@@ -3839,4 +3839,130 @@ a.icon-btn {
     height: 40px;
     border-radius: 12px;
   }
+}
+
+/* =====================================================================
+   Inicio: cabecera azul (logos + saludo + buscador)
+   Sale del margen de la página para llegar a los bordes y hasta arriba
+   (detrás de la barra de estado). Esquinas inferiores redondeadas.
+   ===================================================================== */
+/* Azul marino de la web (#00204f) un poco más saturado y luminoso para que se vea juvenil:
+   #002466 arriba → #0a3a94 abajo a la derecha, con un brillo celeste suave arriba a la derecha */
+.home-hero {
+  --hero: var(--brand-navy);
+  position: relative;
+  overflow: hidden;
+  margin: calc(-1 * var(--pad-t)) calc(-1 * var(--pad-r)) 20px calc(-1 * var(--pad-l));
+  padding: var(--pad-t) var(--pad-r) 22px var(--pad-l);
+  border-radius: 0 0 28px 28px;
+  color: #fff;
+  background:
+    radial-gradient(90% 70% at 100% 0%, rgba(53, 173, 255, 0.3) 0%, transparent 65%),
+    linear-gradient(155deg, var(--brand-navy) 0%, #00307f 55%, var(--brand-navy-2) 100%);
+}
+[data-theme='dark'] .home-hero {
+  background:
+    radial-gradient(90% 70% at 100% 0%, rgba(53, 173, 255, 0.2) 0%, transparent 65%),
+    linear-gradient(155deg, #00215c 0%, #002b72 55%, #073384 100%);
+}
+/* Logos en blanco sobre el azul (en claro y en oscuro) */
+html .home-hero .brand img.logo-light {
+  display: none;
+}
+html .home-hero .brand img.logo-dark {
+  display: block;
+}
+.home-hero .brand__divider {
+  background: rgba(255, 255, 255, 0.35);
+}
+/* html delante: gana al fondo gris que Android le pone a .icon-btn (platform-android.css carga después) */
+html .home-hero .icon-btn {
+  color: #fff;
+  background: rgba(255, 255, 255, 0.16);
+  box-shadow: none;
+}
+.home-hero .badge-dot {
+  border-color: #12407f;
+}
+.home-hero .eyebrow {
+  color: rgba(255, 255, 255, 0.8);
+}
+.home-hero .page-title {
+  color: #fff;
+}
+/* html delante: gana al fondo gris que Android le pone al buscador */
+html .home-hero .search-field {
+  margin-bottom: 0;
+  background: var(--surface);
+  box-shadow: 0 10px 24px -14px rgba(0, 20, 80, 0.6);
+}
+/* La barra de estado toma el mismo azul en el inicio */
+.screen:has(.page[data-home-hero]) .status-bar {
+  color: #fff;
+  background: var(--brand-navy);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+@container (min-width: 620px) {
+  .home-hero {
+    border-radius: 0 0 24px 24px;
+  }
+}
+
+/* Botones a la derecha de la cabecera (call center + campanita) */
+.topbar__actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* Perfil con la cabecera marina */
+.home-hero--profile {
+  padding-bottom: 24px;
+}
+.home-hero .profile {
+  margin: 4px 0 0;
+}
+/* Avatar sobre el marino: círculo blanco con iniciales en marino (el degradado azul se perdía en el fondo) */
+.home-hero .avatar {
+  color: var(--brand-navy);
+  background: #fff;
+  letter-spacing: 0.5px;
+  box-shadow: 0 0 0 4px rgba(255, 255, 255, 0.18), 0 12px 24px -12px rgba(0, 0, 0, 0.55);
+}
+.home-hero .profile__name {
+  color: #fff;
+}
+.home-hero .profile .muted {
+  color: rgba(255, 255, 255, 0.78);
+}
+
+/* Pestañas (segmented) dentro de la cabecera marina: riel translúcido y la activa en blanco.
+   html delante para ganarle al estilo Material de Android */
+html .home-hero .segmented {
+  margin-bottom: 0;
+  padding: 3px;
+  border: 0;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.14);
+}
+html .home-hero .segmented button {
+  height: 36px;
+  border-radius: 9px;
+  color: rgba(255, 255, 255, 0.85);
+}
+html .home-hero .segmented button + button {
+  border-left: 0;
+}
+html .home-hero .segmented button[aria-selected='true'] {
+  color: var(--brand-navy);
+  background: #fff;
+  box-shadow: 0 4px 12px -6px rgba(0, 0, 0, 0.45);
+}
+html[data-platform='android'] .home-hero .segmented {
+  border-radius: 999px;
+}
+html[data-platform='android'] .home-hero .segmented button {
+  border-radius: 999px;
 }

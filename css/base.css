@@ -71,6 +71,10 @@ ol {
   --brand-strong: #003f9b;
   --brand-soft: #d1ebff;
   --brand-logo: #044793;
+  /* Marino oficial (cabecera del inicio): azul de la web #00204f un poco más vivo.
+     Igual en claro y oscuro. Úsalo para todo fondo azul oscuro de marca. */
+  --brand-navy: #002466;
+  --brand-navy-2: #0a3a94;
   --accent: #fd009e;
   --accent-soft: #ffe3f9;
 
