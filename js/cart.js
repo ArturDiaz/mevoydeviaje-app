@@ -25,11 +25,33 @@ const DEMO = [
   },
 ];
 
+// Versión de los ejemplos: al subirla, los ejemplos que falten se agregan una vez más
+// (aunque el navegador ya tenga un carrito guardado de antes). ?carrito=reset vuelve a los ejemplos.
+const DEMO_KEY = 'mvdv.carrito.demo';
+const DEMO_VERSION = '2';
+if (new URLSearchParams(location.search).get('carrito') === 'reset') {
+  localStorage.removeItem(KEY);
+  localStorage.removeItem(DEMO_KEY);
+}
+
 function read() {
   try {
     const raw = localStorage.getItem(KEY);
-    if (raw === null) return DEMO; // primera vez: ejemplos para la presentación
-    return JSON.parse(raw) || [];
+    if (raw === null) {
+      localStorage.setItem(DEMO_KEY, DEMO_VERSION); // primera vez: ejemplos para la presentación
+      return DEMO;
+    }
+    const list = JSON.parse(raw) || [];
+    if (localStorage.getItem(DEMO_KEY) !== DEMO_VERSION) {
+      localStorage.setItem(DEMO_KEY, DEMO_VERSION);
+      const missing = DEMO.filter((d) => !list.some((it) => it.href === d.href));
+      if (missing.length) {
+        const merged = [...list, ...missing];
+        localStorage.setItem(KEY, JSON.stringify(merged));
+        return merged;
+      }
+    }
+    return list;
   } catch {
     return [];
   }
@@ -88,7 +110,9 @@ function describe(href) {
     from: search.legs[0].date,
     to: search.trip === 'oneway' ? null : search.legs.at(-1).date,
     total: totalFor(search, found.price + fare.extra),
-    resultsHref: `#/resultados?${encodeSearch(search)}`, // para buscar de nuevo si venció
+    resultsHref: `#/resultados?${encodeSearch(search)}`,
+    // Vencida: al buscador con la misma ruta, pasajeros y cabina, pero SIN fechas (se eligen de nuevo)
+    searchHref: `#/vuelos?repetir=${encodeURIComponent(encodeSearch(search))}`,
   };
 }
 

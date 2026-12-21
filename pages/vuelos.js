@@ -6,7 +6,7 @@
  */
 import { airports, cabins, formatPrice } from '../js/data.js';
 import { getOffer } from '../js/offers.js';
-import { encodeSearch } from '../js/flights.js';
+import { encodeSearch, decodeSearch } from '../js/flights.js';
 import { icon } from '../js/icons.js';
 import { openSheet, toast } from '../components/sheet.js';
 
@@ -104,6 +104,25 @@ export function init(view, params) {
     setTimeout(() => toast(`Oferta a ${offer.city} desde ${formatPrice(offer.price)}`), 350);
     // Se aplica una sola vez: al volver a esta pantalla no debe pisar lo que el usuario cambió
     history.replaceState(history.state, '', '#/vuelos');
+  }
+  // Viene del carrito, de una reserva vencida (#/vuelos?repetir=…): misma ruta, pasajeros y cabina,
+  // pero las fechas quedan vacías para elegir unas nuevas (el calendario se abre solo)
+  const again = params?.get('repetir') && decodeSearch(new URLSearchParams(params.get('repetir')));
+  if (again) {
+    Object.assign(state, {
+      trip: again.trip,
+      origin: again.legs[0].from,
+      destination: again.legs[0].to,
+      depart: null,
+      return: null,
+      adults: again.adults,
+      children: again.children,
+      infants: again.infants,
+      cabin: again.cabin,
+    });
+    if (again.trip === 'multi') state.legs = again.legs.map((l) => ({ origin: l.from, destination: l.to, date: null }));
+    history.replaceState(history.state, '', '#/vuelos');
+    setTimeout(() => toast('Elige tus nuevas fechas'), 350);
   }
   // Viene del buscador del inicio (#/vuelos?buscar=destino): se abre directo la lista de destinos
   const openDest = params?.get('buscar') === 'destino' && !offer;
@@ -604,4 +623,5 @@ export function init(view, params) {
   renderRecent();
 
   if (openDest) setTimeout(() => pickAirport('destination'), 250);
+  if (again) setTimeout(() => (again.trip === 'multi' ? pickDates('depart', 0) : pickDates('depart')), 450);
 }
