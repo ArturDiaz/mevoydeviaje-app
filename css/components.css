@@ -64,7 +64,7 @@
   min-width: 0;
 }
 .brand__wordmark {
-  height: 20px; /* antes 26px: competía con el título */
+  height: 23px; /* entre los 20px (muy chico) y 26px (muy grande) */
   width: auto;
   min-width: 0;
 }
@@ -3776,4 +3776,67 @@ a.icon-btn {
   width: 16px;
   height: 16px;
   margin-top: 1px;
+}
+
+/* ---------------------------------------------------------------- Categorías a lo ancho (solo Vuelos y Paquetes) */
+.category[hidden] {
+  display: none;
+}
+.categories--wide {
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+}
+.categories--wide .category {
+  flex-direction: row;
+  align-items: center;
+  gap: 10px;
+  padding: 10px;
+  border-radius: var(--r-lg);
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--text);
+  background: color-mix(in srgb, var(--c, var(--brand)) 6%, var(--surface));
+  box-shadow: var(--shadow-1);
+  transition: transform 0.15s;
+}
+.categories--wide .category:active {
+  transform: scale(0.97);
+}
+.categories--wide .category:active .category__icon {
+  transform: none;
+}
+.categories--wide .category__icon {
+  flex: none;
+  width: 46px;
+  height: 46px;
+  border-radius: 14px;
+}
+.categories--wide .category__icon svg {
+  width: 23px;
+  height: 23px;
+}
+.category__text {
+  min-width: 0;
+  display: grid;
+  line-height: 1.25;
+}
+.category__text small {
+  font-size: 11.5px;
+  font-weight: 400;
+  color: var(--text-2);
+}
+/* Horizontal: las dos tarjetas a la derecha del buscador */
+@container (min-width: 620px) {
+  .home-top .categories--wide {
+    grid-template-columns: repeat(2, 220px);
+  }
+  .home-top .categories--wide .category {
+    gap: 10px;
+    font-size: 14px;
+  }
+  .home-top .categories--wide .category__icon {
+    width: 40px;
+    height: 40px;
+    border-radius: 12px;
+  }
 }

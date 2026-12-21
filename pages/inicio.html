@@ -21,22 +21,27 @@
 
   <!-- En horizontal: buscador a la izquierda y categorías a la derecha; el resto va debajo del banner -->
   <div class="home-top">
-    <a class="search-field" href="#/explorar">
+    <!-- Abre el buscador de vuelos con la lista de destinos ya abierta -->
+    <a class="search-field" href="#/vuelos?buscar=destino">
       <i data-icon="search"></i>
-      <span>Busca ofertas y destinos…</span>
+      <span>¿A dónde quieres viajar?</span>
     </a>
 
-    <nav class="categories" aria-label="Categorías">
+    <!-- Por ahora solo Vuelos y Paquetes, a lo ancho. Hoteles y Tours quedan ocultos (hidden):
+         para volver a mostrarlos, quitar hidden y la clase categories--wide. -->
+    <nav class="categories categories--wide" aria-label="Categorías">
       <a class="category" href="#/vuelos">
-        <span class="category__icon" style="--c: var(--brand)"><i data-icon="plane"></i></span>Vuelos
+        <span class="category__icon" style="--c: var(--brand)"><i data-icon="plane"></i></span>
+        <span class="category__text">Vuelos<small>Nacionales e internacionales</small></span>
       </a>
-      <a class="category" href="#/solicitud?tipo=hotel">
+      <a class="category" href="#/solicitud?tipo=hotel" hidden>
         <span class="category__icon" style="--c: var(--c-orange)"><i data-icon="bed"></i></span>Hoteles
       </a>
       <a class="category" href="#/explorar?de=paquetes">
-        <span class="category__icon" style="--c: var(--c-violet)"><i data-icon="gift"></i></span>Paquetes
+        <span class="category__icon" style="--c: var(--c-violet)"><i data-icon="gift"></i></span>
+        <span class="category__text">Paquetes<small>Vuelo + hotel + traslados</small></span>
       </a>
-      <a class="category" href="#/solicitud?tipo=tour">
+      <a class="category" href="#/solicitud?tipo=tour" hidden>
         <span class="category__icon" style="--c: var(--c-green)"><i data-icon="pin"></i></span>Tours
       </a>
     </nav>

@@ -105,6 +105,9 @@ export function init(view, params) {
     // Se aplica una sola vez: al volver a esta pantalla no debe pisar lo que el usuario cambió
     history.replaceState(history.state, '', '#/vuelos');
   }
+  // Viene del buscador del inicio (#/vuelos?buscar=destino): se abre directo la lista de destinos
+  const openDest = params?.get('buscar') === 'destino' && !offer;
+  if (openDest) history.replaceState(history.state, '', '#/vuelos');
   const form = view.querySelector('#flight-form');
   const $ = (sel) => view.querySelector(sel);
   const save = () => sessionStorage.setItem(STORE_KEY, JSON.stringify(state));
@@ -599,4 +602,6 @@ export function init(view, params) {
 
   render();
   renderRecent();
+
+  if (openDest) setTimeout(() => pickAirport('destination'), 250);
 }
