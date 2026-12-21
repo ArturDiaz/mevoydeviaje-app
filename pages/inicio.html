@@ -11,11 +11,9 @@
       <img class="brand__support logo-dark" src="img/logo-continental-blanco.webp" alt="Continental Travel" />
     </a>
     <div class="topbar__actions">
-      <!-- Call center: por ahora solo ícono, sin acción -->
-      <span class="icon-btn" role="img" aria-label="Call center"><i data-icon="headset"></i></span>
-      <!-- Campanita: avisos (bajas de precio, check-in, cupones, puntos) y alertas de precio -->
-      <a class="icon-btn" href="#/alertas" aria-label="Notificaciones" data-bell>
-        <i data-icon="bell"></i><span class="badge-dot" hidden></span>
+      <!-- Carrito: reservas sin terminar (#/carrito); el número son las pendientes -->
+      <a class="icon-btn cart-btn" href="#/carrito" aria-label="Carrito">
+        <i data-icon="cart"></i><span class="cart-btn__count" data-cart-count hidden></span>
       </a>
     </div>
   </header>

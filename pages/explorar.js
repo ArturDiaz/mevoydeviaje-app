@@ -1,9 +1,12 @@
 import { categories, destinations } from '../js/data.js';
 import { destinationCard } from '../components/cards.js';
 import { icon } from '../js/icons.js';
+import { cartButton, bindCartBadge } from '../js/cart.js';
 import { aiButton, bindAssistant } from '../components/assistant.js';
 
 export function init(view, params) {
+  view.querySelector('[data-cart-slot]').outerHTML = cartButton();
+  bindCartBadge(view);
   const chipsEl = view.querySelector('#chips');
   const resultsEl = view.querySelector('#results');
   const emptyEl = view.querySelector('#empty');

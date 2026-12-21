@@ -1,6 +1,7 @@
 <!-- Resultados de búsqueda de vuelos. La búsqueda llega en la URL (la arma pages/vuelos.js):
      #/resultados?trip=round&legs=LIM-MIA-2026-12-22_MIA-LIM-2026-12-29&adt=2&chd=0&inf=0&cabin=economy -->
-<section class="page" data-tab="inicio" data-title="Resultados" data-flush data-fullscreen>
+<!-- data-home-hero + data-res-hero: barra superior y fechas sobre el marino de marca (como el inicio) -->
+<section class="page" data-tab="inicio" data-title="Resultados" data-flush data-fullscreen data-home-hero data-res-hero>
   <header class="app-bar">
     <a class="app-bar__back" href="#/inicio" data-back="#/inicio" aria-label="Volver al inicio">
       <i data-icon="chevron-left" class="only-ios"></i>
@@ -14,12 +15,19 @@
       </span>
       <span class="res-summary__edit">Editar</span>
     </a>
+    <!-- Carrito (lo pinta resultados.js) -->
+    <span data-cart-slot></span>
   </header>
 
   <!-- Fechas cercanas (precio más bajo de cada día) + "Filtros" fijo a la derecha.
        El orden (Recomendado / Más barato / Más rápido) está dentro de Filtros. -->
   <div class="res-toolbar">
-    <div class="res-dates" id="dates" role="tablist" aria-label="Fechas cercanas"></div>
+    <!-- Flechas: indican que hay más fechas a cada lado y las desplazan (resultados.js) -->
+    <div class="res-dates-wrap" id="dates-wrap">
+      <button type="button" class="res-dates__arrow res-dates__arrow--prev" data-dates-step="-1" aria-label="Fechas anteriores" hidden><i data-icon="chevron-left"></i></button>
+      <div class="res-dates" id="dates" role="tablist" aria-label="Fechas cercanas"></div>
+      <button type="button" class="res-dates__arrow res-dates__arrow--next" data-dates-step="1" aria-label="Fechas siguientes" hidden><i data-icon="chevron"></i></button>
+    </div>
     <button type="button" class="res-filter" id="open-filters">
       <i data-icon="sliders"></i>Filtros<span class="res-filter__badge" id="filter-badge" hidden></span>
     </button>
@@ -35,5 +43,10 @@
       <button type="button" class="btn btn--sm btn--ghost" id="clear-filters">Quitar filtros</button>
     </div>
     <p class="res-legal" id="legal" hidden>Precios en <span id="legal-cur">dólares</span>, con impuestos y tasas incluidos. Sujetos a disponibilidad.</p>
+  </div>
+
+  <!-- Volver arriba: aparece al bajar por la lista (resultados.js) -->
+  <div class="to-top-wrap">
+    <button type="button" class="to-top" id="to-top" aria-label="Volver arriba" tabindex="-1"><i data-icon="arrow-up"></i></button>
   </div>
 </section>

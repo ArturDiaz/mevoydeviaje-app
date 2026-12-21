@@ -1,8 +1,16 @@
 <section class="page" data-tab="viajes" data-title="Mis viajes" data-home-hero>
   <!-- Cabecera marina (título + pestañas), igual que el inicio -->
   <div class="home-hero">
-  <header class="page-header">
+  <header class="page-header page-header--row">
     <h1 class="page-title">Mis viajes</h1>
+    <div class="topbar__actions">
+      <!-- Campanita: avisos (bajas de precio, check-in, cupones, puntos) y alertas de precio -->
+      <a class="icon-btn" href="#/alertas" aria-label="Notificaciones" data-bell>
+        <i data-icon="bell"></i><span class="badge-dot" hidden></span>
+      </a>
+      <!-- Carrito (lo pinta viajes.js) -->
+      <span data-cart-slot></span>
+    </div>
   </header>
 
   <div class="segmented" role="tablist" aria-label="Viajes">
@@ -14,6 +22,9 @@
     </button>
   </div>
   </div>
+
+  <!-- Invitado (sesión cerrada): no se muestran viajes; se invita a iniciar sesión (lo pinta viajes.js) -->
+  <div class="trips-guest" id="guest" hidden></div>
 
   <!-- Próximos viajes: una tarjeta por viaje (js/trips.js); al tocarla se abre el detalle (#/viaje) -->
   <div data-panel-id="proximos" class="trips" id="upcoming"></div>

@@ -248,13 +248,22 @@ export function pickDay({ title = 'Elige una fecha', value = null, min = '1900-0
           done.style.opacity = picked ? '' : '0.5';
         };
 
-        selM.addEventListener('change', () => ((m = Number(selM.value)), render()));
-        selY.addEventListener('change', () => ((y = Number(selY.value)), render()));
+        // Si ya hay un día elegido y se cambia el mes o el año, se conserva el día en el nuevo mes
+        // (12 mar 2031 → año 2033 = 12 mar 2033). Si ese mes es más corto, va al último día;
+        // si queda fuera del rango permitido, se ajusta al límite.
+        const keepDay = () => {
+          if (!picked) return;
+          const day = Math.min(fromKey(picked).getDate(), new Date(y, m + 1, 0).getDate());
+          picked = clamp(toKey(new Date(y, m, day)));
+        };
+        selM.addEventListener('change', () => ((m = Number(selM.value)), keepDay(), render()));
+        selY.addEventListener('change', () => ((y = Number(selY.value)), keepDay(), render()));
         el.addEventListener('click', (e) => {
           const step = e.target.closest('[data-step]');
           if (step && !step.disabled) {
             const d = new Date(y, m + Number(step.dataset.step), 1);
             [y, m] = [d.getFullYear(), d.getMonth()];
+            keepDay();
             render();
             return;
           }

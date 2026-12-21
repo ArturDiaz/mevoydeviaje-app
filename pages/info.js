@@ -3,6 +3,7 @@
  * Textos de ejemplo para el mockup (no son los documentos legales reales).
  */
 import { icon } from '../js/icons.js';
+import { animateDetails } from '../js/collapse.js';
 import { getDestination, money } from '../js/data.js';
 import { openAssistant } from '../components/assistant.js';
 
@@ -93,13 +94,14 @@ function faq(el) {
     el.querySelector('[data-empty]').hidden = any;
   });
   el.querySelector('[data-ask]').addEventListener('click', () => openAssistant());
+  animateDetails(el); // las preguntas se abren y cierran con animación
 }
 
 // ---------------------------------------------------------------- Promociones vigentes
 const bank = (b) => new URL(`img/bancos/${b}.svg`, document.baseURI).href;
 const PROMOS = [
   { app: true, title: '5% extra solo en la app', text: 'En vuelos y paquetes comprando desde la app. Tope {$30}. Ya viene aplicado al pagar.', until: '31 mar 2027', code: 'APPVIAJA' },
-  { app: true, title: '{$20} en tu primera compra en la app', text: 'En compras desde {$300}. Además, ganas puntos dobles en todo lo que compres en la app.', until: '31 mar 2027', code: 'PRIMERAAPP', link: '#/puntos' },
+  { app: true, title: '{$20} en tu primera compra en la app', text: 'En compras desde {$300}. Además, sumas puntos en todo lo que compres en la app.', until: '31 mar 2027', code: 'PRIMERAAPP', link: '#/puntos' },
   { bank: 'bcp', title: 'Hasta 12 cuotas sin intereses', text: 'En vuelos y paquetes pagando con tarjetas de crédito BCP.', until: '31 ene 2027', code: null },
   { bank: 'interbank', title: '10% de descuento', text: 'En paquetes internacionales con tarjetas Interbank. Tope de descuento {$150}.', until: '15 feb 2027', code: 'IBK10' },
   { dest: 'cartagena', title: 'Venta nocturna: Cartagena', text: 'Paquete 5D/4N con vuelo, hotel y traslados desde {$549} por persona.', until: '22 dic 2026', code: null, link: '#/destino?id=cartagena' },
@@ -156,7 +158,7 @@ function promos(el) {
 // ---------------------------------------------------------------- Textos legales
 const TERMS = [
   ['1. Sobre el servicio', 'Mevoydeviaje.com, marca de Continental Travel, actúa como intermediario entre el usuario y las aerolíneas, hoteles y operadores turísticos. Cada servicio se rige además por las condiciones del proveedor que lo presta.'],
-  ['2. Reservas y precios', 'Los precios se muestran en soles si estás en Perú y en dólares americanos en otros países (puedes cambiarlo en Perfil), e incluyen impuestos y cargos salvo que se indique lo contrario. La reserva se confirma cuando se recibe el pago. El precio puede variar hasta ese momento.'],
+  ['2. Reservas y precios', 'Los precios se muestran en soles si estás en Perú y en dólares americanos en otros países (puedes cambiarlo en Perfil), e incluyen impuestos y tasas salvo que se indique lo contrario. La reserva se confirma cuando se recibe el pago. El precio puede variar hasta ese momento.'],
   ['3. Pagos', 'Aceptamos tarjetas de crédito y débito, Yape y pagos en efectivo o banca móvil mediante código de pago. Los códigos de pago vencen a las 2 horas.'],
   ['4. Cambios y cancelaciones', 'Los cambios y cancelaciones están sujetos a las condiciones de la tarifa adquirida y pueden tener penalidades y diferencias de tarifa.'],
   ['5. Documentos de viaje', 'Es responsabilidad del pasajero contar con los documentos vigentes (DNI, pasaporte, visas, permisos de menores) exigidos por las autoridades de origen, escala y destino.'],

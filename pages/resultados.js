@@ -3,8 +3,11 @@
  *   resumen de la búsqueda (editar) → fechas cercanas → ordenar / filtrar → tarjetas
  *   → detalle del itinerario (escalas) → elegir tarifa → continuar.
  */
-import { cabins, formatPrice, currency, CURRENCIES } from '../js/data.js';
+import { cabins, formatPrice, currency, CURRENCIES, setCurrency, previewCurrency } from '../js/data.js';
 import { icon } from '../js/icons.js';
+import { isLoggedIn } from '../js/session.js';
+import { cartButton, bindCartBadge } from '../js/cart.js';
+import { openLogin } from '../components/login.js';
 import { openSheet, toast } from '../components/sheet.js';
 import { alertFor, addAlert, removeAlert } from '../js/alerts.js';
 import { APP_COUPONS } from '../js/loyalty.js';
@@ -49,6 +52,8 @@ const STOP_OPTIONS = [
 const emptyFilters = () => ({ stops: 'any', carry: false, checked: false, airlines: [], dayparts: {} }); // dayparts: { índice de tramo: ['morning', …] }
 
 export function init(view, params) {
+  view.querySelector('[data-cart-slot]').outerHTML = cartButton('app-bar__cart');
+  bindCartBadge(view);
   const search = decodeSearch(params);
   const $ = (s) => view.querySelector(s);
   if (!search) {
@@ -198,10 +203,10 @@ export function init(view, params) {
       </ul>`;
   };
 
-  const breakdown = priceBreakdown; // desglose del precio de la tarjeta (impuestos y cargos ya incluidos)
+  const breakdown = priceBreakdown; // desglose del precio de la tarjeta (impuestos ya incluidos)
 
   function openPrice(f) {
-    const { base, taxes, fee } = breakdown(f.price);
+    const { base, taxes } = breakdown(f.price);
     const row = (label, value, cls = '') => `<div class="pb__row ${cls}"><span>${label}</span><span>${value}</span></div>`;
     const paxRows = [
       [search.adults, 'Adulto', 'Adultos', 1],
@@ -218,7 +223,6 @@ export function init(view, params) {
         <div class="pb">
           ${row('Tarifa aérea', formatPrice(base))}
           ${row('Impuestos y tasas aeroportuarias', formatPrice(taxes))}
-          ${row('Cargo por servicio', formatPrice(fee))}
           ${row('Precio final por persona', formatPrice(f.price), 'pb__row--total')}
         </div>
         ${
@@ -227,7 +231,7 @@ export function init(view, params) {
                <div class="pb">${paxRows}${row('Total', formatPrice(f.total), 'pb__row--total')}</div>`
             : ''
         }
-        <p class="pb__note">El precio que ves en los resultados ya incluye impuestos y cargos. No hay cobros sorpresa al final.</p>`,
+        <p class="pb__note">El precio que ves en los resultados ya incluye impuestos y tasas. No hay cobros sorpresa al final.</p>`,
       footer: '<button type="button" class="btn btn--block" data-sheet-close>Entendido</button>',
     });
   }
@@ -367,6 +371,17 @@ export function init(view, params) {
     },
     { root: scroller, rootMargin: '0px 0px 120px 0px' },
   );
+  // Botón "volver arriba": aparece tras bajar un poco y sube con desplazamiento suave
+  const toTop = $('#to-top');
+  const onScroll = () => {
+    if (!toTop.isConnected) return scroller.removeEventListener('scroll', onScroll); // se salió de la página
+    const show = scroller.scrollTop > 500;
+    toTop.classList.toggle('is-visible', show);
+    toTop.tabIndex = show ? 0 : -1;
+  };
+  scroller.addEventListener('scroll', onScroll, { passive: true });
+  toTop.addEventListener('click', () => scroller.scrollTo({ top: 0, behavior: 'smooth' }));
+
   function watchMore() {
     io.disconnect();
     const more = $('#more');
@@ -374,7 +389,8 @@ export function init(view, params) {
   }
 
   // ---------------------------------------------------------------- Fechas cercanas
-  if (!multi) {
+  function renderDates() {
+    if (multi) return;
     const offsets = [-3, -2, -1, 0, 1, 2, 3];
     const today = new Date();
     today.setHours(0, 0, 0, 0);
@@ -393,7 +409,7 @@ export function init(view, params) {
         <a class="res-date${d.o === 0 ? ' is-active' : ''}${d.price === low ? ' is-low' : ''}" role="tab"
            aria-selected="${d.o === 0}" href="#/resultados?${encodeSearch(d.s)}">
           <span>${fmtDate(d.legs[0].date)}</span>
-          <strong>${formatPrice(d.price)}</strong>
+          <strong>${d.price === low ? '<em class="res-date__low" aria-label="Precio más bajo"></em>' : ''}${formatPrice(d.price)}</strong>
         </a>`,
       )
       .join('');
@@ -402,15 +418,41 @@ export function init(view, params) {
       const active = $('.res-date.is-active');
       const strip = $('#dates');
       if (active) strip.scrollLeft = active.offsetLeft - (strip.clientWidth - active.offsetWidth) / 2;
+      paintDateArrows();
     });
-  } else {
-    $('#dates').remove();
+  }
+  // Flechas de la fila de fechas: solo aparecen si hay más fechas hacia ese lado
+  function paintDateArrows() {
+    const strip = $('#dates');
+    const wrap = $('#dates-wrap');
+    const max = strip.scrollWidth - strip.clientWidth;
+    const canPrev = strip.scrollLeft > 4;
+    const canNext = strip.scrollLeft < max - 4;
+    wrap.querySelector('[data-dates-step="-1"]').hidden = !canPrev;
+    wrap.querySelector('[data-dates-step="1"]').hidden = !canNext;
+    wrap.classList.toggle('can-prev', canPrev);
+    wrap.classList.toggle('can-next', canNext);
+  }
+  if (multi) $('#dates-wrap').remove();
+  else {
+    renderDates();
+    $('#dates').addEventListener('scroll', paintDateArrows, { passive: true });
+    $('#dates-wrap').addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-dates-step]');
+      if (!btn) return;
+      const strip = $('#dates');
+      const step = (strip.querySelector('.res-date')?.offsetWidth || 92) + 8;
+      strip.scrollBy({ left: Number(btn.dataset.datesStep) * step * 2, behavior: 'smooth' });
+    });
   }
 
   // ---------------------------------------------------------------- Filtros
   function openFilters() {
     let draft = structuredClone(filters);
     let draftSort = sort;
+    const savedCur = currency(); // la moneda elegida se ve en vivo; si se cierra sin aplicar, vuelve
+    let draftCur = savedCur;
+    let applied = false;
     const minFor = (except, test) => {
       const saved = filters;
       filters = draft;
@@ -425,6 +467,14 @@ export function init(view, params) {
       </label>`;
 
     const body = () => `
+      <p class="form__section-title">Moneda</p>
+      <div class="segmented fl-cur" role="radiogroup" aria-label="Moneda">
+        ${['PEN', 'USD'].map((c) => `
+          <label class="fl-cur__opt">
+            <input type="radio" name="currency" value="${c}" ${draftCur === c ? 'checked' : ''} />
+            <span>${CURRENCIES[c].name} <b>${CURRENCIES[c].symbol}</b></span>
+          </label>`).join('')}
+      </div>
       <p class="form__section-title">Ordenar por</p>
       <div class="options">
         ${SORTS.map((o) => opt('radio', 'sort', o.id, o.label, draftSort === o.id, o.hint)).join('')}
@@ -486,11 +536,15 @@ export function init(view, params) {
           box.innerHTML = body();
           el.querySelector('.sheet__body').scrollTop = top;
           const n = countDraft();
-          apply.textContent = n ? `Ver ${plural(n, 'vuelo', 'vuelos')}` : 'Sin resultados';
+          apply.textContent = n ? 'Aplicar' : 'Sin resultados';
           apply.disabled = !n;
         };
         box.addEventListener('change', (e) => {
           const t = e.target;
+          if (t.name === 'currency') {
+            draftCur = t.value;
+            previewCurrency(draftCur);
+          }
           if (t.name === 'sort') draftSort = t.value;
           if (t.name === 'stops') draft.stops = t.value;
           if (t.name === 'carry') draft.carry = t.checked;
@@ -507,9 +561,17 @@ export function init(view, params) {
           if (e.target.closest('[data-reset]')) {
             draft = emptyFilters();
             draftSort = 'cheap';
+            draftCur = savedCur;
+            previewCurrency(savedCur);
             paint();
           }
           if (e.target.closest('[data-apply]') && !apply.disabled) {
+            applied = true;
+            if (draftCur !== savedCur) {
+              setCurrency(draftCur, { reload: false });
+              renderDates();
+              $('#legal-cur').textContent = CURRENCIES[currency()].long;
+            }
             filters = draft;
             sort = draftSort;
             clearTimeout(loading);
@@ -518,6 +580,9 @@ export function init(view, params) {
           }
         });
         paint();
+      },
+      onClose() {
+        if (!applied) previewCurrency(savedCur); // se cerró sin aplicar: precios como estaban
       },
     });
   }
@@ -670,11 +735,19 @@ export function init(view, params) {
         next.addEventListener('click', () => {
           if (step === 1) return go(2);
           // Al checkout: la búsqueda + el vuelo, el horario elegido en cada tramo y la tarifa
-          next.classList.add('is-loading');
           const opts = f.legs.map((l, i) => f.options[i].indexOf(l)).join('-');
-          setTimeout(() => {
-            location.hash = `#/checkout?${encodeSearch(search)}&f=${f.id}&o=${opts}&fare=${fare.id}`;
-          }, 500);
+          const goCheckout = () => {
+            next.classList.add('is-loading');
+            setTimeout(() => {
+              location.hash = `#/checkout?${encodeSearch(search)}&f=${f.id}&o=${opts}&fare=${fare.id}`;
+            }, 500);
+          };
+          // Invitado: antes de comprar se ofrece iniciar sesión (opcional: puede seguir sin cuenta)
+          if (isLoggedIn()) return goCheckout();
+          openLogin({
+            reason: 'Inicia sesión para comprar más rápido, o continúa como invitado.',
+            onDone: goCheckout,
+          });
         });
         go(startStep);
         if (focus === 'bags') {

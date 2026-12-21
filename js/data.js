@@ -175,14 +175,20 @@ function pickCurrency() {
   if (q === 'auto') localStorage.removeItem(CUR_KEY);
   return localStorage.getItem(CUR_KEY) || (detectCountry() === 'PE' ? 'PEN' : 'USD');
 }
-const CURRENCY = pickCurrency();
+let CURRENCY = pickCurrency();
 export const currency = () => CURRENCY;
 export const currencyIsAuto = () => !localStorage.getItem(CUR_KEY);
 export const CURRENCIES = { PEN: { symbol: 'S/', name: 'Soles', long: 'soles' }, USD: { symbol: 'US$', name: 'Dólares', long: 'dólares americanos' } };
-/** Cambia la moneda (o 'auto' para volver a la detectada) y recarga para repintar todo */
-export function setCurrency(c) {
+/** Cambia la moneda (o 'auto' para volver a la detectada) y recarga para repintar todo.
+ *  Con { reload: false } la guarda sin recargar: la página repinta sus precios ella misma. */
+export function setCurrency(c, { reload = true } = {}) {
   c === 'auto' ? localStorage.removeItem(CUR_KEY) : localStorage.setItem(CUR_KEY, c);
-  location.reload();
+  if (reload) return location.reload();
+  CURRENCY = c === 'auto' ? pickCurrency() : c;
+}
+/** Muestra los precios en otra moneda sin guardarla (vista previa, p. ej. en Filtros) */
+export function previewCurrency(c) {
+  CURRENCY = c;
 }
 /** Monto que escribe el usuario (en su moneda) → dólares */
 export const toUsd = (n) => (CURRENCY === 'PEN' ? n / PEN_RATE : n);

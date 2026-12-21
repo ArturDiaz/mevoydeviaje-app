@@ -1,6 +1,10 @@
 import { getDestination } from '../js/data.js';
 import { mediaStyle, mediaArt } from '../components/cards.js';
 import { icon } from '../js/icons.js';
+import { cartButton, bindCartBadge } from '../js/cart.js';
+import { paintBell } from '../js/alerts.js';
+import { isLoggedIn } from '../js/session.js';
+import { openLogin } from '../components/login.js';
 import { aiButton, bindAssistant } from '../components/assistant.js';
 import { fmtTime } from '../js/flights.js';
 import { upcomingTrips, destOf, tripDates, countdown, shortDate, stopsText, AIRLINE_WEB, getTrip } from '../js/trips.js';
@@ -23,10 +27,15 @@ const legRow = (l, i) => {
   const plus = Math.floor(b.arr / 1440);
   return `
     <div class="trip-leg">
-      <span class="trip-leg__label">${i === 0 ? 'Ida' : 'Vuelta'}</span>
-      <span class="trip-leg__date">${shortDate(l.date)}</span>
-      <span class="trip-leg__route"><b>${a.from}</b> ${fmtTime(a.dep)} <i class="trip-leg__arrow">→</i> <b>${b.to}</b> ${fmtTime(b.arr)}${plus ? `<sup>+${plus}</sup>` : ''}</span>
-      <span class="trip-leg__stops${l.segments.length > 1 ? ' has-stops' : ''}">${stopsText(l)}</span>
+      <div class="trip-leg__top">
+        <span class="trip-leg__label">${i === 0 ? 'Ida' : 'Vuelta'}</span>
+        <span class="trip-leg__date">${shortDate(l.date)}</span>
+      </div>
+      <div class="trip-leg__route">
+        <span class="trip-pt"><strong>${fmtTime(a.dep)}</strong><small>${a.from}</small></span>
+        <span class="trip-line${l.segments.length > 1 ? ' has-stops' : ''}"><em>${stopsText(l)}</em></span>
+        <span class="trip-pt trip-pt--end"><strong>${fmtTime(b.arr)}${plus ? `<sup>+${plus}</sup>` : ''}</strong><small>${b.to}</small></span>
+      </div>
     </div>`;
 };
 
@@ -39,7 +48,7 @@ const tripCard = (t) => {
   <article class="trip-card${ck.open ? ' is-checkin' : ''}" data-href="#/viaje?code=${t.code}" data-code="${t.code}" role="link" tabindex="0" aria-label="Ver viaje a ${t.title}">
     <div class="trip-card__head${d.image ? ' has-img' : ''}" ${imgVar(d.image)}>
       <div>
-        <p class="ticket__eyebrow">Confirmado</p>
+        <p class="trip-card__status">${icon('check')}Confirmado</p>
         <h2 class="trip-card__title">${t.title}</h2>
         <p class="trip-card__sub">${tripDates(t)} · ${t.pax} pasajero${t.pax > 1 ? 's' : ''}</p>
       </div>
@@ -48,7 +57,7 @@ const tripCard = (t) => {
     <div class="trip-card__legs">${t.legs.map(legRow).join('')}</div>
     ${ck.open
       ? `<div class="trip-card__checkin">
-          <span><span class="ck-dot"></span><b>Check-in abierto</b> · Reserva ${t.code}</span>
+          <span><span class="ck-dot"></span><b>Check-in abierto</b><small>Reserva ${t.code}</small></span>
           <button type="button" class="btn btn--block" data-checkin>${icon('external')}Hacer check-in en ${AIRLINE_WEB[t.airline]}</button>
         </div>`
       : `<div class="trip-card__foot">
@@ -67,6 +76,31 @@ const searchRow = () => `
   </button>`;
 
 export function init(view) {
+  view.querySelector('[data-cart-slot]').outerHTML = cartButton();
+  bindCartBadge(view);
+  paintBell(view); // punto rojo solo si hay avisos sin leer
+
+  // Invitado: en lugar de los viajes, una invitación a iniciar sesión.
+  // Igual puede buscar una reserva hecha sin cuenta (por web o teléfono) con su código.
+  if (!isLoggedIn()) {
+    view.querySelector('.segmented').hidden = true;
+    view.querySelectorAll('[data-panel-id], #float-actions').forEach((el) => (el.hidden = true));
+    const guest = view.querySelector('#guest');
+    guest.hidden = false;
+    guest.innerHTML = `
+      <div class="trips-guest__card">
+        <span class="trips-guest__icon">${icon('suitcase')}</span>
+        <strong>Inicia sesión para ver tus reservas</strong>
+        <p>Aquí verás tus próximos viajes, el check-in y los viajes que ya hiciste.</p>
+        <button type="button" class="btn btn--block" data-login>Iniciar sesión</button>
+      </div>
+      ${searchRow()}`;
+    guest.addEventListener('click', (e) => {
+      if (e.target.closest('[data-login]')) openLogin({ reason: 'Inicia sesión para ver tus viajes y reservas.', onDone: (ok) => ok && location.reload() });
+      if (e.target.closest('[data-booking]')) openBookingSearch();
+    });
+    return;
+  }
   const upcoming = view.querySelector('#upcoming');
   const renderUpcoming = () => (upcoming.innerHTML = searchRow() + upcomingTrips.map(tripCard).join(''));
   renderUpcoming();

@@ -3,7 +3,7 @@
      #/checkout?<búsqueda>&f=<vuelo>&o=<horario de cada tramo>&fare=<basic|standard|flex>
      Primero los datos, en secciones colapsadas (se ve de un vistazo qué falta), luego el resumen.
      Es una simulación: no se envía ni se cobra nada. -->
-<section class="page" data-tab="inicio" data-title="Completa tu reserva" data-flush data-fullscreen>
+<section class="page" data-tab="inicio" data-title="Completa tu reserva" data-flush data-fullscreen data-home-hero data-res-hero>
   <header class="app-bar">
     <a class="app-bar__back" id="co-back" href="#/vuelos" data-back="#/vuelos" aria-label="Volver a los resultados">
       <i data-icon="chevron-left" class="only-ios"></i>
@@ -12,21 +12,25 @@
     <h1 class="app-bar__title" id="co-title">Completa tu reserva</h1>
   </header>
 
+  <!-- Cabecera marina (como resultados): avance y tiempo para completar la reserva -->
+  <div class="co-hero">
+    <!-- Avance: cuántas secciones están listas -->
+    <div class="co-progress">
+      <div class="co-progress__row">
+        <div class="co-progress__text">
+          <strong id="co-prog"></strong>
+          <span>Toca cada sección para completarla</span>
+        </div>
+        <!-- Tiempo para completar la reserva (12 min); al terminar se actualizan los resultados -->
+        <span class="co-clock" id="co-clock" role="timer" aria-label="Tiempo para completar la reserva"><i data-icon="clock"></i><b>12:00</b></span>
+      </div>
+      <span class="co-progress__bar"><i id="co-prog-bar"></i></span>
+    </div>
+  </div>
+
   <form class="form co" id="co-form" novalidate>
     <div class="co__layout">
       <div class="co__main">
-        <!-- Avance: cuántas secciones están listas -->
-        <div class="co-progress">
-          <div class="co-progress__row">
-            <div class="co-progress__text">
-              <strong id="co-prog"></strong>
-              <span>Toca cada sección para completarla</span>
-            </div>
-            <!-- Tiempo para completar la reserva (12 min); al terminar se actualizan los resultados -->
-            <span class="co-clock" id="co-clock" role="timer" aria-label="Tiempo para completar la reserva"><i data-icon="clock"></i><b>12:00</b></span>
-          </div>
-          <span class="co-progress__bar"><i id="co-prog-bar"></i></span>
-        </div>
 
         <p class="form__section-title">Pasajeros</p>
         <div class="co-stack" id="co-pax"></div>
@@ -40,7 +44,7 @@
 
       <!-- Resumen de la compra (debajo de los datos en vertical; columna fija a la derecha en horizontal) -->
       <aside class="co__aside">
-        <p class="form__section-title">Tu compra</p>
+        <p class="form__section-title">Resumen de tu compra</p>
         <div id="co-summary"></div>
       </aside>
 

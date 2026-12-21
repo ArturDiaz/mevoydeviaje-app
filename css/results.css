@@ -61,6 +61,12 @@
   backdrop-filter: blur(18px) saturate(1.6);
   -webkit-backdrop-filter: blur(18px) saturate(1.6);
 }
+.res-dates-wrap {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  display: flex;
+}
 .res-dates {
   flex: 1;
   min-width: 0;
@@ -69,9 +75,57 @@
   overflow-x: auto;
   padding: 2px 8px 2px var(--pad-l);
   scrollbar-width: none;
-  /* las fechas se desvanecen al llegar al botón Filtros */
-  mask-image: linear-gradient(to right, #000 calc(100% - 24px), transparent);
-  -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 24px), transparent);
+  scroll-behavior: smooth;
+}
+/* Las fechas se desvanecen hacia el lado en que hay más (izquierda y/o derecha) */
+.res-dates-wrap.can-next .res-dates {
+  mask-image: linear-gradient(to right, #000 calc(100% - 40px), transparent);
+  -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 40px), transparent);
+}
+.res-dates-wrap.can-prev .res-dates {
+  mask-image: linear-gradient(to right, transparent var(--pad-l), #000 calc(var(--pad-l) + 36px));
+  -webkit-mask-image: linear-gradient(to right, transparent var(--pad-l), #000 calc(var(--pad-l) + 36px));
+}
+.res-dates-wrap.can-prev.can-next .res-dates {
+  mask-image: linear-gradient(to right, transparent var(--pad-l), #000 calc(var(--pad-l) + 36px), #000 calc(100% - 40px), transparent);
+  -webkit-mask-image: linear-gradient(to right, transparent var(--pad-l), #000 calc(var(--pad-l) + 36px), #000 calc(100% - 40px), transparent);
+}
+/* Flechas discretas sobre los bordes de la fila */
+.res-dates__arrow {
+  position: absolute;
+  top: 50%;
+  z-index: 2;
+  /* Discretas: translúcidas sobre el marino, sin sombra, pegadas al borde */
+  width: 22px;
+  height: 22px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: 50%;
+  color: #fff;
+  background: rgba(255, 255, 255, 0.18);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+  transform: translateY(-50%);
+  transition: transform 0.15s;
+}
+.res-dates__arrow[hidden] {
+  display: none;
+}
+.res-dates__arrow:active {
+  transform: translateY(-50%) scale(0.9);
+  background: rgba(255, 255, 255, 0.32);
+}
+.res-dates__arrow svg {
+  width: 14px;
+  height: 14px;
+  stroke-width: 2.4;
+}
+.res-dates__arrow--prev {
+  left: max(2px, calc(var(--pad-l) - 22px));
+}
+.res-dates__arrow--next {
+  right: -4px;
 }
 .res-dates::-webkit-scrollbar {
   display: none;
@@ -1149,4 +1203,191 @@
   .res-more {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
+}
+
+/* =====================================================================
+   Cabecera marina en resultados (data-res-hero): la barra con el resumen
+   y la fila de fechas + Filtros van sobre el marino de marca. Las dos son
+   fijas al bajar, por eso el fondo es sólido (sin degradado que se corte).
+   ===================================================================== */
+.page[data-res-hero] .app-bar,
+.page[data-res-hero] .res-toolbar {
+  background: var(--brand-navy);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+.page[data-res-hero] .res-toolbar {
+  padding-bottom: 14px;
+  margin-bottom: 14px;
+  border-radius: 0 0 24px 24px;
+  box-shadow: 0 10px 24px -18px rgba(0, 20, 80, 0.7);
+}
+html .page[data-res-hero] .app-bar__back {
+  color: #fff;
+}
+.page[data-res-hero] .app-bar__back:active {
+  background: rgba(255, 255, 255, 0.14);
+}
+/* Resumen: tarjeta blanca (como el buscador del inicio) */
+.page[data-res-hero] .res-summary {
+  border-color: transparent;
+  background: var(--surface);
+}
+/* Fechas: translúcidas en blanco; la elegida en blanco sólido */
+.page[data-res-hero] .res-date,
+.page[data-res-hero] .res-filter {
+  color: #fff;
+  border-color: rgba(255, 255, 255, 0.16);
+  background: rgba(255, 255, 255, 0.1);
+}
+.page[data-res-hero] .res-date span {
+  color: rgba(255, 255, 255, 0.72);
+}
+.page[data-res-hero] .res-date.is-low strong {
+  color: #5fe3ac;
+}
+/* Fecha elegida: blanca con todo el texto en marino (un solo color, sin mezclar azul y verde) */
+.page[data-res-hero] .res-date.is-active {
+  color: var(--brand-navy);
+  border-color: #fff;
+  background: #fff;
+  box-shadow: 0 6px 16px -8px rgba(0, 0, 0, 0.5);
+}
+.page[data-res-hero] .res-date.is-active span {
+  color: color-mix(in srgb, var(--brand-navy) 70%, #fff);
+  font-weight: 600;
+}
+.page[data-res-hero] .res-date.is-active strong,
+.page[data-res-hero] .res-date.is-active.is-low strong {
+  color: var(--brand-navy);
+  font-weight: 700;
+}
+/* Día más barato: punto verde antes del precio (se ve igual si está elegido o no) */
+.res-date__low {
+  display: inline-block;
+  vertical-align: middle;
+  margin: -2px 5px 0 0;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #2fd08c;
+  box-shadow: 0 0 0 2px color-mix(in srgb, #2fd08c 25%, transparent);
+}
+[data-theme='dark'] .page[data-res-hero] .res-date.is-active {
+  color: var(--text);
+  border-color: var(--surface);
+  background: var(--surface);
+}
+[data-theme='dark'] .page[data-res-hero] .res-date.is-active span {
+  color: var(--text-2);
+}
+[data-theme='dark'] .page[data-res-hero] .res-date.is-active strong {
+  color: var(--text);
+}
+.page[data-res-hero] .res-filter.is-active {
+  color: var(--brand-navy);
+  border-color: #fff;
+  background: #fff;
+}
+.page[data-res-hero] .res-filter__badge {
+  background: var(--accent);
+}
+
+/* ---------------------------------------------------------------- Volver arriba */
+/* Envoltorio sin alto pegado al borde inferior: el botón flota sobre la lista sin ocupar espacio */
+.to-top-wrap {
+  position: sticky;
+  bottom: calc(var(--sab) + 18px);
+  z-index: 8;
+  height: 0;
+  display: flex;
+  justify-content: flex-end;
+  padding-right: var(--pad-r);
+  pointer-events: none;
+}
+.to-top {
+  width: 44px;
+  height: 44px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: 50%;
+  color: #fff;
+  /* Marino translúcido con desenfoque: se ve, pero deja leer la tarjeta de abajo */
+  background: color-mix(in srgb, var(--brand-navy) 55%, transparent);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  box-shadow: 0 8px 18px -10px rgba(0, 20, 80, 0.5);
+  transform: translateY(-100%) scale(0.6);
+  opacity: 0;
+  transition: opacity 0.2s, transform 0.25s var(--ease);
+}
+.to-top.is-visible {
+  opacity: 0.75;
+  transform: translateY(-100%) scale(1);
+  pointer-events: auto;
+}
+.to-top.is-visible:hover,
+.to-top:active {
+  opacity: 1;
+}
+.to-top:active {
+  transform: translateY(-100%) scale(0.92);
+}
+.to-top svg {
+  width: 22px;
+  height: 22px;
+}
+[data-theme='dark'] .to-top {
+  background: color-mix(in srgb, var(--surface-3) 60%, transparent);
+}
+
+/* ---------------------------------------------------------------- Filtros: moneda (Soles / Dólares) */
+.fl-cur {
+  margin-bottom: 18px;
+}
+.fl-cur__opt {
+  position: relative;
+  display: grid;
+  place-items: center;
+  height: 36px;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text-2);
+  cursor: pointer;
+  transition: background 0.2s, color 0.2s;
+}
+.fl-cur__opt input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+.fl-cur__opt b {
+  font-weight: 700;
+  opacity: 0.6;
+}
+.fl-cur__opt:has(input:checked) {
+  color: var(--text);
+  background: var(--surface);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.1);
+}
+.fl-cur__opt:has(input:focus-visible) {
+  outline: 2px solid var(--brand);
+  outline-offset: 1px;
+}
+/* Android: píldora con la elegida en azul suave (como sus otras pestañas) */
+[data-platform='android'] .fl-cur__opt {
+  height: 40px;
+  border-radius: 0;
+  font-weight: 500;
+}
+[data-platform='android'] .fl-cur__opt + .fl-cur__opt {
+  border-left: 1px solid var(--text-3);
+}
+[data-platform='android'] .fl-cur__opt:has(input:checked) {
+  color: var(--brand-strong);
+  background: var(--brand-soft);
+  box-shadow: none;
 }

@@ -6,23 +6,36 @@
     <div class="profile__info">
       <h1 class="profile__name" id="p-name"></h1>
       <p class="muted" id="p-email"></p>
-      <span class="pill pill--accent"><i data-icon="star"></i><span id="p-level"></span></span>
+      <!-- Invitado: botón para iniciar sesión (modal con Google o correo) -->
+      <button type="button" class="btn btn--sm profile__login" data-login hidden>Iniciar sesión</button>
     </div>
   </header>
   </div>
 
-  <div class="stats">
+  <!-- Solo con sesión: datos, tarjeta de socio y cuenta -->
+  <div class="stats stats--icons" data-auth>
     <div><strong id="p-trips"></strong><span>Viajes</span></div>
     <div><strong id="p-countries"></strong><span>Países</span></div>
-    <a href="#/puntos"><strong id="p-points"></strong><span>Puntos</span></a>
+    <a href="#/viajes"><strong id="p-next"></strong><span>Próximos</span></a>
   </div>
 
-  <!-- Programa de puntos: saldo, nivel y avance; abre Mis puntos -->
-  <a class="pts-link" href="#/puntos" id="p-card" aria-label="Ver mis puntos"></a>
+  <!-- Programa de puntos: saldo, nivel y avance; abre Mis puntos (el nivel y los puntos solo se muestran aquí) -->
+  <a class="pts-link" href="#/puntos" id="p-card" aria-label="Ver mis puntos" data-auth></a>
+
+  <!-- Invitado: beneficios de tener cuenta -->
+  <div class="guest-card" data-guest hidden>
+    <strong>Viaja con cuenta</strong>
+    <ul>
+      <li><i data-icon="star"></i>Suma puntos en cada compra y canjéalos por descuentos</li>
+      <li><i data-icon="suitcase"></i>Tus viajes y check-in en un solo lugar</li>
+      <li><i data-icon="user"></i>Tus datos de pasajero listos para comprar más rápido</li>
+    </ul>
+    <button type="button" class="btn btn--block" data-login>Iniciar sesión o crear cuenta</button>
+  </div>
 
   <div class="split">
     <div class="split__main">
-      <section class="group">
+      <section class="group" data-auth>
         <h2 class="group__title">Cuenta</h2>
         <ul class="list">
           <li><a class="row" href="#/perfil"><span class="row__icon" style="--c:var(--brand)"><i data-icon="user"></i></span><span class="row__label">Datos personales</span><i data-icon="chevron" class="row__chevron"></i></a></li>
@@ -47,6 +60,7 @@
         <h2 class="group__title">Soporte</h2>
         <ul class="list">
           <li><a class="row" href="#/perfil" data-assistant><span class="row__icon" style="--c:var(--brand)"><i data-icon="sparkle"></i></span><span class="row__label">Asistente de viaje (IA)</span><i data-icon="chevron" class="row__chevron"></i></a></li>
+          <li><a class="row" href="#/perfil" data-callcenter><span class="row__icon" style="--c:var(--c-green)"><i data-icon="headset"></i></span><span class="row__label">Call center</span><span class="row__value">24/7</span><i data-icon="chevron" class="row__chevron"></i></a></li>
           <li><a class="row" href="#/info?doc=faq"><span class="row__icon" style="--c:#0ea5e9"><i data-icon="help"></i></span><span class="row__label">Preguntas frecuentes</span><i data-icon="chevron" class="row__chevron"></i></a></li>
           <li><a class="row" href="#/info?doc=promos"><span class="row__icon" style="--c:#f59e0b"><i data-icon="offer"></i></span><span class="row__label">Promociones vigentes</span><i data-icon="chevron" class="row__chevron"></i></a></li>
         </ul>
@@ -60,7 +74,7 @@
         </ul>
       </section>
 
-      <button type="button" class="btn btn--danger btn--block"><i data-icon="logout"></i>Cerrar sesión</button>
+      <button type="button" class="btn btn--danger btn--block" data-logout data-auth><i data-icon="logout"></i>Cerrar sesión</button>
       <p class="version">Mockup v0.1 · Mevoydeviaje</p>
     </div>
   </div>

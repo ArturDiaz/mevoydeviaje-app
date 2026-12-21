@@ -9,15 +9,15 @@ const KEY = 'mvdv.puntos';
 
 // Reglas del programa
 export const EARN_PER_USD = 1; // 1 punto por cada US$ 1
-export const APP_MULTIPLIER = 2; // comprando en la app: puntos dobles
+export const APP_MULTIPLIER = 2; // los puntos solo existen en la app: 2 puntos por cada US$ 1 (sin mensaje de "dobles")
 export const PTS_PER_USD = 100; // 100 puntos = US$ 1 de descuento
 export const MIN_REDEEM = 500; // se canjea desde 500 puntos
 
 // Niveles: se calculan con los puntos ganados en los últimos 12 meses
 export const LEVELS = [
-  { id: 'explorer', name: 'Explorador', from: 0, color: '#0ea5e9', perks: [`1 punto por cada ${formatPrice(1)}`, 'Puntos dobles en la app', 'Ofertas antes que nadie'] },
+  { id: 'explorer', name: 'Explorador', from: 0, color: '#0ea5e9', perks: [`1 punto por cada ${formatPrice(1)}`, 'Puntos en cada compra en la app', 'Ofertas antes que nadie'] },
   { id: 'gold', name: 'Viajero Gold', from: 2000, color: '#d4a017', perks: ['Todo lo de Explorador', '+10% de puntos en cada compra', 'Asesor por WhatsApp prioritario'] },
-  { id: 'platinum', name: 'Viajero Platinum', from: 6000, color: '#7c3aed', perks: ['Todo lo de Gold', '+25% de puntos en cada compra', 'Cambio de fecha sin cargo de servicio', 'Maleta de 23 kg de regalo al año'] },
+  { id: 'platinum', name: 'Viajero Platinum', from: 6000, color: '#7c3aed', perks: ['Todo lo de Gold', '+25% de puntos en cada compra', 'Un cambio de fecha sin costo al año', 'Maleta de 23 kg de regalo al año'] },
 ];
 
 // Premios del catálogo
@@ -64,7 +64,7 @@ export function levelOf(year = read().year) {
   };
 }
 
-/** Puntos que da una compra (en la app, dobles; +bono del nivel) */
+/** Puntos que da una compra en la app (+bono del nivel) */
 export function pointsFor(usd) {
   const bonus = { explorer: 0, gold: 0.1, platinum: 0.25 }[levelOf().level.id];
   return Math.round(usd * EARN_PER_USD * APP_MULTIPLIER * (1 + bonus));

@@ -1,0 +1,26 @@
+<!-- Carrito: #/carrito — reservas que se empezaron en el checkout y no se pagaron (js/cart.js).
+     Pendientes (se mantienen 24 h: se puede continuar) y Vencidas (hay que buscar de nuevo).
+     Cada reserva tiene su tachito para quitarla. -->
+<section class="page" data-tab="inicio" data-title="Carrito" data-flush data-home-hero data-res-hero>
+  <header class="app-bar">
+    <a class="app-bar__back" href="#/inicio" data-back="#/inicio" aria-label="Volver al inicio">
+      <i data-icon="chevron-left" class="only-ios"></i>
+      <i data-icon="arrow-left" class="only-android"></i>
+    </a>
+    <h1 class="app-bar__title">Carrito</h1>
+  </header>
+
+  <!-- Cabecera marina con las pestañas, como Mis viajes -->
+  <div class="co-hero cart-hero">
+    <div class="segmented" role="tablist" aria-label="Carrito">
+      <button type="button" role="tab" aria-selected="true" data-cart-tab="pending">
+        <i data-icon="check" class="only-android seg-check"></i>Pendientes <span class="cart-tab__n" id="n-pending"></span>
+      </button>
+      <button type="button" role="tab" aria-selected="false" data-cart-tab="expired">
+        <i data-icon="check" class="only-android seg-check"></i>Vencidas <span class="cart-tab__n" id="n-expired"></span>
+      </button>
+    </div>
+  </div>
+
+  <div class="cart-page" id="cart-list"></div>
+</section>

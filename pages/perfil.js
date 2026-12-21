@@ -2,20 +2,43 @@ import { user, currency, currencyIsAuto, setCurrency, detectCountry, CURRENCIES 
 import { openSheet } from '../components/sheet.js';
 import { icon } from '../js/icons.js';
 import { openAssistant } from '../components/assistant.js';
-import { points, levelOf, fmtPts } from '../js/loyalty.js';
 import { alerts } from '../js/alerts.js';
 import { memberCard } from './puntos.js';
+import { upcomingTrips } from '../js/trips.js';
+import { isLoggedIn, setLoggedIn } from '../js/session.js';
+import { openLogin } from '../components/login.js';
+import { toast } from '../components/sheet.js';
+import { openCallCenter } from '../components/callcenter.js';
 
 export function init(view) {
   const set = (id, value) => (view.querySelector(id).textContent = value);
-  set('#p-initials', user.initials);
-  set('#p-name', user.name);
-  set('#p-email', user.email);
-  // Nivel y saldo salen del programa de puntos (cambian al comprar o canjear)
-  set('#p-level', levelOf().level.name);
+
+  // Sesión: con cuenta se ven los datos del usuario (js/data.js → user); como invitado, la invitación
+  const paintSession = () => {
+    const on = isLoggedIn();
+    view.querySelectorAll('[data-auth]').forEach((el) => (el.hidden = !on));
+    view.querySelectorAll('[data-guest]').forEach((el) => (el.hidden = on));
+    view.querySelector('.profile__login').hidden = on;
+    const avatar = view.querySelector('#p-initials');
+    avatar.classList.toggle('is-guest', !on);
+    if (on) avatar.textContent = user.initials;
+    else avatar.innerHTML = icon('user');
+    set('#p-name', on ? user.name : 'Hola, viajero');
+    set('#p-email', on ? user.email : 'Estás navegando como invitado');
+  };
+  paintSession();
+  view.querySelector('.page').addEventListener('click', (e) => {
+    if (e.target.closest('[data-login]')) openLogin({ onDone: (ok) => ok && paintSession() });
+    if (e.target.closest('[data-logout]')) {
+      // Al cerrar sesión se vuelve al inicio (como invitado)
+      setLoggedIn(false);
+      location.hash = '#/inicio';
+      toast('Cerraste sesión');
+    }
+  });
   set('#p-trips', user.stats.trips);
   set('#p-countries', user.stats.countries);
-  set('#p-points', fmtPts(points().balance));
+  set('#p-next', upcomingTrips.length); // viajes por venir (abre Mis viajes)
   view.querySelector('#p-card').innerHTML = memberCard({ compact: true });
   const on = alerts().filter((a) => a.on).length;
   set('#p-alerts', on ? `${on} activas` : '');
@@ -49,6 +72,12 @@ export function init(view) {
         });
       },
     });
+  });
+
+  // Call center: horario y canales (simulado: no se hace la llamada)
+  view.querySelector('[data-callcenter]').addEventListener('click', (e) => {
+    e.preventDefault();
+    openCallCenter();
   });
 
   // El asistente con IA también responde desde el perfil (sin un viaje elegido: pregunta cuál)

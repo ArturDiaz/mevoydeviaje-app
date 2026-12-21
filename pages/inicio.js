@@ -1,13 +1,15 @@
-import { paintBell } from '../js/alerts.js';
+import { bindCartBadge } from '../js/cart.js';
+import { isLoggedIn } from '../js/session.js';
 import { destinations, formatPrice, getDestination, user } from '../js/data.js';
 import { offersByType } from '../js/offers.js';
 import { flightCard, mediaStyle, mediaArt } from '../components/cards.js';
 
 export function init(view) {
-  paintBell(view); // punto rojo solo si hay avisos sin leer
+  bindCartBadge(view); // número del carrito (reservas pendientes)
+
   const hour = new Date().getHours();
   const saludo = hour < 12 ? 'Buenos días' : hour < 19 ? 'Buenas tardes' : 'Buenas noches';
-  view.querySelector('#greeting').textContent = `${saludo}, ${user.firstName}`;
+  view.querySelector('#greeting').textContent = isLoggedIn() ? `${saludo}, ${user.firstName}` : saludo; // invitado: sin nombre
 
   // Lámina 1: cuenta regresiva real hasta el domingo
   const daysLeft = (7 - new Date().getDay()) % 7;

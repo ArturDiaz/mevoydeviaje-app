@@ -3,7 +3,7 @@ import { formatPrice, money } from '../js/data.js';
 import { openSheet, toast } from '../components/sheet.js';
 import {
   points, levelOf, LEVELS, REWARDS, fmtPts, ptsToUsd, spendPoints,
-  APP_MULTIPLIER, PTS_PER_USD, MIN_REDEEM,
+  EARN_PER_USD, APP_MULTIPLIER, PTS_PER_USD, MIN_REDEEM,
 } from '../js/loyalty.js';
 
 const MONTHS = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
@@ -44,8 +44,8 @@ export function init(view) {
       ${memberCard()}
 
       <div class="pts-app">
-        <span class="pts-app__x">x${APP_MULTIPLIER}</span>
-        <div><strong>Puntos dobles comprando en la app</strong><span>Ganas ${APP_MULTIPLIER} puntos por cada ${formatPrice(1)} en vuelos y paquetes.</span></div>
+        <span class="pts-app__x">${icon('smartphone')}</span>
+        <div><strong>Puntos exclusivos de la app</strong><span>Ganas ${EARN_PER_USD * APP_MULTIPLIER} puntos por cada ${formatPrice(1)} en vuelos y paquetes que compres aquí.</span></div>
       </div>
 
       <section>
@@ -94,7 +94,7 @@ export function init(view) {
             <span class="pts-history__icon${h.pts < 0 ? ' is-out' : ''}">${icon(h.pts < 0 ? 'gift' : 'plane')}</span>
             <div>
               <strong>${money(h.label)}</strong>
-              <span>${fmtDay(h.date)}${h.app ? ' · <em>x2 app</em>' : ''}</span>
+              <span>${fmtDay(h.date)}</span>
             </div>
             <b class="${h.pts < 0 ? 'is-out' : 'is-in'}">${h.pts > 0 ? '+' : '−'}${fmtPts(Math.abs(h.pts))}</b>
           </li>`).join('')}

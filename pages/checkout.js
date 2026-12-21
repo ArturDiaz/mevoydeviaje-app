@@ -9,9 +9,15 @@
  */
 import { cabins, formatPrice, user } from '../js/data.js';
 import { icon } from '../js/icons.js';
+import { reveal } from '../js/collapse.js';
+import { saveToCart, removeFromCart } from '../js/cart.js';
+import { openCallCenter } from '../components/callcenter.js';
+import { paintBell } from '../js/alerts.js';
+import { isLoggedIn } from '../js/session.js';
+import { openLogin } from '../components/login.js';
 import { openSheet, toast } from '../components/sheet.js';
 import { pickDay, toKey } from '../components/pickers.js';
-import { APP_COUPONS, findCoupon, redeemable, pointsFor, points, fmtPts, earnPoints, spendPoints, APP_MULTIPLIER } from '../js/loyalty.js';
+import { APP_COUPONS, findCoupon, redeemable, pointsFor, points, fmtPts, earnPoints, spendPoints } from '../js/loyalty.js';
 import {
   decodeSearch, encodeSearch, faresFor, findAirport, fmtDuration, fmtTime,
   priceBreakdown, searchFlights, totalFor,
@@ -76,15 +82,35 @@ export function init(view, params) {
   const legLabel = (i) => (multi ? `Tramo ${i + 1}` : i === 0 ? 'Ida' : 'Vuelta');
 
   const resultsHash = `#/resultados?${encodeSearch(search)}`;
+  const logged = isLoggedIn(); // invitado: sin datos del perfil ni puntos
+  // Carrito: la reserva queda guardada hasta que se pague (se ve en Mis viajes)
+  const cartHref = location.hash;
+  saveToCart(cartHref);
   $('#co-back').href = resultsHash;
   $('#co-back').dataset.back = resultsHash;
+
+  // Invitado: "Ingresar" (puntos) o la tarjeta del final abren el inicio de sesión.
+  // En el formulario se recarga con los datos del perfil; en la confirmación solo se avisa.
+  view.querySelector('.page').addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-login]');
+    if (!btn) return;
+    const done = !$('#co-form') || $('#co-form').hidden;
+    openLogin({
+      reason: done ? 'Activa tu cuenta para ver este viaje en Mis viajes y sumar puntos.' : 'Inicia sesión para usar tus puntos y completar tus datos.',
+      onDone: (ok) => {
+        if (!ok) return;
+        if (done) btn.remove();
+        else location.reload();
+      },
+    });
+  });
 
   // ---------------------------------------------------------------- Resumen
   const paxRows = PAX_TYPES.map((t) => [search[t.key], t, { adults: 1, children: 0.75, infants: 0.1 }[t.key]])
     .filter(([n]) => n > 0)
     .map(([n, t, k]) => `<div class="pb__row"><span>${n} ${n === 1 ? t.label : `${t.label}s`}</span><span>${formatPrice(Math.round(perAdult * k * n))}</span></div>`)
     .join('');
-  const { base, taxes, fee } = priceBreakdown(found.price);
+  const { base, taxes } = priceBreakdown(found.price);
 
   $('#co-summary').innerHTML = `
     <div class="co-sum">
@@ -109,32 +135,41 @@ export function init(view, params) {
           )
           .join('')}
       </ul>
-      <button type="button" class="co-sum__toggle" id="co-sum-toggle" aria-expanded="false">
-        Ver detalle del precio${icon('chevron')}
-      </button>
+      <!-- Cupón exclusivo de la app + canje de puntos (lo pinta recalc) -->
+      <div class="co-perks" id="co-perks"></div>
+      <!-- Precio: el detalle se despliega justo encima del total, al lado de donde se pide -->
+      <div class="co-sum__price">
       <div class="co-sum__detail" id="co-sum-detail" hidden>
         <p class="co-sum__sub">Por adulto</p>
         <div class="pb">
           <div class="pb__row"><span>Tarifa aérea</span><span>${formatPrice(base)}</span></div>
           <div class="pb__row"><span>Impuestos y tasas</span><span>${formatPrice(taxes)}</span></div>
-          <div class="pb__row"><span>Cargo por servicio</span><span>${formatPrice(fee)}</span></div>
           ${fare.extra ? `<div class="pb__row"><span>Tarifa ${fare.name}</span><span>+ ${formatPrice(fare.extra)}</span></div>` : ''}
           <div class="pb__row pb__row--total"><span>Por adulto</span><span>${formatPrice(perAdult)}</span></div>
         </div>
         ${pax > 1 ? `<p class="co-sum__sub">Pasajeros</p><div class="pb">${paxRows}</div>` : ''}
+        <!-- Subtotal y descuentos aplicados (lo pinta recalc) -->
+        <div class="pb" id="co-sum-disc"></div>
       </div>
-      <!-- Cupón exclusivo de la app + canje de puntos (lo pinta recalc) -->
-      <div class="co-perks" id="co-perks"></div>
       <div class="co-sum__total">
-        <span>Total${pax > 1 ? ` · ${plural(pax, 'pasajero', 'pasajeros')}` : ''}</span>
+        <div class="co-sum__total-label">
+          <span>Total${pax > 1 ? ` · ${plural(pax, 'pasajero', 'pasajeros')}` : ''}</span>
+          <button type="button" class="co-sum__toggle" id="co-sum-toggle" aria-expanded="false" aria-controls="co-sum-detail">
+            Ver detalle del precio${icon('chevron')}
+          </button>
+        </div>
         <strong id="co-sum-total">${formatPrice(total)}</strong>
       </div>
+      <!-- Cuotas: "x6 sin intereses S/ 169" bajo el total, solo con cuotas (lo pinta paintSumPay) -->
+      <p class="co-sum__pay" id="co-sum-pay"></p>
+      </div>
+      <p class="co-earn" id="co-earn"></p>
       <p class="co-sum__note">${icon('shield')}Precio reservado por <b id="co-timer">12:00</b></p>
     </div>`;
 
   $('#co-sum-toggle').addEventListener('click', (e) => {
     const open = $('#co-sum-detail').hidden;
-    $('#co-sum-detail').hidden = !open;
+    reveal($('#co-sum-detail'), open);
     e.currentTarget.setAttribute('aria-expanded', String(open));
   });
 
@@ -241,7 +276,7 @@ export function init(view, params) {
   $('#co-pax').innerHTML = passengers
     .map((p, i) => {
       const id = `p${i}`;
-      const me = i === 0; // el primer adulto se completa con el perfil
+      const me = i === 0 && logged; // con sesión, el primer adulto se completa con el perfil
       return acc({
         key: id,
         ic: 'user',
@@ -278,7 +313,7 @@ export function init(view, params) {
     title: 'Datos de contacto',
     body: `
     <p class="co-card__intro">${icon('info')}Aquí te enviamos la confirmación y los boletos.</p>
-    ${input({ name: 'email', label: 'Correo electrónico', type: 'email', value: user.email, attrs: 'autocomplete="email" inputmode="email"' })}
+    ${input({ name: 'email', label: 'Correo electrónico', type: 'email', value: logged ? user.email : '', attrs: 'autocomplete="email" inputmode="email"' })}
     ${input({ name: 'phone', label: 'Celular', type: 'tel', prefix: '+51', placeholder: '987 654 321', attrs: 'autocomplete="tel-national" inputmode="tel" maxlength="11" data-mask="phone"' })}
     <!-- Comprobante: boleta por defecto (a nombre del titular); factura solo si la pide -->
     <label class="co-inv">
@@ -404,18 +439,34 @@ export function init(view, params) {
     </div>`,
   });
 
+  // Desplazamiento "asentado": al cerrar un bloque que está ARRIBA del destino, todo lo de abajo sube
+  // mientras dura la animación. scrollIntoView calcula la posición antes de ese cambio y termina
+  // pasándose (te deja muy abajo). Aquí se descuenta de antemano la altura que va a desaparecer.
+  const scroller = () => view.closest('.view') || document.getElementById('view');
+  const scrollToSettled = (target, closing = []) => {
+    const sc = scroller();
+    if (!target || !sc) return;
+    const above = closing
+      .filter((b) => b && !b.hidden && b.compareDocumentPosition(target) & Node.DOCUMENT_POSITION_FOLLOWING)
+      .reduce((sum, b) => sum + b.offsetHeight, 0);
+    const margin = parseFloat(getComputedStyle(target).scrollMarginTop) || 12;
+    const top = sc.scrollTop + target.getBoundingClientRect().top - sc.getBoundingClientRect().top - above - margin;
+    sc.scrollTo({ top: Math.max(0, top), behavior: 'smooth' });
+  };
+
   const method = () => view.querySelector('input[name="method"]:checked').value;
   const pm = () => PAY_METHODS.find((m) => m.id === method());
   const paintMethod = (scroll = false) => {
     const m = pm();
+    const closing = [...view.querySelectorAll('.co-mopt.is-on [data-body]')];
     view.querySelectorAll('.co-mopt').forEach((o) => {
       const on = o.dataset.method === m.id;
       o.classList.toggle('is-on', on);
-      o.querySelector('[data-body]').hidden = !on;
+      reveal(o.querySelector('[data-body]'), on);
     });
     // Al elegir, la vista baja a la opción elegida con su contenido
-    if (scroll) setTimeout(() => view.querySelector(`[data-method="${m.id}"]`).scrollIntoView({ behavior: 'smooth', block: 'start' }), 50);
-    $('#co-submit').innerHTML = m.paid ? `${icon('shield')}Pagar ${formatPrice(total)}` : `${icon('clock')}Generar código`;
+    if (scroll) scrollToSettled(view.querySelector(`[data-method="${m.id}"]`), closing.filter((b) => !b.closest(`[data-method="${m.id}"]`)));
+    $('#co-submit').innerHTML = m.paid ? `${icon('shield')}Pagar ahora` : `${icon('clock')}Generar código`;
   };
   $('#co-total-label').textContent = `Total${pax > 1 ? ` · ${plural(pax, 'pasajero', 'pasajeros')}` : ''}`;
   $('#co-total').textContent = formatPrice(total);
@@ -444,7 +495,7 @@ export function init(view, params) {
         ${off ? `<b class="co-perk__off">− ${formatPrice(off)}</b>` : ''}
         <button type="button" class="co-perk__btn" data-coupon>${coupon ? 'Cambiar' : 'Agregar'}</button>
       </div>
-      <label class="co-perk${red.pts ? '' : ' is-disabled'}">
+      ${logged ? `<label class="co-perk${red.pts ? '' : ' is-disabled'}">
         <span class="co-perk__icon co-perk__icon--pts">${icon('star')}</span>
         <div class="co-perk__text">
           <strong>Usar puntos</strong>
@@ -452,17 +503,41 @@ export function init(view, params) {
         </div>
         ${usePts && red.usd ? `<b class="co-perk__off">− ${formatPrice(red.usd)}</b>` : ''}
         <span class="switch"><input type="checkbox" data-usepts ${usePts ? 'checked' : ''} ${red.pts ? '' : 'disabled'} /><span></span></span>
-      </label>
-      <p class="co-earn">${icon('star')}Ganarás <b>${fmtPts(pointsFor(total))} puntos</b> con esta compra <em>x${APP_MULTIPLIER} por comprar en la app</em></p>`;
+      </label>` : `
+      <div class="co-perk">
+        <span class="co-perk__icon co-perk__icon--pts">${icon('star')}</span>
+        <div class="co-perk__text"><strong>Usa y suma puntos</strong><small>Inicia sesión para usar tus puntos</small></div>
+        <button type="button" class="co-perk__btn" data-login>Ingresar</button>
+      </div>`}`;
+    $('#co-earn').innerHTML = logged
+      ? `${icon('star')}<span>Ganarás <b>${fmtPts(pointsFor(total))} puntos</b> con esta compra</span>`
+      : `${icon('star')}<span>Con una cuenta sumarías <b>${fmtPts(pointsFor(total))} puntos</b></span>`;
+    // Detalle del precio: subtotal y cada descuento, para que cuadre con el total
+    $('#co-sum-disc').innerHTML = `
+      ${pax > 1 ? `<div class="pb__row"><span>Subtotal</span><span>${formatPrice(gross)}</span></div>` : ''}
+      ${off ? `<div class="pb__row pb__row--off"><span>Cupón ${coupon.code}</span><span>− ${formatPrice(off)}</span></div>` : ''}
+      ${usePts && red.usd ? `<div class="pb__row pb__row--off"><span>${fmtPts(ptsUsed)} puntos</span><span>− ${formatPrice(red.usd)}</span></div>` : ''}`;
     $('#co-sum-total').innerHTML = `${total < gross ? `<s>${formatPrice(gross)}</s>` : ''}${formatPrice(total)}`;
     $('#co-total').textContent = formatPrice(total);
     paintMethod();
+    paintSumPay();
     const inst = view.querySelector('select[name="installments"]');
     inst && [...inst.options].forEach((o) => {
       const n = Number(o.value);
       o.textContent = n === 1 ? `Sin cuotas · ${formatPrice(total)}` : `${n} cuotas sin intereses de ${per(n)}`;
     });
   }
+  // Resumen: solo si paga en cuotas, una línea corta bajo el total ("x6 sin intereses S/ 169").
+  // El medio de pago ya se ve en su sección; aquí no se repite.
+  function paintSumPay() {
+    const el = $('#co-sum-pay');
+    if (!el) return;
+    const n = pm().id === 'card' ? Number(view.querySelector('[name="installments"]')?.value) || 1 : 1;
+    el.innerHTML = n > 1 ? `x${n} sin intereses <b>${per(n)}</b>` : '';
+  }
+  view.querySelector('.page').addEventListener('change', (e) => {
+    if (e.target.matches('[name="installments"], [name="method"]')) paintSumPay();
+  });
   recalc();
 
   $('#co-perks').addEventListener('change', (e) => {
@@ -547,11 +622,11 @@ export function init(view, params) {
   form.addEventListener('change', (e) => {
     if (e.target.name === 'method') paintMethod(true);
     if (e.target.name === 'invoice') {
-      view.querySelector('[data-invoice]').hidden = !e.target.checked;
+      reveal(view.querySelector('[data-invoice]'), e.target.checked);
       if (e.target.checked) form.elements.ruc.focus();
     }
     const docOf = /^p(\d+)-doc$/.exec(e.target.name);
-    if (docOf) view.querySelector(`[data-pexp="${docOf[1]}"]`).hidden = !needsExpiry(e.target.value);
+    if (docOf) reveal(view.querySelector(`[data-pexp="${docOf[1]}"]`), needsExpiry(e.target.value));
     clearError(e.target.name);
     if (e.target.id === 'co-terms') e.target.closest('.co-f').classList.remove('is-error');
     refreshPaxDone();
@@ -613,7 +688,7 @@ export function init(view, params) {
       view: toKey(t.key === 'adults' ? shiftYears(travelDate, -30) : max),
     };
   }
-  view.addEventListener('click', async (e) => {
+  view.querySelector('.page').addEventListener('click', async (e) => {
     const btn = e.target.closest('[data-date]');
     if (!btn) return;
     const name = btn.dataset.date;
@@ -683,7 +758,7 @@ export function init(view, params) {
     const el = accEl(key);
     if (!el) return;
     el.classList.toggle('is-open', open);
-    el.querySelector('.co-acc__body').hidden = !open;
+    reveal(el.querySelector('.co-acc__body'), open);
     el.querySelector('[data-toggle]').setAttribute('aria-expanded', String(open));
   }
   function refreshPaxDone() {
@@ -719,10 +794,14 @@ export function init(view, params) {
         el.querySelector('.co-f.is-error')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
         return;
       }
-      setOpen(key, false);
+      const body = el.querySelector('.co-acc__body');
       const next = sections().find((s) => !s.ok);
+      const target = next ? accEl(next.key) : $('#co-summary');
+      // se mide ANTES de cerrar: la sección que se cierra está arriba del destino
+      const closing = [body];
+      setOpen(key, false);
       if (next) setOpen(next.key, true);
-      (next ? accEl(next.key) : $('#co-summary')).scrollIntoView({ behavior: 'smooth', block: 'start' });
+      scrollToSettled(target, closing);
     });
   });
   // Consulta del RUC (simulada): con 11 dígitos válidos completa razón social y dirección
@@ -843,10 +922,11 @@ export function init(view, params) {
 
   function showDone() {
     clearInterval(timer);
+    removeFromCart(cartHref); // compra terminada: sale del carrito
     const card = pm().paid; // pagado al momento (tarjeta, Yape…) o con código
     const earned = pointsFor(total);
     const routeName = `${city(search.legs[0].from)} → ${city(search.legs[0].to)}`;
-    if (card) {
+    if (card && logged) {
       if (ptsUsed) spendPoints(`Pago con puntos · ${routeName}`, ptsUsed);
       earnPoints(`Compra · ${routeName}`, earned);
     }
@@ -856,8 +936,22 @@ export function init(view, params) {
     const due = new Date(Date.now() + 2 * 3600 * 1000).toLocaleTimeString('es-PE', { hour: '2-digit', minute: '2-digit' });
 
     $('#co-form').hidden = true;
+    // Compra terminada: fuera el avance y el contador (solo queda la curva marina de la cabecera)
+    view.querySelector('.co-hero')?.classList.add('is-done');
     $('#co-title').textContent = card ? 'Reserva confirmada' : 'Código de pago';
-    $('#co-back').href = '#/inicio';
+    // Sin flecha atrás: la compra ya terminó (las salidas son 'Ver mis viajes' y 'Volver al inicio').
+    // El atrás del sistema (Android) lleva al inicio, no de vuelta al formulario.
+    $('#co-back').hidden = true;
+    // Con la compra hecha: campanita (avisos del viaje) y call center (ayuda con la reserva recién hecha)
+    $('#co-title').insertAdjacentHTML(
+      'afterend',
+      `<div class="app-bar__actions">
+        <a class="icon-btn app-bar__cart" href="#/alertas" aria-label="Notificaciones" data-bell>${icon('bell')}<span class="badge-dot" hidden></span></a>
+        <button type="button" class="icon-btn app-bar__cart" aria-label="Call center 24/7" data-cc>${icon('headset')}</button>
+      </div>`,
+    );
+    paintBell(view);
+    view.querySelector('[data-cc]').addEventListener('click', openCallCenter);
     $('#co-back').dataset.back = '#/inicio';
     view.querySelector('.page').dataset.title = card ? 'Reserva confirmada' : 'Código de pago';
 
@@ -876,14 +970,21 @@ export function init(view, params) {
         <button type="button" class="btn btn--sm btn--light" data-copy="${card ? pnr : cip}">${icon('doc')}Copiar</button>
       </div>
 
-      <a class="co-card co-earned" href="#/puntos">
+      ${logged ? `<a class="co-card co-earned" href="#/puntos">
         <span class="co-earned__icon">${icon('star')}</span>
         <div>
           <strong>${card ? `¡Sumaste ${fmtPts(earned)} puntos!` : `Sumarás ${fmtPts(earned)} puntos al pagar`}</strong>
-          <span>${card ? `Ahora tienes ${fmtPts(points().balance)} pts · x${APP_MULTIPLIER} por comprar en la app` : `x${APP_MULTIPLIER} por comprar en la app`}</span>
+          <span>${card ? `Ahora tienes ${fmtPts(points().balance)} pts` : 'Se suman a tu cuenta cuando se confirme el pago'}</span>
         </div>
         ${icon('chevron')}
-      </a>
+      </a>` : `<button type="button" class="co-card co-earned" data-login>
+        <span class="co-earned__icon">${icon('star')}</span>
+        <div>
+          <strong>Crea tu cuenta y suma puntos</strong>
+          <span>En tu próxima compra ganarás puntos y verás tus viajes en la app</span>
+        </div>
+        ${icon('chevron')}
+      </button>`}
 
       ${card ? '' : `
       <div class="co-card">
