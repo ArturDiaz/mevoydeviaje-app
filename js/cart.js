@@ -10,7 +10,7 @@
  * Para la demo, la primera vez se cargan dos ejemplos: una pendiente y una vencida.
  * Se guarda en localStorage (mvdv.carrito).
  */
-import { decodeSearch, encodeSearch, faresFor, findAirport, searchFlights, totalFor } from './flights.js';
+import { decodeSearch, encodeSearch, fareOf, findAirport, searchFlights, totalFor } from './flights.js';
 import { packageBooking } from './packages.js';
 
 const KEY = 'mvdv.carrito';
@@ -126,7 +126,7 @@ function describe(href) {
   const search = decodeSearch(params);
   const found = search && searchFlights(search).results.find((r) => r.id === params.get('f'));
   if (!found) return { ok: false };
-  const fare = faresFor(found).find((t) => t.id === params.get('fare')) || faresFor(found)[0];
+  const fare = fareOf(found, params.get('fare'));
   const pax = search.adults + search.children + search.infants;
   const multi = search.trip === 'multi';
   return {

@@ -262,40 +262,35 @@ function matchOffer(search, results) {
 export const cheapestPrice = (search) => Math.min(...searchFlights(search).results.map((r) => r.price));
 
 // ---------------------------------------------------------------- Tarifas
-/** Tarifas que se pueden elegir en el detalle (diferencia por persona sobre la básica). */
+/**
+ * Tarifas que se pueden elegir en el detalle (diferencia por persona sobre Basic).
+ * Mismos nombres que en mevoydeviaje.com: Basic, Light, Traveler y Smart. Lo que incluye cada una es de ejemplo.
+ */
 export function faresFor(flight) {
   const p = flight.price;
+  const { carry, checked } = flight.baggage;
+  const bags = (hand, hold) => [
+    ['ok', 'Mochila o cartera', 'backpack'],
+    [hand ? 'ok' : 'no', 'Equipaje de mano 10 kg', 'carryon'],
+    [hold ? 'ok' : 'no', 'Maleta de bodega 23 kg', 'luggage'],
+  ];
   return [
+    { id: 'basic', name: 'Basic', extra: 0, features: [...bags(carry, checked), ['no', 'Elección de asiento']] },
+    { id: 'light', name: 'Light', extra: Math.max(12, Math.round(p * 0.08)), features: [...bags(true, checked), ['ok', 'Elección de asiento']] },
     {
-      id: 'basic', name: 'Básica', extra: 0,
-      features: [
-        ['ok', 'Mochila o cartera', 'backpack'],
-        [flight.baggage.carry ? 'ok' : 'no', 'Equipaje de mano 10 kg', 'carryon'],
-        [flight.baggage.checked ? 'ok' : 'no', 'Maleta de bodega 23 kg', 'luggage'],
-        ['no', 'Cambios con penalidad'],
-      ],
+      id: 'traveler', name: 'Traveler', extra: Math.max(25, Math.round(p * 0.17)), popular: true,
+      features: [...bags(true, true), ['ok', 'Elección de asiento'], ['ok', 'Un cambio sin penalidad']],
     },
     {
-      id: 'standard', name: 'Estándar', extra: Math.max(25, Math.round(p * 0.17)), popular: true,
-      features: [
-        ['ok', 'Mochila o cartera', 'backpack'],
-        ['ok', 'Equipaje de mano 10 kg', 'carryon'],
-        ['ok', 'Maleta de bodega 23 kg', 'luggage'],
-        ['ok', 'Elección de asiento'],
-      ],
-    },
-    {
-      id: 'flex', name: 'Flex', extra: Math.max(60, Math.round(p * 0.4)),
-      features: [
-        // Primero el equipaje (lo básico que todos comparan), luego los beneficios
-        ['ok', 'Mochila o cartera', 'backpack'],
-        ['ok', 'Equipaje de mano 10 kg', 'carryon'],
-        ['ok', 'Maleta de bodega 23 kg', 'luggage'],
-        ['ok', 'Elección de asiento'],
-        ['ok', 'Cambios sin costo'],
-        ['ok', 'Reembolso si cancelas'],
-        ['ok', 'Embarque prioritario'],
-      ],
+      id: 'smart', name: 'Smart', extra: Math.max(60, Math.round(p * 0.4)),
+      features: [...bags(true, true), ['ok', 'Elección de asiento'], ['ok', 'Cambios sin costo'], ['ok', 'Reembolso si cancelas'], ['ok', 'Embarque prioritario']],
     },
   ];
+}
+
+/** La tarifa de un enlace (los guardados antes usaban standard y flex); si no hay, Basic */
+export function fareOf(flight, id) {
+  const fares = faresFor(flight);
+  const now = { standard: 'traveler', flex: 'smart' }[id] || id;
+  return fares.find((t) => t.id === now) || fares[0];
 }

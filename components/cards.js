@@ -26,6 +26,7 @@ export function mediaArt(d) {
   return d.image ? '' : ART[d.tag] || ART.Aventura;
 }
 
+// "Me gusta": listo pero sin usar por ahora (se quitó de las tarjetas y del detalle)
 export function favButton(d) {
   const on = isFavorite(d.id);
   return `<button type="button" class="fav${on ? ' is-on' : ''}" data-fav="${d.id}"
@@ -76,7 +77,6 @@ export function destinationCard(d, variant = 'scroll') {
       <div class="media${d.image ? ' has-img' : ''}" ${mediaStyle(d)}>
         ${mediaArt(d)}
         <span class="tag tag--glass">${d.badge || 'Paquete'}</span>
-        ${favButton(d)}
       </div>
       <div class="dest-card__body">
         <h3><a class="stretched" href="#/destino?id=${d.id}">${d.name}</a></h3>

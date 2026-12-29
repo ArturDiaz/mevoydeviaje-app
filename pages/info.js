@@ -6,6 +6,7 @@ import { icon } from '../js/icons.js';
 import { animateDetails } from '../js/collapse.js';
 import { getDestination, money } from '../js/data.js';
 import { openAssistant } from '../components/assistant.js';
+import { openClaimsBook } from '../components/legal.js';
 
 const UPDATED = 'Última actualización: 1 de diciembre de 2026';
 
@@ -32,7 +33,7 @@ const FAQ = [
     group: 'Cambios y cancelaciones',
     items: [
       ['¿Puedo cambiar la fecha de mi vuelo?', 'Sí, según las condiciones de tu tarifa. Se paga una penalidad más la diferencia de tarifa, si la hay. Un asesor lo gestiona por ti.'],
-      ['¿Cómo cancelo y cuánto me devuelven?', 'El reembolso depende de la tarifa: las tarifas flexibles se reembolsan; las básicas, normalmente, solo devuelven impuestos.'],
+      ['¿Cómo cancelo y cuánto me devuelven?', 'El reembolso depende de la tarifa: Smart se reembolsa; las demás, normalmente, solo devuelven impuestos.'],
     ],
   },
   {
@@ -162,7 +163,7 @@ const TERMS = [
   ['3. Pagos', 'Aceptamos tarjetas de crédito y débito, Yape y pagos en efectivo o banca móvil mediante código de pago. Los códigos de pago vencen a las 2 horas.'],
   ['4. Cambios y cancelaciones', 'Los cambios y cancelaciones están sujetos a las condiciones de la tarifa adquirida y pueden tener penalidades y diferencias de tarifa.'],
   ['5. Documentos de viaje', 'Es responsabilidad del pasajero contar con los documentos vigentes (DNI, pasaporte, visas, permisos de menores) exigidos por las autoridades de origen, escala y destino.'],
-  ['6. Libro de reclamaciones', 'Puedes registrar un reclamo o queja en nuestro Libro de Reclamaciones virtual, conforme al Código de Protección y Defensa del Consumidor.'],
+  ['6. Libro de reclamaciones', 'Puedes registrar un reclamo o queja en el Libro de Reclamaciones virtual de nuestra web, mevoydeviaje.com (enlace al pie de la página), conforme al Código de Protección y Defensa del Consumidor.'],
 ];
 const PRIVACY = [
   ['¿Qué datos recopilamos?', 'Datos de contacto (nombre, correo, teléfono), datos de los pasajeros (documento, fecha de nacimiento, nacionalidad) y datos de pago, procesados por pasarelas certificadas. No guardamos el código de seguridad de tu tarjeta.'],
@@ -171,6 +172,25 @@ const PRIVACY = [
   ['Asistente con IA', 'Las conversaciones con el asistente se usan para responder tus consultas y mejorar el servicio. Si pides hablar con un asesor, le compartimos el resumen de la conversación.'],
   ['Tus derechos', 'Puedes acceder, rectificar, cancelar u oponerte al uso de tus datos (derechos ARCO) escribiéndonos desde Perfil → Datos personales, conforme a la Ley N.° 29733 de Protección de Datos Personales.'],
 ];
+
+// Datos publicados en mevoydeviaje.com. null = falta el dato oficial (no está en la web)
+const COMPANY = [
+  ['Razón social', 'CONTINENTAL TRAVEL S.A.C.'],
+  ['Nombre comercial', 'Mevoydeviaje.com'],
+  ['RUC', null],
+  ['Registro MINCETUR', null],
+  ['Dirección', 'Av. Canaval y Moreyra 285, Lima, Perú'],
+  ['Teléfono', '+51 1 616 9080'],
+  ['Correo', 'miviaje@mevoydeviaje.com'],
+];
+const company = (el) => {
+  el.innerHTML = `
+    <dl class="info-company">
+      ${COMPANY.map(([k, v]) => `<div><dt>${k}</dt><dd${v ? '' : ' class="is-pending"'}>${v || 'Por completar'}</dd></div>`).join('')}
+    </dl>
+    <button type="button" class="btn btn--block btn--ghost" data-claims>${icon('doc')}Libro de Reclamaciones</button>`;
+  el.querySelector('[data-claims]').addEventListener('click', openClaimsBook);
+};
 
 const legal = (el, sections) => {
   el.innerHTML = `
@@ -183,6 +203,7 @@ const DOCS = {
   faq: { title: 'Preguntas frecuentes', render: faq },
   promos: { title: 'Promociones vigentes', render: promos },
   terminos: { title: 'Términos y condiciones', render: (el) => legal(el, TERMS) },
+  empresa: { title: 'Datos de la empresa', render: company },
   privacidad: { title: 'Política de privacidad', render: (el) => legal(el, PRIVACY) },
 };
 

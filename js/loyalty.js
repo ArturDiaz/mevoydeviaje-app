@@ -24,7 +24,7 @@ export const LEVELS = [
 export const REWARDS = [
   { id: 'usd10', icon: 'tag', title: `${formatPrice(10)} de descuento`, sub: 'En tu próximo vuelo o paquete', pts: 1000, c: 'var(--brand)' },
   { id: 'transfer', icon: 'bus', title: 'Traslado aeropuerto–hotel', sub: 'En Cusco, Cartagena o Punta Cana', pts: 2000, c: 'var(--c-green)' },
-  { id: 'plus', icon: 'star', title: 'Sube a tarifa Plus', sub: 'Equipaje de mano y asiento incluidos', pts: 3000, c: '#f59e0b' },
+  { id: 'plus', icon: 'star', title: 'Sube a tarifa Light', sub: 'Equipaje de mano y asiento incluidos', pts: 3000, c: '#f59e0b' },
   { id: 'bag', icon: 'luggage', title: 'Maleta de 23 kg', sub: 'Un tramo, vuelos nacionales', pts: 4500, c: 'var(--c-violet)' },
 ];
 
@@ -93,7 +93,7 @@ export const spendPoints = (label, pts) => add(label, -pts);
 
 // ---------------------------------------------------------------- Cupones exclusivos de la app
 export const APP_COUPONS = [
-  { code: 'APPVIAJA', title: '5% de descuento', sub: `Vuelos y paquetes · tope ${formatPrice(30)}`, calc: (t) => Math.min(30, Math.round(t * 0.05)), auto: true },
+  { code: 'APPVIAJA', title: '5% de descuento', cap: `5%, hasta ${formatPrice(30)}`, sub: `Vuelos y paquetes · tope ${formatPrice(30)}`, calc: (t) => Math.min(30, Math.round(t * 0.05)), auto: true },
   { code: 'PRIMERAAPP', title: `${formatPrice(20)} en tu primera compra`, sub: `Compras desde ${formatPrice(300)}`, calc: (t) => (t >= 300 ? 20 : 0) },
 ];
 export const findCoupon = (code) => APP_COUPONS.find((c) => c.code === String(code || '').trim().toUpperCase());

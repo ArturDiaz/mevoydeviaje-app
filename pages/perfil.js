@@ -9,6 +9,7 @@ import { isLoggedIn, setLoggedIn } from '../js/session.js';
 import { openLogin } from '../components/login.js';
 import { toast } from '../components/sheet.js';
 import { openCallCenter } from '../components/callcenter.js';
+import { openClaimsBook, openDeleteAccount } from '../components/legal.js';
 
 export function init(view) {
   const set = (id, value) => (view.querySelector(id).textContent = value);
@@ -29,6 +30,11 @@ export function init(view) {
   paintSession();
   view.querySelector('.page').addEventListener('click', (e) => {
     if (e.target.closest('[data-login]')) openLogin({ onDone: (ok) => ok && paintSession() });
+    if (e.target.closest('[data-delete-account]')) openDeleteAccount();
+    if (e.target.closest('[data-claims]')) {
+      e.preventDefault();
+      openClaimsBook();
+    }
     if (e.target.closest('[data-logout]')) {
       // Al cerrar sesión se vuelve al inicio (como invitado)
       setLoggedIn(false);

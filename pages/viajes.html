@@ -32,9 +32,6 @@
   <!-- Viajes pasados: se arman en viajes.js con las fotos de cada destino (js/data.js) -->
   <div data-panel-id="pasados" class="stack" id="past" hidden></div>
 
-  <!-- Flotantes abajo a la derecha: asistente con IA (dudas del viaje) y, solo en Android, "Nuevo viaje" (patrón Material).
-       Apilados para que no se tapen. La burbuja la pone viajes.js -->
-  <div class="float-actions" id="float-actions">
-    <a class="fab only-android" href="#/explorar"><i data-icon="plus"></i>Nuevo viaje</a>
-  </div>
+  <!-- Flotante abajo a la derecha: asistente con IA (lo pone viajes.js). "Nuevo viaje" va arriba, junto a Buscar una reserva -->
+  <div class="float-actions float-actions--soft" id="float-actions"></div>
 </section>

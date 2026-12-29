@@ -5098,3 +5098,185 @@ html .app-bar .app-bar__cart svg {
   line-height: 1.4;
   color: var(--text-2);
 }
+
+/* =====================================================================
+   Mis viajes con menos azul: buscar y "Nuevo viaje" en una misma línea, en gris;
+   el azul sólido queda solo para el check-in
+   ===================================================================== */
+.bk-row {
+  border: 0;
+  background: var(--surface);
+  box-shadow: 0 0 0 1px var(--line), var(--shadow-1);
+}
+.bk-row__icon {
+  color: var(--text-2);
+  background: color-mix(in srgb, var(--text) 8%, var(--surface));
+}
+.trips-top {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 10px;
+}
+.trips-new {
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 3px;
+  padding: 8px 12px;
+  border-radius: var(--r-md);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text);
+  background: var(--surface);
+  box-shadow: 0 0 0 1px var(--line), var(--shadow-1);
+}
+.trips-new svg {
+  width: 22px;
+  height: 22px;
+  color: var(--text-2);
+}
+.trip-card__more {
+  color: var(--text-2);
+}
+.trip-card__foot {
+  border-top-color: var(--line);
+}
+.float-actions--soft .ai-fab {
+  color: var(--brand);
+  background: var(--surface);
+  box-shadow: 0 0 0 1px var(--line), 0 8px 20px -8px rgba(0, 0, 0, 0.35);
+}
+
+/* ---------------------------------------------------------------- Legal: libro de reclamaciones, eliminar cuenta, empresa */
+.delete-account {
+  display: block;
+  margin: 4px auto 0;
+  padding: 12px;
+  border: 0;
+  font: inherit;
+  font-size: 13.5px;
+  color: var(--text-2);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  background: none;
+}
+.delete-account[hidden] {
+  display: none;
+}
+.lg {
+  display: grid;
+  gap: 14px;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--text-2);
+}
+.lg p,
+.lg h3,
+.lg-list,
+.lg-list dd {
+  margin: 0;
+}
+.lg b,
+.lg h3,
+.lg-list dt {
+  color: var(--text);
+}
+.lg h3 {
+  font-size: 14.5px;
+  font-weight: 700;
+}
+.lg h3 + .lg-list {
+  margin-top: -8px;
+}
+.lg-steps {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: paso;
+}
+.lg-steps li {
+  position: relative;
+  padding-left: 36px;
+  counter-increment: paso;
+}
+.lg-steps li::before {
+  content: counter(paso);
+  position: absolute;
+  left: 0;
+  top: -1px;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--text-2);
+  background: color-mix(in srgb, var(--text) 8%, var(--surface));
+}
+.lg-list > div {
+  padding: 10px 0;
+  border-top: 1px solid var(--line);
+}
+.lg-list > div:last-child {
+  border-bottom: 1px solid var(--line);
+}
+.lg-list dt {
+  font-weight: 600;
+}
+.lg-list dd {
+  font-size: 13px;
+}
+.lg-note {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+}
+.lg-note svg {
+  flex: none;
+  width: 17px;
+  height: 17px;
+}
+.lg-check {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--text);
+}
+.lg-check input {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  accent-color: var(--danger);
+}
+.btn--danger:disabled {
+  opacity: 0.45;
+}
+.info-company {
+  margin: 0 0 16px;
+  padding: 2px 16px;
+  border-radius: var(--r-md);
+  background: var(--surface);
+  box-shadow: var(--shadow-1);
+}
+.info-company > div {
+  padding: 12px 0;
+}
+.info-company > div + div {
+  border-top: 1px solid var(--line);
+}
+.info-company dt {
+  font-size: 12px;
+  color: var(--text-2);
+}
+.info-company dd {
+  margin: 1px 0 0;
+  font-weight: 600;
+}
+.info-company dd.is-pending {
+  color: var(--text-3);
+}

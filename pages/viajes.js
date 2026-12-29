@@ -45,9 +45,16 @@ const tripCard = (t) => {
 const searchRow = () => `
   <button type="button" class="bk-row" data-booking>
     <span class="bk-row__icon">${icon('search')}</span>
-    <span class="bk-row__text"><strong>Buscar una reserva</strong><span>¿Compraste por web o teléfono? Encuéntrala y haz tu check-in</span></span>
+    <span class="bk-row__text"><strong>Buscar reserva</strong><span>Comprada por web o teléfono</span></span>
     ${icon('chevron', 'bk-row__chevron')}
   </button>`;
+
+// Arriba de los próximos viajes: buscar una reserva y, en la misma línea, "Nuevo viaje"
+const topRow = () => `
+  <div class="trips-top">
+    ${searchRow()}
+    <a class="trips-new" href="#/explorar">${icon('plus')}<span>Nuevo viaje</span></a>
+  </div>`;
 
 export function init(view) {
   view.querySelector('[data-cart-slot]').outerHTML = cartButton();
@@ -76,7 +83,7 @@ export function init(view) {
     return;
   }
   const upcoming = view.querySelector('#upcoming');
-  const renderUpcoming = () => (upcoming.innerHTML = searchRow() + upcomingTrips.map(tripCard).join(''));
+  const renderUpcoming = () => (upcoming.innerHTML = topRow() + upcomingTrips.map(tripCard).join(''));
   renderUpcoming();
 
   bindCheckin(upcoming, (btn) => getTrip(btn.closest('[data-code]').dataset.code));

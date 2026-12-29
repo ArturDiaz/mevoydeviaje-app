@@ -1,13 +1,13 @@
 /**
- * Antes de reservar un paquete: cuándo viaja, cuántas personas y qué habitación.
+ * Antes de reservar un paquete: en qué salida confirmada viaja (fechas exactas), cuántas personas y qué habitación.
  * "Continuar" lleva al paso de tours (#/tours?paquete=…) y de ahí al checkout. Lo elegido se recuerda mientras dure la sesión.
  */
 import { icon } from '../js/icons.js';
 import { formatPrice } from '../js/data.js';
 import { totalFor } from '../js/flights.js';
-import { GROUP, ROOM_TYPES, packageHref, travelWindow } from '../js/packages.js';
+import { GROUP, ROOM_TYPES, packageDepartures, packageHref } from '../js/packages.js';
 import { openSheet, toast } from './sheet.js';
-import { fmtDate, fromKey, pickDates } from './pickers.js';
+import { fromKey } from './pickers.js';
 
 const COUNTS = [
   { key: 'adults', label: 'Adultos', hint: '12 años o más', min: 1 },
@@ -24,22 +24,29 @@ export function openPackageOptions(d, preset = {}) {
     /* sin datos */
   }
   Object.assign(state, preset);
-  const win = travelWindow(d.id); // rango para viajar que pone el administrador
-  if (state.start && (state.start < win.from || state.end > win.to)) Object.assign(state, { start: null, end: null });
+  const departures = packageDepartures(d.id);
+  if (!departures.some((x) => x.start === state.start)) Object.assign(state, { start: null, end: null });
 
-  const date = (key, label) => `
-    <button type="button" class="field" data-dates>
-      <span class="field__icon">${icon('calendar')}</span>
-      <span class="field__text"><span class="field__label">${label}</span><span class="field__value" data-date="${key}"></span></span>
-    </button>`;
+  const part = (key, opts) => fromKey(key).toLocaleDateString('es-PE', opts).replace(/[.,]/g, '');
+  // "12 – 16 ene" o, si cambia el mes, "30 ene – 3 feb"
+  const span = ({ start, end }) => {
+    const [a, b] = [start, end].map((x) => part(x, { month: 'short' }));
+    return `${part(start, { day: 'numeric' })}${a === b ? '' : ` ${a}`} – ${part(end, { day: 'numeric' })} ${b}`;
+  };
+  const week = (x) => part(x, { weekday: 'long' });
 
   openSheet({
     title: `Tu viaje a ${d.name}`,
     body: `
       <div class="pkg-opt">
-        <h3>¿Cuándo quieres viajar? <small>${d.duration}</small></h3>
-        <div class="dates">${date('start', 'Ida')}${date('end', 'Regreso')}</div>
-        <p class="pkg-opt__window">Disponible para viajar hasta el ${fromKey(win.to).toLocaleDateString('es-PE', { day: 'numeric', month: 'long', year: 'numeric' })}</p>
+        <h3>Elige tu salida <small>${d.duration}</small></h3>
+        <div class="pkg-dep" role="radiogroup" aria-label="Salidas confirmadas">
+          ${departures.map((x) => `
+            <button type="button" class="pkg-dep__item" role="radio" data-dep="${x.start}">
+              <strong>${span(x)}</strong><small>De ${week(x.start)} a ${week(x.end)}</small>
+            </button>`).join('') || '<p class="pkg-opt__window">Por ahora no hay salidas. Pronto publicaremos nuevas fechas.</p>'}
+        </div>
+        ${departures.length ? `<p class="pkg-opt__window">${icon('check')}Salidas confirmadas, en fechas exactas</p>` : ''}
         <h3>¿Cuántas personas viajan?</h3>
         <div class="counter-list">
           ${COUNTS.map((c) => `
@@ -68,11 +75,7 @@ export function openPackageOptions(d, preset = {}) {
         return next[c.key] >= c.min && n >= GROUP.min && n <= GROUP.max && next.infants <= next.adults;
       };
       const paint = () => {
-        ['start', 'end'].forEach((k) => {
-          const v = el.querySelector(`[data-date="${k}"]`);
-          v.textContent = state[k] ? fmtDate(state[k]) : 'Elegir';
-          v.classList.toggle('is-empty', !state[k]);
-        });
+        el.querySelectorAll('[data-dep]').forEach((b) => b.setAttribute('aria-checked', String(b.dataset.dep === state.start)));
         COUNTS.forEach((c) => {
           const s = el.querySelector(`[data-count="${c.key}"]`);
           s.querySelector('output').textContent = state[c.key];
@@ -87,16 +90,13 @@ export function openPackageOptions(d, preset = {}) {
         el.querySelector('[data-total]').textContent = formatPrice(totalFor(state, d.price));
         sessionStorage.setItem(KEY, JSON.stringify(state));
       };
-      const chooseDates = async () => {
-        // El paquete tiene noches fijas: se toca la salida y el regreso sale solo
-        const r = await pickDates({ title: '¿Cuándo quieres viajar?', start: state.start, end: state.end, labels: ['Ida', 'Regreso'], nights: d.nights, min: win.from, max: win.to });
-        if (!r) return;
-        Object.assign(state, r);
-        el.querySelectorAll('[data-dates]').forEach((f) => f.classList.remove('is-error'));
-        paint();
-      };
       el.addEventListener('click', (e) => {
-        if (e.target.closest('[data-dates]')) return chooseDates();
+        const dep = e.target.closest('[data-dep]');
+        if (dep) {
+          Object.assign(state, departures.find((x) => x.start === dep.dataset.dep));
+          el.querySelector('.pkg-dep').classList.remove('is-error');
+          return paint();
+        }
         const step = e.target.closest('[data-step]');
         if (step && !step.disabled) {
           state[step.closest('[data-count]').dataset.count] += Number(step.dataset.step);
@@ -109,9 +109,9 @@ export function openPackageOptions(d, preset = {}) {
         }
         if (!e.target.closest('[data-go]')) return;
         if (!state.start) {
-          el.querySelectorAll('[data-dates]').forEach((f) => f.classList.add('is-error'));
+          el.querySelector('.pkg-dep').classList.add('is-error');
           el.querySelector('.sheet__body').scrollTo({ top: 0, behavior: 'smooth' });
-          toast('Elige cuándo quieres viajar', { type: 'error' });
+          toast('Elige tu salida', { type: 'error' });
           return;
         }
         sheet.close();

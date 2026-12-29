@@ -9,6 +9,9 @@
  *        `view` elige la última: 'patio', 'playa' o 'ciudad'.
  * travel: rango para viajar que pone el administrador, p. ej. travel: { from: '2027-01-10', to: '2027-04-10' }
  *        (ida y regreso deben caer dentro). Sin ese dato se simula: desde hoy hasta 3 meses.
+ * Fechas: por ahora los paquetes salen solo en fechas exactas (salidas confirmadas). El administrador las pone así:
+ *        departures: ['2027-01-12', '2027-01-26', …]
+ *        Sin esa lista se simula una salida cada 14 días desde `firstDeparture`, dentro del rango para viajar.
  */
 import { getDestination, toUsd } from './data.js';
 import { addDays, toKey } from './flights.js';
@@ -19,6 +22,7 @@ const seg = (from, to, flight, dep, arr, dur, aircraft = 'Airbus A320') => ({ fr
 
 export const PACKAGES = {
   cusco: {
+    firstDeparture: '2027-01-15',
     flight: {
       airline: 'LA', airlineName: 'LATAM', checked: false,
       legs: [
@@ -33,6 +37,7 @@ export const PACKAGES = {
     },
   },
   cartagena: {
+    firstDeparture: '2027-01-12',
     flight: {
       airline: 'AV', airlineName: 'Avianca', checked: true,
       legs: [
@@ -47,6 +52,7 @@ export const PACKAGES = {
     },
   },
   'punta-cana': {
+    firstDeparture: '2027-01-16',
     flight: {
       airline: 'CM', airlineName: 'Copa Airlines', checked: true,
       legs: [
@@ -61,6 +67,7 @@ export const PACKAGES = {
     },
   },
   'buenos-aires': {
+    firstDeparture: '2027-01-14',
     flight: {
       airline: 'LA', airlineName: 'LATAM', checked: false,
       legs: [
@@ -75,6 +82,7 @@ export const PACKAGES = {
     },
   },
   patagonia: {
+    firstDeparture: '2027-01-20',
     flight: {
       airline: 'JA', airlineName: 'JetSMART', checked: true,
       legs: [
@@ -89,6 +97,7 @@ export const PACKAGES = {
     },
   },
   madrid: {
+    firstDeparture: '2027-01-18',
     flight: {
       airline: 'PU', airlineName: 'Plus Ultra', checked: true,
       legs: [
@@ -113,6 +122,16 @@ export function travelWindow(id) {
   const set = getPackage(id).travel;
   if (set) return { from: set.from > today ? set.from : today, to: set.to };
   return { from: today, to: toKey(new Date(now.getFullYear(), now.getMonth() + 3, now.getDate())) };
+}
+
+/** Salidas confirmadas del paquete: [{ start, end }]. Solo futuras y dentro del rango para viajar. */
+export function packageDepartures(id) {
+  const p = getPackage(id);
+  const { nights } = getDestination(id);
+  const { from, to } = travelWindow(id);
+  const dates = p.departures ? [...p.departures].sort() : [];
+  if (!p.departures) for (let d = p.firstDeparture; d <= to; d = addDays(d, 14)) dates.push(d);
+  return dates.map((start) => ({ start, end: addDays(start, nights) })).filter((d) => d.start > from && d.end <= to);
 }
 
 export const ROOM_TYPES = ['Matrimonial', 'Dos camas', 'Triple', 'Familiar'];

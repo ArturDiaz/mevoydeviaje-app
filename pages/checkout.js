@@ -22,7 +22,7 @@ import { openSheet, toast } from '../components/sheet.js';
 import { pickDay, toKey } from '../components/pickers.js';
 import { APP_COUPONS, findCoupon, redeemable, pointsFor, points, fmtPts, earnPoints, spendPoints } from '../js/loyalty.js';
 import {
-  decodeSearch, encodeSearch, faresFor, findAirport, fmtDuration, fmtTime,
+  decodeSearch, encodeSearch, fareOf, findAirport, fmtDuration, fmtTime,
   priceBreakdown, searchFlights, totalFor,
 } from '../js/flights.js';
 
@@ -76,7 +76,7 @@ export function init(view, params) {
   // ---------------------------------------------------------------- Lo que se compra
   const idx = (params.get('o') || '').split('-').map(Number);
   const legs = pkg ? pkg.legs : found.options.map((list, i) => list[idx[i]] || list[0]);
-  const fare = pkg ? pkg.fare : faresFor(found).find((t) => t.id === params.get('fare')) || faresFor(found)[0];
+  const fare = pkg ? pkg.fare : fareOf(found, params.get('fare'));
   const perAdult = found.price + fare.extra;
   const toursTotal = pkg ? pkg.toursTotal : 0;
   const gross = totalFor(search, perAdult) + toursTotal;
@@ -513,7 +513,7 @@ export function init(view, params) {
         <span class="co-perk__icon co-perk__icon--app">${icon('tag')}</span>
         <div class="co-perk__text">
           ${coupon
-            ? `<strong>${coupon.code}</strong><small>${coupon.title}</small>`
+            ? `<strong>${coupon.code}</strong><small>${coupon.cap || coupon.title}</small>`
             : '<strong>¿Tienes un cupón?</strong><small>Mira los que puedes usar</small>'}
         </div>
         ${off ? `<b class="co-perk__off">− ${formatPrice(off)}</b>` : ''}

@@ -178,8 +178,8 @@ export function init(view, params) {
 
   /** Qué equipaje incluye el precio mostrado y cómo agregar lo que falta. */
   const baggageList = (f) => {
-    const std = faresFor(f).find((t) => t.id === 'standard');
-    const add = `Puedes agregarlo con la Tarifa Estándar (+ ${formatPrice(std.extra)} por persona).`;
+    const std = faresFor(f).find((t) => t.id === 'traveler');
+    const add = `Puedes agregarlo con la Tarifa Traveler (+ ${formatPrice(std.extra)} por persona).`;
     const items = [
       ['backpack', true, 'Incluye una mochila o cartera', 'Debe caber bajo el asiento delantero.'],
       f.baggage.carry
@@ -219,7 +219,7 @@ export function init(view, params) {
     openSheet({
       title: 'Detalle del precio',
       body: `
-        <p class="bag-sheet__airline">${f.airlineName} · Tarifa Básica · precio por adulto</p>
+        <p class="bag-sheet__airline">${f.airlineName} · Tarifa Basic · precio por adulto</p>
         <div class="pb">
           ${row('Tarifa aérea', formatPrice(base))}
           ${row('Impuestos y tasas aeroportuarias', formatPrice(taxes))}
@@ -629,7 +629,7 @@ export function init(view, params) {
   /**
    * Detalle en dos pasos dentro de la misma hoja:
    *   1 · Itinerario (escalas, vuelos, aeropuertos) → botón "Continuar"
-   *   2 · Tarifas (Básica / Estándar / Flex) con el total → "Continuar"
+   *   2 · Tarifas (Basic / Light / Traveler / Smart) con el total → "Continuar"
    */
   // startStep 2: desde "Agregar equipaje" se abren solo las tarifas (sin ‹ al itinerario: cerrar vuelve a resultados)
   // focus 'bags': desde los iconos de maletas, el detalle baja solo hasta "Equipaje incluido"

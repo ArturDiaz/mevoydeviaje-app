@@ -4,9 +4,9 @@
  * Cada campo abre un selector propio de la app (hoja deslizable), no los del navegador.
  * La búsqueda se recuerda mientras la pestaña del navegador siga abierta.
  */
-import { airports, cabins, formatPrice } from '../js/data.js';
+import { airports, cabins, currency, CURRENCIES, formatPrice } from '../js/data.js';
 import { getOffer } from '../js/offers.js';
-import { encodeSearch, decodeSearch } from '../js/flights.js';
+import { addDays, cheapestPrice, encodeSearch, decodeSearch } from '../js/flights.js';
 import { icon } from '../js/icons.js';
 import { pastTrips } from '../js/trips.js';
 import { isLoggedIn } from '../js/session.js';
@@ -371,9 +371,32 @@ export function init(view, params) {
     let start = isLeg ? state.legs[legIndex].date : state.depart;
     let end = oneway ? null : state.return;
     let selecting = focus === 'return' && start ? 'end' : 'start';
+    let pricing = selecting; // qué precios se ven: por día de ida o por día de regreso
     const prevDates = isLeg ? state.legs.slice(0, legIndex).map((l) => l.date).filter(Boolean) : [];
     const today = prevDates.length ? prevDates.sort().at(-1) : todayKey();
     if (start && start < today) start = null;
+
+    // Precio por día: el más bajo por adulto, con el mismo motor de los resultados (por eso coinciden).
+    // Ida y vuelta: al elegir la ida se calcula con la misma estadía (7 días si aún no hay regreso);
+    // al elegir el regreso, con la ida ya elegida.
+    const from = isLeg ? state.legs[legIndex].origin : state.origin;
+    const to = isLeg ? state.legs[legIndex].destination : state.destination;
+    const hasRoute = Boolean(from && to && from !== to);
+    const daysBetween = (a, b) => Math.round((fromKey(b) - fromKey(a)) / 86400000);
+    const stay = () => (start && end ? daysBetween(start, end) : 7);
+    const cache = new Map();
+    const priceOf = (day) => {
+      const pair = oneway ? [day] : pricing === 'end' ? [start, day] : [day, addDays(day, stay())];
+      if (day < today || (pair[1] && pair[1] < pair[0])) return null;
+      const id = pair.join('_');
+      if (!cache.has(id)) {
+        const legs = [{ from, to, date: pair[0] }, ...(pair[1] ? [{ from: to, to: from, date: pair[1] }] : [])];
+        const { adults, children, infants, cabin } = state;
+        const p = cheapestPrice({ trip: oneway ? 'oneway' : 'round', legs, adults, children, infants, cabin });
+        cache.set(id, Number.isFinite(p) ? p : null);
+      }
+      return cache.get(id);
+    };
 
     // 12 meses a partir del actual, semana de lunes a domingo
     const now = new Date();
@@ -387,7 +410,7 @@ export function init(view, params) {
         const key = toKey(new Date(first.getFullYear(), first.getMonth(), d));
         const past = key < today;
         cells += `<button type="button" class="cal-day${key === todayKey() ? ' is-today' : ''}" data-day="${key}"
-          ${past ? 'disabled' : ''} aria-label="${fmtDateLong(key)}"><span>${d}</span></button>`;
+          ${past ? 'disabled' : ''} aria-label="${fmtDateLong(key)}"><span>${d}</span>${hasRoute ? '<small></small>' : ''}</button>`;
       }
       const title = first.toLocaleDateString('es-PE', { month: 'long', year: 'numeric' });
       monthsHtml += `<div class="cal-month" data-month="${toKey(first).slice(0, 7)}">
@@ -402,13 +425,38 @@ export function init(view, params) {
           <div data-sum="start"><small>${isLeg ? 'Salida' : 'Ida'}</small><strong></strong></div>
           ${oneway ? '' : '<div data-sum="end"><small>Regreso</small><strong></strong></div>'}
         </div>
+        <p class="cal-prices" data-legend></p>
         <div class="cal-weekdays"><span>L</span><span>M</span><span>M</span><span>J</span><span>V</span><span>S</span><span>D</span></div>
         ${monthsHtml}`,
       footer: '<button type="button" class="btn btn--block" data-done>Listo</button>',
       onMount(el, sheet) {
         const done = el.querySelector('[data-done]');
+        const seen = new Set(); // meses que ya se vieron: solo de esos se calculan precios
+
+        const paintMonth = (month) => {
+          const cells = [...month.querySelectorAll('.cal-day:not(:disabled)')].map((b) => ({ b, p: priceOf(b.dataset.day) }));
+          const low = Math.min(...cells.map((c) => c.p ?? Infinity));
+          cells.forEach(({ b, p }) => {
+            b.querySelector('small').textContent = p === null ? '' : formatPrice(p).replace(/^\D+/, '');
+            b.classList.toggle('is-low', p !== null && p === low);
+            b.setAttribute('aria-label', fmtDateLong(b.dataset.day) + (p === null ? '' : `, desde ${formatPrice(p)}`));
+          });
+        };
+        const paintPrices = () => {
+          const { symbol } = CURRENCIES[currency()];
+          const text = oneway
+            ? `Precio ${isLeg ? 'del tramo' : 'solo ida'}`
+            : pricing === 'end'
+              ? 'Según tu regreso'
+              : `Ida y vuelta, viaje de ${plural(stay(), 'día', 'días')}`;
+          el.querySelector('[data-legend]').innerHTML = hasRoute
+            ? `<span>${text} · ${symbol} por adulto</span><span class="cal-prices__low">Más barato</span>`
+            : '<span>Elige origen y destino para ver el precio de cada día</span>';
+          if (hasRoute) seen.forEach(paintMonth);
+        };
 
         const paint = () => {
+          paintPrices();
           el.querySelectorAll('.cal-day').forEach((btn) => {
             const k = btn.dataset.day;
             btn.classList.toggle('is-start', k === start);
@@ -439,6 +487,7 @@ export function init(view, params) {
               start = k;
               end = oneway ? null : end && end > k ? end : null;
               selecting = oneway ? 'start' : 'end';
+              pricing = selecting;
             } else {
               end = k;
               selecting = 'start';
@@ -449,6 +498,7 @@ export function init(view, params) {
           const sum = e.target.closest('[data-sum]');
           if (sum) {
             selecting = sum.dataset.sum === 'end' && start ? 'end' : 'start';
+            pricing = selecting;
             paint();
           }
           if (e.target.closest('[data-done]') && !done.disabled && isLeg) {
@@ -477,6 +527,16 @@ export function init(view, params) {
         const target = el.querySelector(`[data-month="${(start || today).slice(0, 7)}"]`);
         const body = el.querySelector('.sheet__body');
         if (target && (start || isLeg)) body.scrollTop = target.offsetTop - body.offsetTop - 120;
+        if (hasRoute) {
+          body.classList.add('has-prices');
+          const io = new IntersectionObserver((entries) => entries.forEach((en) => {
+            if (!en.isIntersecting) return;
+            io.unobserve(en.target);
+            seen.add(en.target);
+            paintMonth(en.target);
+          }), { root: body, rootMargin: '300px 0px' });
+          el.querySelectorAll('.cal-month').forEach((m) => io.observe(m));
+        }
       },
     });
   }

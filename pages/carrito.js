@@ -55,7 +55,7 @@ const card = (it) => `
     <div class="cart-item__foot">
       <div class="cart-item__price"><small>${it.expired ? 'Precio anterior' : 'Total'}</small><strong>${formatPrice(it.total)}</strong></div>
       ${it.expired
-        ? `<a class="btn btn--ghost cart-item__go" href="${it.searchHref}">${it.package ? `${icon('calendar')}Elegir fechas` : `${icon('search')}Buscar de nuevo`}</a>`
+        ? `<a class="btn btn--ghost cart-item__go" href="${it.searchHref}">${it.package ? `${icon('calendar')}Elegir salida` : `${icon('search')}Buscar de nuevo`}</a>`
         : `<a class="btn cart-item__go" href="${it.href}">Continuar reserva${icon('chevron')}</a>`}
     </div>
   </article>`;

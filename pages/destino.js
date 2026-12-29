@@ -1,5 +1,5 @@
 import { destinations, formatPrice, getDestination } from '../js/data.js';
-import { favButton, mediaArt } from '../components/cards.js';
+import { mediaArt } from '../components/cards.js';
 import { icon } from '../js/icons.js';
 import { getPackage } from '../js/packages.js';
 import { fmtDuration } from '../js/flights.js';
@@ -35,9 +35,9 @@ function openFlight(flight, book) {
           ${bag('carryon', 'Equipaje de mano', 'Hasta 10 kg', true)}
           ${bag('luggage', 'Maleta de bodega', '23 kg', flight.checked)}
         </ul></section></div>
-        <p class="pkg-note">${icon('info')}Clase económica. Los horarios pueden variar según la fecha que elijas; tu asesor te los confirma.</p>
+        <p class="pkg-note">${icon('info')}Clase económica. La aerolínea puede ajustar los horarios; si pasa, te avisamos.</p>
       </div>`,
-    footer: '<button type="button" class="btn btn--block" data-book>Elegir mis fechas</button>',
+    footer: '<button type="button" class="btn btn--block" data-book>Elegir mi salida</button>',
     onMount: (el, sheet) => el.querySelector('[data-book]').addEventListener('click', () => {
       sheet.close();
       book();
@@ -67,7 +67,7 @@ function openHotel(d, hotel, book) {
         </ul>
         <p class="pkg-note">${icon('info')}Hotel referencial: según disponibilidad puede ser otro de la misma categoría.${hotel.photos.length ? '' : ' Imágenes ilustrativas.'}</p>
       </div>`,
-    footer: '<button type="button" class="btn btn--block" data-book>Elegir mis fechas</button>',
+    footer: '<button type="button" class="btn btn--block" data-book>Elegir mi salida</button>',
     onMount: (el, sheet) => el.querySelector('[data-book]').addEventListener('click', () => {
       sheet.close();
       book();
@@ -89,7 +89,6 @@ export function init(view, params) {
   }
   hero.insertAdjacentHTML('afterbegin', mediaArt(d));
 
-  $('#fav-slot').outerHTML = favButton(d).replace('class="fav', 'class="round-btn fav');
   $('#d-tag').textContent = d.tag;
   $('#d-name').textContent = d.name;
   $('#d-country').textContent = `${d.country} · ${d.summary}`;
@@ -98,7 +97,7 @@ export function init(view, params) {
   $('#d-desc').textContent = d.description;
   $('#d-price').textContent = formatPrice(d.price);
 
-  // Reservar: primero fechas, personas y habitación; de ahí al checkout
+  // Reservar: primero la salida, personas y habitación; de ahí al checkout
   const book = () => openPackageOptions(d);
   $('#d-book').addEventListener('click', book);
   // Desde el carrito (reserva vencida): se abre con las mismas personas, solo faltan las fechas
