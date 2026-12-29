@@ -5,6 +5,7 @@ import { reveal } from '../js/collapse.js';
 import { totalFor } from '../js/flights.js';
 import { shortDate } from '../js/trips.js';
 import { packageBooking, packageHref, tourPrice } from '../js/packages.js';
+import { tourPhoto } from '../js/tours.js';
 
 const KEY = 'mvdv.tours';
 
@@ -35,7 +36,7 @@ export function init(view, params) {
     .map((t) => `
     <article class="tr-card" data-tour="${t.id}">
       <button type="button" class="tr-card__head" data-toggle aria-expanded="false" aria-controls="tr-${t.id}">
-        <span class="tr-card__icon">${icon(t.icon)}</span>
+        <span class="tr-card__photo">${icon(t.icon)}<img src="${tourPhoto(t)}" alt="" referrerpolicy="no-referrer" /></span>
         <span class="tr-card__text">
           ${t.popular ? '<em>Más elegido</em>' : ''}
           <strong>${t.name}</strong>
@@ -56,6 +57,9 @@ export function init(view, params) {
       </div>
     </article>`)
     .join('');
+
+  // Sin internet: se quita la foto y queda el ícono de atrás
+  view.querySelectorAll('.tr-card__photo img').forEach((img) => img.addEventListener('error', () => img.remove()));
 
   const picked = () => b.allTours.filter((t) => chosen.has(t.id));
   const paint = () => {

@@ -1458,19 +1458,34 @@ html .app-bar .app-bar__actions .app-bar__cart {
   padding: 14px 14px 10px;
   text-align: left;
 }
-.tr-card__icon {
-  width: 46px;
-  height: 46px;
+.tr-card__photo {
+  position: relative;
+  width: 68px;
+  height: 68px;
   flex: none;
   display: grid;
   place-items: center;
-  border-radius: 13px;
-  color: var(--brand);
-  background: var(--brand-soft);
+  overflow: hidden;
+  border-radius: 14px;
+  color: var(--text-3);
+  background: color-mix(in srgb, var(--text) 7%, var(--surface));
 }
-.tr-card__icon svg {
-  width: 23px;
-  height: 23px;
+.tr-card__photo svg {
+  width: 24px;
+  height: 24px;
+}
+.tr-card__photo img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+/* "Agregar" en neutro: el azul queda para lo elegido y para el botón principal */
+.tr-card__foot .btn--ghost {
+  color: var(--text);
+  background: transparent;
+  box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--text) 22%, transparent);
 }
 .tr-card__text {
   flex: 1;
