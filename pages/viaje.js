@@ -2,6 +2,7 @@ import { formatPrice } from '../js/data.js';
 import { icon } from '../js/icons.js';
 import { aiButton, bindAssistant, openAssistant } from '../components/assistant.js';
 import { checkinBox, bindCheckin } from '../components/checkin.js';
+import { seatBox, bindSeats } from '../components/seats.js';
 import { legCard } from '../components/itinerary.js';
 import {
   getTrip, upcomingTrips, destOf, tripDates, countdown, BAG_PRICE,
@@ -58,11 +59,12 @@ export function init(view, params) {
       <dl class="ticket__meta">
         <div><dt>Reserva</dt><dd>${t.code}</dd></div>
         <div><dt>Código ${t.airlineName}</dt><dd>${t.pnr}</dd></div>
-        <div><dt>Asientos</dt><dd>${t.seats}</dd></div>
+        <div><dt>Asientos</dt><dd class="is-nowrap">${t.seats || 'No asignado'}</dd></div>
       </dl>
     </article>
 
     ${checkinBox(t)}
+    ${seatBox(t)}
 
     <h2 class="section-title">Vuelos</h2>
     ${t.legs.map((l, i) => legCard(t, l, i)).join('')}
@@ -83,6 +85,7 @@ export function init(view, params) {
 
   view.querySelector('#float-actions').innerHTML = aiButton();
   bindAssistant(view, { trip: t });
+  bindSeats(view.querySelector('#tv'), t);
   bindCheckin(view.querySelector('#tv'), () => t);
   // "Agregar maleta": el asistente ya arranca con esa pregunta
   view.querySelectorAll('[data-addbag]').forEach((b) =>

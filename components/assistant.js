@@ -142,6 +142,11 @@ function answer(intent, t) {
       };
     }
     case 'seats':
+      if (!t.seats)
+        return {
+          html: `Tu asiento para <b>${t.title}</b> aún no está asignado. Puedes elegirlo en <b>${AIRLINE_WEB[t.airline]}</b> con el código <b>${t.pnr}</b>, o un asesor lo gestiona por ti.`,
+          escalate: true,
+        };
       return { html: `Tus asientos son <b>${t.seats}</b> en todos los vuelos de este viaje. Si quieres cambiarlos, puedes hacerlo en el check-in.` };
     case 'docs':
       return isDomestic(t)

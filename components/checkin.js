@@ -53,8 +53,13 @@ export function checkinBox(t) {
 }
 
 export function openCheckin(t) {
-  const web = AIRLINE_WEB[t.airline];
   const s = t.legs[0].segments[0];
+  exitSheet(t, `El check-in se hace en la web de <b>${t.airlineName}</b>. Te llevaremos a <b>${AIRLINE_WEB[t.airline]}</b> para tu vuelo <b>${s.flight}</b>, ${city(s.from)} → ${city(s.to)}, ${shortDate(t.legs[0].date)}.`);
+}
+
+/** Aviso "Vas a salir de la app" con los datos que pide la aerolínea (check-in y asientos) */
+export function exitSheet(t, text) {
+  const web = AIRLINE_WEB[t.airline];
   const last = t.passengers[0].name.split(' ').slice(1).join(' ').toUpperCase();
   openSheet({
     title: 'Vas a salir de la app',
@@ -65,7 +70,7 @@ export function openCheckin(t) {
           <span class="ck-exit__arrow">${icon('chevron')}${icon('chevron')}</span>
           ${logo(t.airline)}
         </div>
-        <p>El check-in se hace en la web de <b>${t.airlineName}</b>. Te llevaremos a <b>${web}</b> para tu vuelo <b>${s.flight}</b>, ${city(s.from)} → ${city(s.to)}, ${shortDate(t.legs[0].date)}.</p>
+        <p>${text}</p>
         <div class="ck-data">
           <span class="ck-data__title">Ten a mano estos datos</span>
           <div class="ck-data__row">

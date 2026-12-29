@@ -14,6 +14,7 @@ import { packageBooking, packageHref, tourKey } from '../js/packages.js';
 import { tourLength, tourSpan } from '../js/tours.js';
 import { payLogo, payLogos } from '../components/paylogos.js';
 import { saveToCart, removeFromCart } from '../js/cart.js';
+import { seatNote } from '../components/seats.js';
 import { openCallCenter } from '../components/callcenter.js';
 import { paintBell } from '../js/alerts.js';
 import { isLoggedIn } from '../js/session.js';
@@ -126,6 +127,15 @@ export function init(view, params) {
   const paxWeight = search.adults + search.children * 0.75 + search.infants * 0.1;
   const { taxes } = priceBreakdown(found.price);
 
+  // Asiento: qué pasa con él, para que nadie se quede con la duda antes de pagar
+  const seatRow = (paid) => {
+    const n = seatNote(fare, found.airline, { paid });
+    return `
+          <li>
+            <span class="co-sum__tag">Asiento</span>
+            <div><strong>${n.title}</strong><span>${n.text}</span></div>
+          </li>`;
+  };
   const hotelRow = !pkg ? '' : `
           <li>
             <span class="co-sum__tag">Hotel</span>
@@ -165,7 +175,7 @@ export function init(view, params) {
           </li>`,
           )
           .join('')}
-        ${hotelRow}
+        ${pkg ? '' : seatRow(false)}${hotelRow}
       </ul>
       <!-- Cupón exclusivo de la app + canje de puntos (lo pinta recalc) -->
       <div class="co-perks" id="co-perks"></div>
@@ -1058,7 +1068,7 @@ export function init(view, params) {
               <span class="co-sum__tag">${legLabel(i)}</span>
               <div><strong>${fmtTime(l.dep)} ${l.from} → ${fmtTime(l.arr)} ${l.to}</strong><span>${fmtDate(l.date)} · ${l.segments.map((s) => s.flight).join(', ')}</span></div>
             </li>`).join('')}
-          ${hotelRow}
+          ${pkg ? '' : seatRow(card)}${hotelRow}
         </ul>
         <p class="co-card__title">Pasajeros</p>
         <ul class="co-names">${names.map((nm) => `<li>${icon('user')}${esc(nm)}</li>`).join('')}</ul>

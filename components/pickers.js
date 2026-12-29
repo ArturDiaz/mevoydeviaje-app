@@ -115,8 +115,10 @@ export function pickDates({ title = 'Fechas', range = true, start = null, end = 
       const first = new Date(now.getFullYear(), now.getMonth() + i, 1);
       if (max && toKey(first) > max) break;
       const days = new Date(first.getFullYear(), first.getMonth() + 1, 0).getDate();
-      let cells = '<span></span>'.repeat((first.getDay() + 6) % 7);
-      for (let d = 1; d <= days; d++) {
+      // El primer mes empieza en la semana actual (las semanas ya pasadas no se muestran)
+      const d0 = i === 0 ? Math.max(1, now.getDate() - ((now.getDay() + 6) % 7)) : 1;
+      let cells = d0 === 1 ? '<span></span>'.repeat((first.getDay() + 6) % 7) : '';
+      for (let d = d0; d <= days; d++) {
         const key = toKey(new Date(first.getFullYear(), first.getMonth(), d));
         cells += `<button type="button" class="cal-day${key === today ? ' is-today' : ''}${max && key > lastStart && key <= max ? ' is-late' : ''}" data-day="${key}"
           ${key < from || (max && key > max) ? 'disabled' : ''} aria-label="${fmtDateLong(key)}"><span>${d}</span></button>`;

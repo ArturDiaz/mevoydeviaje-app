@@ -53,7 +53,7 @@ export const upcomingTrips = [
     airline: 'LA',
     airlineName: 'LATAM',
     pnr: 'QXK7PL',
-    seats: '14A · 14B',
+    seats: null, // sin asignar: se elige en la web de la aerolínea o con un asesor,
     // Equipaje por pasajero (vale para ida y vuelta): mano = 10 kg, maletas de 23 kg incluidas y compradas aparte
     passengers: [
       { name: 'Arturo Diaz', carry: true, checked: 0, bought: 1 },
@@ -77,7 +77,7 @@ export const upcomingTrips = [
     airline: 'CM',
     airlineName: 'Copa Airlines',
     pnr: 'BHT4RZ',
-    seats: '22C · 22D',
+    seats: null,
     passengers: [
       { name: 'Arturo Diaz', carry: true, checked: 0, bought: 1 },
       { name: 'María Torres', carry: true, checked: 0, bought: 1 },
@@ -163,7 +163,10 @@ export function findBooking(code, lastName) {
 }
 
 // Web de cada aerolínea para el check-in (no se abre: en el mockup solo se muestra el aviso)
-export const AIRLINE_WEB = { LA: 'latam.com', CM: 'copaair.com', AV: 'avianca.com' };
+export const AIRLINE_WEB = {
+  LA: 'latam.com', CM: 'copaair.com', AV: 'avianca.com', H2: 'skyairline.com', JA: 'jetsmart.com',
+  AA: 'aa.com', IB: 'iberia.com', PU: 'plusultra.com', DM: 'arajet.com',
+};
 
 /** Check-in online: abre 48 h antes del primer vuelo y cierra 1 h antes */
 export function checkin(t) {

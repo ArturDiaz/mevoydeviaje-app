@@ -274,16 +274,18 @@ export function faresFor(flight) {
     [hand ? 'ok' : 'no', 'Equipaje de mano 10 kg', 'carryon'],
     [hold ? 'ok' : 'no', 'Maleta de bodega 23 kg', 'luggage'],
   ];
+  // El asiento no se elige en la app: se dice cuándo, para que nadie lo busque en el checkout
+  const seat = ['ok', 'Eliges tu asiento después de pagar'];
   return [
-    { id: 'basic', name: 'Basic', extra: 0, features: [...bags(carry, checked), ['no', 'Elección de asiento']] },
-    { id: 'light', name: 'Light', extra: Math.max(12, Math.round(p * 0.08)), features: [...bags(true, checked), ['ok', 'Elección de asiento']] },
+    { id: 'basic', name: 'Basic', extra: 0, features: [...bags(carry, checked), ['no', 'Asiento asignado en el check-in']] },
+    { id: 'light', name: 'Light', seat: true, extra: Math.max(12, Math.round(p * 0.08)), features: [...bags(true, checked), seat] },
     {
-      id: 'traveler', name: 'Traveler', extra: Math.max(25, Math.round(p * 0.17)), popular: true,
-      features: [...bags(true, true), ['ok', 'Elección de asiento'], ['ok', 'Un cambio sin penalidad']],
+      id: 'traveler', name: 'Traveler', seat: true, extra: Math.max(25, Math.round(p * 0.17)), popular: true,
+      features: [...bags(true, true), seat, ['ok', 'Un cambio sin penalidad']],
     },
     {
-      id: 'smart', name: 'Smart', extra: Math.max(60, Math.round(p * 0.4)),
-      features: [...bags(true, true), ['ok', 'Elección de asiento'], ['ok', 'Cambios sin costo'], ['ok', 'Reembolso si cancelas'], ['ok', 'Embarque prioritario']],
+      id: 'smart', name: 'Smart', seat: true, extra: Math.max(60, Math.round(p * 0.4)),
+      features: [...bags(true, true), seat, ['ok', 'Cambios sin costo'], ['ok', 'Reembolso si cancelas'], ['ok', 'Embarque prioritario']],
     },
   ];
 }

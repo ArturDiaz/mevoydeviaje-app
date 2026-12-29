@@ -5280,3 +5280,30 @@ html .app-bar .app-bar__cart svg {
 .info-company dd.is-pending {
   color: var(--text-3);
 }
+
+/* Detalle del viaje: íconos de equipaje y de "En destino" en gris */
+.tv-bag__icon,
+.timeline__dot {
+  color: var(--text-2);
+  background: color-mix(in srgb, var(--text) 8%, var(--surface));
+}
+
+/* Asiento no asignado (detalle del viaje): web de la aerolínea o chat, en gris */
+.seat-box__text > svg {
+  color: var(--text-2);
+}
+.seat-box__actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.seat-box__actions .btn {
+  padding-inline: 8px;
+  font-size: 14px;
+  color: var(--text);
+  background: color-mix(in srgb, var(--text) 8%, var(--surface));
+  box-shadow: none;
+}
+.ticket__meta .is-nowrap {
+  white-space: nowrap;
+}

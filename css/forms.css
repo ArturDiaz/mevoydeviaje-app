@@ -1313,3 +1313,106 @@ input:autofill {
   vertical-align: -3px;
   color: var(--c-green);
 }
+
+/* ---------------------------------------------------------------- Día elegido: recuadro con borde azul
+   Abarca todo el día (número y precio) y no compite con el botón azul "Listo". Vale para todos los calendarios. */
+.cal-day {
+  height: 48px;
+  border-radius: 12px;
+}
+.has-prices .cal-day {
+  height: 60px;
+  grid-template-rows: 26px 16px;
+}
+.has-prices .cal-day span {
+  height: 26px;
+}
+.has-prices .cal-day small {
+  font-size: 11px;
+  line-height: 16px;
+}
+.has-prices .cal-grid {
+  row-gap: 4px;
+}
+.cal-day.is-start::after,
+.cal-day.is-end::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--brand) 14%, var(--surface));
+  box-shadow: inset 0 0 0 2px var(--brand);
+}
+.cal-day.is-start span,
+.cal-day.is-end span {
+  color: var(--brand);
+  background: none;
+  box-shadow: none;
+}
+.has-prices .cal-day.is-start:not(.is-low) small,
+.has-prices .cal-day.is-end:not(.is-low) small {
+  font-weight: 600;
+  color: var(--text);
+}
+/* Franja del viaje: mismo alto que el recuadro y con las puntas de cada semana redondeadas */
+.cal-day.in-range::before,
+.cal-day.is-start.has-end::before,
+.cal-day.is-end::before {
+  top: 0;
+  bottom: 0;
+  background: color-mix(in srgb, var(--brand) 9%, var(--surface));
+}
+.cal-day:nth-child(7n)::before {
+  border-radius: 0 12px 12px 0;
+}
+.cal-day:nth-child(7n + 1)::before {
+  border-radius: 12px 0 0 12px;
+}
+/* Hoy: solo un punto gris, para no confundirse con el día elegido */
+.cal-day.is-today span {
+  box-shadow: none;
+}
+.cal-day.is-today span::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: 5px;
+  height: 5px;
+  margin-left: -2.5px;
+  border-radius: 50%;
+  background: var(--text-3);
+}
+
+/* Espacios parejos: entre meses, más aire que entre semanas; el título queda cerca de sus propios días */
+.cal-month {
+  padding: 0 0 22px;
+}
+.cal-weekdays + .cal-month {
+  padding-top: 14px;
+}
+.cal-month__title {
+  margin-bottom: 6px;
+}
+.has-prices .cal-grid {
+  align-items: start;
+}
+.has-prices .cal-day.no-price,
+.has-prices .cal-day:disabled {
+  height: 44px;
+  grid-template-rows: 26px;
+}
+.cal-day.no-price small,
+.has-prices .cal-day:disabled small {
+  display: none;
+}
+
+/* Precio del día: más suave que el número; el más barato conserva su verde */
+.has-prices .cal-day small {
+  font-size: 10.5px;
+  white-space: nowrap;
+  opacity: 0.75;
+}
+.has-prices .cal-day.is-low small {
+  opacity: 1;
+}
