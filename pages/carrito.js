@@ -49,8 +49,8 @@ const card = (it) => `
     </div>
     <p class="cart-item__state">
       ${it.expired
-        ? `${icon('clock')}<span>Venció ${ago(it.expiresAt)} · El precio ya no está garantizado</span>`
-        : `${icon('clock')}<span>Se mantiene por <b>${left(it.expiresAt)}</b> · Guardada ${ago(it.savedAt)}</span>`}
+        ? `${icon('clock')}<span>Venció ${ago(it.expiresAt)}</span>`
+        : `${icon('clock')}<span>Vence en <b>${left(it.expiresAt)}</b></span>`}
     </p>
     <div class="cart-item__foot">
       <div class="cart-item__price"><small>${it.expired ? 'Precio anterior' : 'Total'}</small><strong>${formatPrice(it.total)}</strong></div>
