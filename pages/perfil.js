@@ -44,8 +44,10 @@ export function init(view) {
   set('#p-alerts', on ? `${on} activas` : '');
 
   // Moneda: automática según la ubicación (Perú → soles; otro país → dólares) o elegida a mano
-  set('#p-currency', `Español · ${currency()}`);
-  view.querySelector('[data-currency]').addEventListener('click', (e) => {
+  // Con sesión está en Cuenta; como invitado, en Preferencias
+  const cur = CURRENCIES[currency()];
+  view.querySelectorAll('[data-currency-value]').forEach((el) => (el.textContent = `${cur.name} (${cur.symbol})`));
+  const openCurrency = (e) => {
     e.preventDefault();
     const peru = detectCountry() === 'PE';
     const auto = currencyIsAuto();
@@ -72,7 +74,8 @@ export function init(view) {
         });
       },
     });
-  });
+  };
+  view.querySelectorAll('[data-currency]').forEach((el) => el.addEventListener('click', openCurrency));
 
   // Call center: horario y canales (simulado: no se hace la llamada)
   view.querySelector('[data-callcenter]').addEventListener('click', (e) => {

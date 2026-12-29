@@ -8,6 +8,8 @@ import { airports, cabins, formatPrice } from '../js/data.js';
 import { getOffer } from '../js/offers.js';
 import { encodeSearch, decodeSearch } from '../js/flights.js';
 import { icon } from '../js/icons.js';
+import { pastTrips } from '../js/trips.js';
+import { isLoggedIn } from '../js/session.js';
 import { openSheet, toast } from '../components/sheet.js';
 
 const STORE_KEY = 'mvdv.busquedaVuelos';
@@ -272,10 +274,11 @@ export function init(view, params) {
     const otherKey = which === 'origin' ? 'destination' : 'origin';
     const ref = legIndex === null ? state : state.legs[legIndex];
 
-    const airportRow = (a) => `
+    // sub: texto bajo la ciudad (por defecto, el nombre del aeropuerto)
+    const airportRow = (a, sub = a.name) => `
       <li><button type="button" class="airport${ref[which] === a.code ? ' is-selected' : ''}" data-code="${a.code}">
         <span class="airport__code">${a.code}</span>
-        <span class="airport__text"><strong>${a.city}, ${a.country}</strong><span>${a.name}</span></span>
+        <span class="airport__text"><strong>${a.city}, ${a.country}</strong><span>${sub}</span></span>
         ${ref[which] === a.code ? icon('check', 'airport__check') : ''}
       </button></li>`;
 
@@ -293,19 +296,42 @@ export function init(view, params) {
         const list = el.querySelector('[data-list]');
         const input = el.querySelector('input');
 
+        // Destino: primero lo personal. Cada ciudad sale una sola vez en toda la lista.
+        //  · Viajes frecuentes: solo con cuenta (salen de sus viajes hechos)
+        //  · Búsquedas recientes: también como invitado (se guardan en el teléfono)
+        const personal = () => {
+          if (which !== 'destination') return { recent: [], frequent: [] };
+          const used = new Set([ref.origin]);
+          const take = (items) =>
+            items
+              .filter(({ code }) => findAirport(code) && !used.has(code) && used.add(code))
+              .slice(0, 3)
+              .map(({ code, sub }) => ({ airport: findAirport(code), sub }));
+          const frequent = isLoggedIn()
+            ? take([...pastTrips].sort((a, b) => b.times - a.times).map((t) => ({ code: t.code, sub: `Viajaste ${t.times} veces · última en ${t.when.toLowerCase()}` })))
+            : [];
+          const recent = take(loadRecent().map((r) => ({ code: r.destination, sub: `Desde ${findAirport(r.origin)?.city || r.origin} · ${r.text}` })));
+          return { recent, frequent };
+        };
+        const group = (title, rows) => (rows.length ? `<p class="airport-group">${title}</p><ul class="airport-list">${rows.join('')}</ul>` : '');
+
         const draw = () => {
           const q = normalize(input.value.trim());
           if (!q) {
-            list.innerHTML = `
-              <p class="airport-group">Destinos populares</p>
-              <ul class="airport-list">${airports.filter((a) => a.popular).map(airportRow).join('')}</ul>
-              <p class="airport-group">Todos los aeropuertos</p>
-              <ul class="airport-list">${airports.filter((a) => !a.popular).map(airportRow).join('')}</ul>`;
+            const { recent, frequent } = personal();
+            const shown = new Set([...recent, ...frequent].map((p) => p.airport.code));
+            const rest = airports.filter((a) => !shown.has(a.code));
+            const row = (p) => airportRow(p.airport, p.sub);
+            list.innerHTML =
+              group('Búsquedas recientes', recent.map(row)) +
+              group('Tus viajes frecuentes', frequent.map(row)) +
+              group('Destinos populares', rest.filter((a) => a.popular).map((a) => airportRow(a))) +
+              group('Todos los aeropuertos', rest.filter((a) => !a.popular).map((a) => airportRow(a)));
             return;
           }
           const found = airports.filter((a) => normalize(`${a.code} ${a.city} ${a.country} ${a.name}`).includes(q));
           list.innerHTML = found.length
-            ? `<p class="airport-group">Resultados</p><ul class="airport-list">${found.map(airportRow).join('')}</ul>`
+            ? `<p class="airport-group">Resultados</p><ul class="airport-list">${found.map((a) => airportRow(a)).join('')}</ul>`
             : '<p class="empty">No encontramos ese destino.</p>';
         };
 

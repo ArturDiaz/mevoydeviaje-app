@@ -158,7 +158,7 @@ export const getDestination = (id) => destinations.find((d) => d.id === id);
 // ---------------------------------------------------------------- Moneda
 // Los precios del mockup están en dólares. En Perú se muestran en soles (tipo de cambio fijo
 // de ejemplo); en cualquier otro país, en dólares. El país se deduce de la zona horaria y el
-// idioma del dispositivo. El usuario puede cambiarla en Perfil → Idioma y moneda, y
+// idioma del dispositivo. El usuario puede cambiarla en Perfil → Moneda, y
 // ?moneda=PEN | USD en la URL la fija (útil para presentar).
 export const PEN_RATE = 3.75; // S/ por US$ 1 (ejemplo)
 const CUR_KEY = 'mvdv.moneda';

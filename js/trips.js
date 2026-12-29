@@ -16,6 +16,14 @@ const inDays = (n) => {
 
 const seg = (from, to, flight, dep, arr, aircraft = 'Airbus A320') => ({ from, to, flight, dep, arr, aircraft });
 
+// Viajes ya hechos: destino (foto y colores salen de js/data.js), aeropuerto, último viaje, días
+// y cuántas veces viajó ahí (Mis viajes → Pasados, y "Tus viajes frecuentes" del buscador)
+export const pastTrips = [
+  { id: 'cartagena', code: 'CTG', when: 'Jul 2026', days: 5, times: 3 },
+  { id: 'buenos-aires', code: 'EZE', when: 'Mar 2026', days: 4, times: 2 },
+  { id: 'madrid', code: 'MAD', when: 'Oct 2025', days: 7, times: 2 },
+];
+
 export const upcomingTrips = [
   {
     code: 'MVD-52118',
