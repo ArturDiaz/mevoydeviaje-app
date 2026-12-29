@@ -45,8 +45,9 @@ export function init(view, params) {
       <button type="button" class="tr-card__head" data-toggle aria-expanded="false" aria-controls="tr-${t.id}">
         <span class="tr-card__photo">${icon(t.icon)}<img src="${tourPhoto(t)}" alt="" referrerpolicy="no-referrer" /></span>
         <span class="tr-card__text">
-          <span class="tr-tags">${t.popular ? '<em>Más elegido</em>' : ''}<em class="${isFullDay(t) ? 'is-full' : 'is-len'}">${tourLength(t)}</em></span>
+          ${t.popular ? '<em>Más elegido</em>' : ''}
           <strong>${t.name}</strong>
+          <small class="tr-card__len">${icon('clock')}${tourLength(t)}</small>
           <small data-when></small>
         </span>
         ${icon('chevron', 'tr-card__chev')}

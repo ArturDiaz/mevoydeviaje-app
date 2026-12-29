@@ -7,9 +7,11 @@
  *        photos: [['img/hoteles/cusco-habitacion.jpg', 'Habitación'], …]
  *        Mientras esté vacío se muestran ilustraciones de ejemplo (components/hotel-photos.js);
  *        `view` elige la última: 'patio', 'playa' o 'ciudad'.
+ * travel: rango para viajar que pone el administrador, p. ej. travel: { from: '2027-01-10', to: '2027-04-10' }
+ *        (ida y regreso deben caer dentro). Sin ese dato se simula: desde hoy hasta 3 meses.
  */
 import { getDestination, toUsd } from './data.js';
-import { addDays } from './flights.js';
+import { addDays, toKey } from './flights.js';
 import { legDuration, legStops } from './trips.js';
 import { getTours, tourTimes } from './tours.js';
 
@@ -104,6 +106,15 @@ export const PACKAGES = {
 
 export const getPackage = (id) => PACKAGES[id] || PACKAGES.cusco;
 
+/** Rango de fechas en que se puede viajar con el paquete: { from, to }. Nunca empieza antes de hoy. */
+export function travelWindow(id) {
+  const now = new Date();
+  const today = toKey(now);
+  const set = getPackage(id).travel;
+  if (set) return { from: set.from > today ? set.from : today, to: set.to };
+  return { from: today, to: toKey(new Date(now.getFullYear(), now.getMonth() + 3, now.getDate())) };
+}
+
 export const ROOM_TYPES = ['Matrimonial', 'Dos camas', 'Triple', 'Familiar'];
 export const GROUP = { min: 2, max: 12 }; // personas por reserva ("Grupo 2 – 12" en la página del paquete)
 
@@ -124,7 +135,7 @@ const GAP = 30; // …y entre un tour y otro
 
 /**
  * ¿Se puede hacer este tour ese día del viaje, saliendo a las `tour.time`? Devuelve null si se puede o el motivo si no:
- * se cruza con los vuelos, con un tour incluido o con otro ya agregado (`others`).
+ * se cruza con los vuelos o con otro tour ya agregado (`others`).
  */
 export function tourIssue(id, tour, day, others = []) {
   const { flight } = getPackage(id);
@@ -133,7 +144,7 @@ export function tourIssue(id, tour, day, others = []) {
   const to = from + tour.hours * 60;
   if (from < flight.legs[0].segments.at(-1).arr + AFTER) return 'A esa hora todavía estás llegando a tu destino.';
   if (to > nights * 1440 + flight.legs[1].segments[0].dep - BEFORE) return 'Se cruza con tu vuelo de regreso.';
-  const clash = [...getTours(id).included, ...others].find((o) => {
+  const clash = others.find((o) => {
     const start = o.day * 1440 + toMin(o.time);
     return from < start + o.hours * 60 + GAP && start < to + GAP;
   });
@@ -174,7 +185,7 @@ export function packageBooking(params) {
   });
   const adults = Math.max(1, n('adt', 2));
   const children = n('chd', 0);
-  const allTours = getTours(d.id).extras;
+  const allTours = getTours(d.id);
   // Cada tour en su día y hora elegidos; si no se puede, en lo primero que esté libre
   const tours = (params.get('tours') || '')
     .split(',')

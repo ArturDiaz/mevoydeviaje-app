@@ -74,7 +74,7 @@ const round5 = (n) => Math.round(n / 5) * 5;
 
 // ---------------------------------------------------------------- Fechas y horas
 const pad = (n) => String(n).padStart(2, '0');
-const toKey = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+export const toKey = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 const fromKey = (k) => {
   const [y, m, d] = k.split('-').map(Number);
   return new Date(y, m - 1, d);

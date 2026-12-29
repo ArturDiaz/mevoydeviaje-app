@@ -2,7 +2,6 @@ import { destinations, formatPrice, getDestination } from '../js/data.js';
 import { favButton, mediaArt } from '../components/cards.js';
 import { icon } from '../js/icons.js';
 import { getPackage } from '../js/packages.js';
-import { getTours } from '../js/tours.js';
 import { fmtDuration } from '../js/flights.js';
 import { legDuration, stopsText } from '../js/trips.js';
 import { openSheet } from '../components/sheet.js';
@@ -12,9 +11,8 @@ import { hotelGallery, hotelThumb } from '../components/hotel-photos.js';
 
 // Lo incluido además de vuelo y hotel, en este orden (js/data.js → includes): [ícono, título, detalle]
 const EXTRAS = {
-  Seguro: () => ['shield', 'Seguro de viaje', 'Para todos los pasajeros, durante todo el viaje'],
-  Traslado: () => ['bus', 'Traslados', 'Del aeropuerto al hotel y de regreso'],
-  Tours: (tours) => ['compass', 'Tours con guía', tours.join(' · ')],
+  Seguro: ['shield', 'Seguro de viaje', 'Para todos los pasajeros, durante todo el viaje'],
+  Traslado: ['bus', 'Traslados', 'Del aeropuerto al hotel y de regreso'],
 };
 const stars = (n) => `<span class="hotel-stars" role="img" aria-label="${n} estrellas">${icon('star').repeat(n)}</span>`;
 
@@ -125,11 +123,10 @@ export function init(view, params) {
     if (what === 'flight') openFlight(flight, book);
     if (what === 'hotel') openHotel(d, hotel, book);
   });
-  const { included } = getTours(d.id);
   $('#d-includes').innerHTML = Object.keys(EXTRAS)
     .filter((x) => d.includes.includes(x))
     .map((x) => {
-      const [ic, title, sub] = EXTRAS[x](included.map((t) => t.name));
+      const [ic, title, sub] = EXTRAS[x];
       return `<li><span class="includes__icon">${icon(ic)}</span><span><strong>${title}</strong><small>${sub}</small></span></li>`;
     })
     .join('');

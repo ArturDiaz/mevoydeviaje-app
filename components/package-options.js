@@ -5,9 +5,9 @@
 import { icon } from '../js/icons.js';
 import { formatPrice } from '../js/data.js';
 import { totalFor } from '../js/flights.js';
-import { GROUP, ROOM_TYPES, packageHref } from '../js/packages.js';
+import { GROUP, ROOM_TYPES, packageHref, travelWindow } from '../js/packages.js';
 import { openSheet, toast } from './sheet.js';
-import { fmtDate, pickDates, todayKey } from './pickers.js';
+import { fmtDate, fromKey, pickDates } from './pickers.js';
 
 const COUNTS = [
   { key: 'adults', label: 'Adultos', hint: '12 años o más', min: 1 },
@@ -24,7 +24,8 @@ export function openPackageOptions(d, preset = {}) {
     /* sin datos */
   }
   Object.assign(state, preset);
-  if (state.start && state.start < todayKey()) Object.assign(state, { start: null, end: null });
+  const win = travelWindow(d.id); // rango para viajar que pone el administrador
+  if (state.start && (state.start < win.from || state.end > win.to)) Object.assign(state, { start: null, end: null });
 
   const date = (key, label) => `
     <button type="button" class="field" data-dates>
@@ -38,6 +39,7 @@ export function openPackageOptions(d, preset = {}) {
       <div class="pkg-opt">
         <h3>¿Cuándo quieres viajar? <small>${d.duration}</small></h3>
         <div class="dates">${date('start', 'Ida')}${date('end', 'Regreso')}</div>
+        <p class="pkg-opt__window">Disponible para viajar hasta el ${fromKey(win.to).toLocaleDateString('es-PE', { day: 'numeric', month: 'long', year: 'numeric' })}</p>
         <h3>¿Cuántas personas viajan?</h3>
         <div class="counter-list">
           ${COUNTS.map((c) => `
@@ -87,7 +89,7 @@ export function openPackageOptions(d, preset = {}) {
       };
       const chooseDates = async () => {
         // El paquete tiene noches fijas: se toca la salida y el regreso sale solo
-        const r = await pickDates({ title: '¿Cuándo quieres viajar?', start: state.start, end: state.end, labels: ['Ida', 'Regreso'], nights: d.nights });
+        const r = await pickDates({ title: '¿Cuándo quieres viajar?', start: state.start, end: state.end, labels: ['Ida', 'Regreso'], nights: d.nights, min: win.from, max: win.to });
         if (!r) return;
         Object.assign(state, r);
         el.querySelectorAll('[data-dates]').forEach((f) => f.classList.remove('is-error'));

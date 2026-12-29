@@ -652,6 +652,27 @@ html[data-orientation='landscape'] .sheet:not(.sheet--full) {
   opacity: 0.45;
   cursor: default;
 }
+/* Rango para viajar (paquetes): nota de arriba y salidas que ya no alcanzan a volver a tiempo */
+.cal-range {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 2px 12px;
+  font-size: 13px;
+  color: var(--text-2);
+}
+.cal-range svg {
+  width: 17px;
+  height: 17px;
+  flex: none;
+}
+.cal-range b {
+  font-weight: 600;
+  color: var(--text);
+}
+.cal-day.is-late:not(.in-range):not(.is-end) {
+  color: var(--text-3);
+}
 .cal-day.is-today span {
   box-shadow: inset 0 0 0 1.5px var(--brand);
 }

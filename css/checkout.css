@@ -1537,19 +1537,17 @@ html .app-bar .app-bar__actions .app-bar__cart {
   color: var(--accent);
   background: color-mix(in srgb, var(--accent) 11%, transparent);
 }
-.tr-tags {
+.tr-card__text .tr-card__len {
   display: flex;
-  flex-wrap: wrap;
-  gap: 4px;
+  align-items: center;
+  gap: 5px;
+  font-weight: 500;
+  color: var(--text);
 }
-.tr-card__text em.is-len,
-.tr-card__text em.is-full {
+.tr-card__len svg {
+  width: 14px;
+  height: 14px;
   color: var(--text-2);
-  background: color-mix(in srgb, var(--text) 8%, transparent);
-}
-.tr-card__text em.is-full {
-  color: var(--surface);
-  background: var(--text-2);
 }
 .tr-card__pair {
   margin: 0 16px 10px;

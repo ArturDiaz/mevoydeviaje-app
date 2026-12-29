@@ -6,7 +6,7 @@
  * Mientras `image` sea null se muestra un degradado con ilustración.
  *
  * Paquetes: `price` es el precio desde, `oldPrice` el precio antes (de ahí sale el % de descuento),
- * `nights` las noches, `includes` lo que trae (el seguro va en todos) y `badge` una etiqueta opcional sobre la foto.
+ * `nights` las noches, `includes` lo que trae (el seguro va en todos; los tours se agregan aparte, ver js/tours.js) y `badge` una etiqueta opcional sobre la foto.
  */
 
 export const user = {
@@ -26,7 +26,7 @@ export const destinations = [
     tag: 'Aventura',
     summary: 'Machu Picchu y el Valle Sagrado',
     description:
-      'Recorre la capital del Imperio Inca, sus calles empedradas y mercados llenos de color. Incluye visita guiada a Machu Picchu y un día completo en el Valle Sagrado.',
+      'Recorre la capital del Imperio Inca, sus calles empedradas y mercados llenos de color. A un paso de Machu Picchu y el Valle Sagrado.',
     price: 389,
     duration: '4D / 3N',
     rating: 4.9,
@@ -34,7 +34,7 @@ export const destinations = [
     colors: ['#F2A93B', '#B4541A'],
     image: 'img/machu-picchu.png',
     // Datos de paquete (como las tarjetas de mevoydeviaje.com)
-    nights: 3, oldPrice: 520, includes: ['Vuelo', 'Hotel', 'Traslado', 'Tours', 'Seguro'], badge: null,
+    nights: 3, oldPrice: 520, includes: ['Vuelo', 'Hotel', 'Traslado', 'Seguro'], badge: null,
   },
   {
     id: 'cartagena',
@@ -43,7 +43,7 @@ export const destinations = [
     tag: 'Playa',
     summary: 'Ciudad amurallada y mar Caribe',
     description:
-      'Camina por la ciudad amurallada al atardecer y navega a las Islas del Rosario. Hotel boutique en el centro histórico con desayuno incluido.',
+      'Camina por la ciudad amurallada al atardecer y disfruta la brisa del Caribe. Hotel boutique en el centro histórico con desayuno incluido.',
     price: 549,
     duration: '5D / 4N',
     rating: 4.8,
@@ -77,7 +77,7 @@ export const destinations = [
     tag: 'Ciudad',
     summary: 'Tango, gastronomía y cultura',
     description:
-      'Descubre San Telmo, La Boca y Palermo. Cena show de tango y una experiencia gastronómica con los mejores cortes argentinos.',
+      'Descubre San Telmo, La Boca y Palermo, y vive la ciudad del tango, los cafés y la buena mesa.',
     price: 459,
     duration: '4D / 3N',
     rating: 4.8,
@@ -85,7 +85,7 @@ export const destinations = [
     colors: ['#8C93F5', '#4236C4'],
     image: 'img/vuelos/buenos_aires_350x350.webp',
     // Datos de paquete (como las tarjetas de mevoydeviaje.com)
-    nights: 3, oldPrice: 610, includes: ['Vuelo', 'Hotel', 'Traslado', 'Tours', 'Seguro'], badge: null,
+    nights: 3, oldPrice: 610, includes: ['Vuelo', 'Hotel', 'Traslado', 'Seguro'], badge: null,
   },
   {
     id: 'patagonia',
@@ -94,7 +94,7 @@ export const destinations = [
     tag: 'Naturaleza',
     summary: 'Glaciares de la Patagonia',
     description:
-      'Contempla el glaciar Perito Moreno, navega entre témpanos y recorre paisajes únicos de la Patagonia argentina.',
+      'Alójate en El Calafate, la puerta de entrada al glaciar Perito Moreno y a los paisajes de la Patagonia argentina.',
     price: 980,
     duration: '5D / 4N',
     rating: 4.9,
@@ -102,7 +102,7 @@ export const destinations = [
     colors: ['#5FDDC9', '#127567'],
     image: null,
     // Datos de paquete (como las tarjetas de mevoydeviaje.com)
-    nights: 4, oldPrice: 1250, includes: ['Vuelo', 'Hotel', 'Traslado', 'Tours', 'Seguro'], badge: null,
+    nights: 4, oldPrice: 1250, includes: ['Vuelo', 'Hotel', 'Traslado', 'Seguro'], badge: null,
   },
   {
     id: 'madrid',
@@ -111,7 +111,7 @@ export const destinations = [
     tag: 'Ciudad',
     summary: 'Arte, tapas y vida nocturna',
     description:
-      'Visita el Prado, el Palacio Real y el Retiro. Ruta de tapas por La Latina y excursión de un día a Toledo.',
+      'Alójate en plena Gran Vía, cerca del Prado, el Palacio Real y el Retiro, en una ciudad que vive de día y de noche.',
     price: 1290,
     duration: '7D / 6N',
     rating: 4.7,
@@ -119,7 +119,7 @@ export const destinations = [
     colors: ['#F27BB8', '#B21C5E'],
     image: 'img/vuelos/madrid_turista_350x350.webp',
     // Datos de paquete (como las tarjetas de mevoydeviaje.com)
-    nights: 6, oldPrice: 1690, includes: ['Vuelo', 'Hotel', 'Traslado', 'Tours', 'Seguro'], badge: null,
+    nights: 6, oldPrice: 1690, includes: ['Vuelo', 'Hotel', 'Traslado', 'Seguro'], badge: null,
   },
 ];
 

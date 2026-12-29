@@ -9,7 +9,7 @@
  */
 import { airports } from '../js/data.js';
 import { icon } from '../js/icons.js';
-import { openSheet } from './sheet.js';
+import { openSheet, toast } from './sheet.js';
 
 // ---------------------------------------------------------------- Fechas
 const pad = (n) => String(n).padStart(2, '0');
@@ -93,22 +93,33 @@ function tagDay(btn, start, end, labels = ['Ida', 'Regreso']) {
 }
 
 // nights: estadía fija (paquetes). Se toca solo el día de salida y el regreso se marca solo.
-export function pickDates({ title = 'Fechas', range = true, start = null, end = null, labels = ['Desde', 'Hasta'], nights = 0 } = {}) {
+// min / max: rango permitido (AAAA-MM-DD); el viaje completo debe caber y solo se muestran esos meses.
+export function pickDates({ title = 'Fechas', range = true, start = null, end = null, labels = ['Desde', 'Hasta'], nights = 0, min = null, max = null } = {}) {
   return new Promise((resolve) => {
     let result = null;
     let selecting = 'start';
     const today = todayKey();
 
-    const now = new Date();
+    const from = min && min > today ? min : today;
+    const shift = (k, n) => {
+      const d = fromKey(k);
+      d.setDate(d.getDate() + n);
+      return toKey(d);
+    };
+    const lastStart = max && shift(max, -nights); // última salida para volver dentro del rango
+    const longDay = (k) => fromKey(k).toLocaleDateString('es-PE', { day: 'numeric', month: 'long' });
+
+    const now = fromKey(from);
     let monthsHtml = '';
     for (let i = 0; i < 12; i++) {
       const first = new Date(now.getFullYear(), now.getMonth() + i, 1);
+      if (max && toKey(first) > max) break;
       const days = new Date(first.getFullYear(), first.getMonth() + 1, 0).getDate();
       let cells = '<span></span>'.repeat((first.getDay() + 6) % 7);
       for (let d = 1; d <= days; d++) {
         const key = toKey(new Date(first.getFullYear(), first.getMonth(), d));
-        cells += `<button type="button" class="cal-day${key === today ? ' is-today' : ''}" data-day="${key}"
-          ${key < today ? 'disabled' : ''} aria-label="${fmtDateLong(key)}"><span>${d}</span></button>`;
+        cells += `<button type="button" class="cal-day${key === today ? ' is-today' : ''}${max && key > lastStart && key <= max ? ' is-late' : ''}" data-day="${key}"
+          ${key < from || (max && key > max) ? 'disabled' : ''} aria-label="${fmtDateLong(key)}"><span>${d}</span></button>`;
       }
       const name = first.toLocaleDateString('es-PE', { month: 'long', year: 'numeric' });
       monthsHtml += `<div class="cal-month" data-month="${toKey(first).slice(0, 7)}">
@@ -119,6 +130,7 @@ export function pickDates({ title = 'Fechas', range = true, start = null, end = 
       title,
       full: true,
       body: `
+        ${max ? `<p class="cal-range">${icon('calendar')}<span>Viaja entre el <b>${longDay(from)}</b> y el <b>${longDay(max)}</b></span></p>` : ''}
         <div class="cal-summary"${range ? '' : ' style="grid-template-columns:1fr"'}>
           <div data-sum="start"><small>${labels[0]}</small><strong></strong></div>
           ${range ? `<div data-sum="end"><small>${labels[1]}</small><strong></strong></div>` : ''}
@@ -155,11 +167,13 @@ export function pickDates({ title = 'Fechas', range = true, start = null, end = 
           const day = e.target.closest('[data-day]');
           if (day && !day.disabled) {
             const k = day.dataset.day;
+            if (max && k > lastStart) {
+              toast(`Con ${nights} noches, la última salida es el ${longDay(lastStart)}`);
+              return;
+            }
             if (nights) {
               start = k;
-              const back = fromKey(k);
-              back.setDate(back.getDate() + nights);
-              end = toKey(back);
+              end = shift(k, nights);
             } else if (!range || selecting === 'start' || !start || k <= start) {
               start = k;
               end = range && end && end > k ? end : null;

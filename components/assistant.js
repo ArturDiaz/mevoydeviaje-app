@@ -210,7 +210,7 @@ function offerAnswer(q) {
   if (/solo vuelo|solo el vuelo|pasaje|vuelos? barat/.test(q))
     return { html: 'Para comprar <b>solo el vuelo</b>, usa el <a href="#/vuelos">buscador de vuelos</a>: comparas aerolíneas, horarios y tarifas.' };
   if (/incluye|que trae|paquete/.test(q))
-    return { html: 'Nuestros paquetes incluyen <b>vuelo ida y vuelta</b> y <b>hotel</b>; según el destino, también traslados, tours o seguro de viaje. En cada oferta ves el detalle.' };
+    return { html: 'Nuestros paquetes incluyen <b>vuelo ida y vuelta</b>, <b>hotel</b>, traslados y seguro de viaje. Los tours los agregas aparte al reservar, con el día y la hora que prefieras.' };
   return null;
 }
 
