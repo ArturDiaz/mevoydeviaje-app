@@ -13,7 +13,7 @@ import { openAssistant } from './assistant.js';
 import { exitSheet } from './checkin.js';
 
 export function seatNote(fare, airline, { paid = false } = {}) {
-  if (!fare.seat) return { title: 'Se asigna en el check-in', text: 'Para elegirlo, escoge la tarifa Light o una superior' };
+  if (!fare.seat) return null; // Basic no incluye elegir asiento: no se menciona en el resumen
   return {
     title: paid ? 'No asignado' : 'Lo eliges después de pagar',
     text: `En ${AIRLINE_WEB[airline] || 'la web de la aerolínea'} o con un asesor`,

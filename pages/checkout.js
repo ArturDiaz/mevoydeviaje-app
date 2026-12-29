@@ -130,6 +130,7 @@ export function init(view, params) {
   // Asiento: qué pasa con él, para que nadie se quede con la duda antes de pagar
   const seatRow = (paid) => {
     const n = seatNote(fare, found.airline, { paid });
+    if (!n) return '';
     return `
           <li>
             <span class="co-sum__tag">Asiento</span>
