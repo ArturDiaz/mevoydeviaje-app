@@ -168,7 +168,7 @@ export function pickDates({ title = 'Fechas', range = true, start = null, end = 
           if (day && !day.disabled) {
             const k = day.dataset.day;
             if (max && k > lastStart) {
-              toast(`Con ${nights} noches, la última salida es el ${longDay(lastStart)}`);
+              toast(`Con ${nights} noches, la última salida es el ${longDay(lastStart)}`, { type: 'error' });
               return;
             }
             if (nights) {
