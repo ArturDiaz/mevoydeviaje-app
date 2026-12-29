@@ -678,6 +678,21 @@ html[data-orientation='landscape'] .sheet:not(.sheet--full) {
   background: var(--brand);
   font-weight: 700;
 }
+/* Primer y último día con su texto ("Ida", "Regreso"): el círculo pasa a ser un recuadro para que quepa */
+.cal-day span[data-tag] {
+  width: 100%;
+  height: 44px;
+  align-content: center;
+  line-height: 1.15;
+  border-radius: 12px;
+}
+.cal-day span[data-tag]::after {
+  content: attr(data-tag);
+  font-size: 9.5px;
+  font-weight: 600;
+  letter-spacing: -0.1px;
+  white-space: nowrap;
+}
 
 /* ---------------------------------------------------------------- Pasajeros */
 .counter-list {

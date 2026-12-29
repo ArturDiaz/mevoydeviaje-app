@@ -210,9 +210,12 @@ export const countdown = (t) => {
   return n <= 0 ? 'Hoy' : n === 1 ? 'Mañana' : `En ${n} días`;
 };
 export const legStops = (l) => l.segments.length - 1;
-export const legDuration = (l) => l.segments.at(-1).arr - l.segments[0].dep;
+// Duración de un vuelo: `dur` si el destino tiene otra hora local; si no, llegada menos salida
+export const segDuration = (s) => s.dur ?? s.arr - s.dep;
 export const layovers = (l) =>
   l.segments.slice(1).map((s, i) => ({ at: s.from, minutes: s.dep - l.segments[i].arr }));
+export const legDuration = (l) =>
+  l.segments.reduce((n, s) => n + segDuration(s), 0) + layovers(l).reduce((n, x) => n + x.minutes, 0);
 export const stopsText = (l) => {
   const n = legStops(l);
   return n === 0 ? 'Directo' : `${n} escala${n > 1 ? 's' : ''} · ${l.segments.slice(1).map((s) => s.from).join(', ')}`;

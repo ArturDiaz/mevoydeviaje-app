@@ -83,7 +83,17 @@ export function pickPlace({ title = '¿A dónde vas?', value = null } = {}) {
 }
 
 // =================================================================== Calendario
-export function pickDates({ title = 'Fechas', range = true, start = null, end = null, labels = ['Desde', 'Hasta'] } = {}) {
+/** Solo paquetes (nights): texto bajo el primer y último día, "Ida" y "Regreso" (lo pinta .cal-day span::after) */
+function tagDay(btn, start, end, labels = ['Ida', 'Regreso']) {
+  const k = btn.dataset.day;
+  const tag = k === start && k === end ? 'Mismo día' : k === start ? labels[0] : k === end ? labels[1] : '';
+  const num = btn.firstElementChild;
+  if (tag) num.dataset.tag = tag;
+  else delete num.dataset.tag;
+}
+
+// nights: estadía fija (paquetes). Se toca solo el día de salida y el regreso se marca solo.
+export function pickDates({ title = 'Fechas', range = true, start = null, end = null, labels = ['Desde', 'Hasta'], nights = 0 } = {}) {
   return new Promise((resolve) => {
     let result = null;
     let selecting = 'start';
@@ -126,6 +136,7 @@ export function pickDates({ title = 'Fechas', range = true, start = null, end = 
             b.classList.toggle('has-end', k === start && Boolean(end));
             b.classList.toggle('is-end', k === end);
             b.classList.toggle('in-range', Boolean(start && end && k > start && k < end));
+            if (nights) tagDay(b, start, end, labels);
           });
           [['start', start], ['end', end]].forEach(([key, val]) => {
             const box = el.querySelector(`[data-sum="${key}"]`);
@@ -144,7 +155,12 @@ export function pickDates({ title = 'Fechas', range = true, start = null, end = 
           const day = e.target.closest('[data-day]');
           if (day && !day.disabled) {
             const k = day.dataset.day;
-            if (!range || selecting === 'start' || !start || k <= start) {
+            if (nights) {
+              start = k;
+              const back = fromKey(k);
+              back.setDate(back.getDate() + nights);
+              end = toKey(back);
+            } else if (!range || selecting === 'start' || !start || k <= start) {
               start = k;
               end = range && end && end > k ? end : null;
               selecting = range ? 'end' : 'start';
@@ -156,7 +172,7 @@ export function pickDates({ title = 'Fechas', range = true, start = null, end = 
             return;
           }
           const sum = e.target.closest('[data-sum]');
-          if (sum) {
+          if (sum && !nights) {
             selecting = sum.dataset.sum === 'end' && start ? 'end' : 'start';
             paint();
           }

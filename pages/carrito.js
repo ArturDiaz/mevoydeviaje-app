@@ -28,14 +28,22 @@ const left = (ts) => {
   return `${Math.floor(min / 60)} h ${String(min % 60).padStart(2, '0')} min`;
 };
 
+// Vuelo: logo de la aerolínea · Paquete: foto del destino
+const cover = (it) => {
+  const p = it.package;
+  if (!p) return `<span class="airline-badge"><img src="${logoUrl(it.airline)}" alt="" width="40" height="40" onerror="this.replaceWith(document.createTextNode('${it.airline}'))" /></span>`;
+  const img = p.image ? `;--img:url('${new URL(p.image, document.baseURI).href}')` : '';
+  return `<span class="cart-item__photo media" style="--c1:${p.colors[0]};--c2:${p.colors[1]}${img}"></span>`;
+};
+
 const card = (it) => `
   <article class="cart-item${it.expired ? ' is-expired' : ''}" data-href="${it.href}">
     <div class="cart-item__head">
-      <span class="airline-badge"><img src="${logoUrl(it.airline)}" alt="" width="40" height="40" onerror="this.replaceWith(document.createTextNode('${it.airline}'))" /></span>
+      ${cover(it)}
       <div class="cart-item__text">
-        <strong>${it.title}</strong>
+        <strong>${it.package ? `Paquete ${it.title}` : it.title}</strong>
         <span>${shortDate(it.from)}${it.to ? ` – ${shortDate(it.to)}` : ''} · ${it.trip}</span>
-        <span>${it.pax} pasajero${it.pax > 1 ? 's' : ''} · Tarifa ${it.fare}</span>
+        <span>${it.pax} pasajero${it.pax > 1 ? 's' : ''} · ${it.detail}</span>
       </div>
       <button type="button" class="cart-item__del" data-del aria-label="Quitar del carrito">${icon('trash')}</button>
     </div>
@@ -47,7 +55,7 @@ const card = (it) => `
     <div class="cart-item__foot">
       <div class="cart-item__price"><small>${it.expired ? 'Precio anterior' : 'Total'}</small><strong>${formatPrice(it.total)}</strong></div>
       ${it.expired
-        ? `<a class="btn btn--ghost cart-item__go" href="${it.searchHref}">${icon('search')}Buscar de nuevo</a>`
+        ? `<a class="btn btn--ghost cart-item__go" href="${it.searchHref}">${it.package ? `${icon('calendar')}Elegir fechas` : `${icon('search')}Buscar de nuevo`}</a>`
         : `<a class="btn cart-item__go" href="${it.href}">Continuar reserva${icon('chevron')}</a>`}
     </div>
   </article>`;

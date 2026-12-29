@@ -6,7 +6,7 @@
  * Mientras `image` sea null se muestra un degradado con ilustración.
  *
  * Paquetes: `price` es el precio desde, `oldPrice` el precio antes (de ahí sale el % de descuento),
- * `nights` las noches, `includes` lo que trae y `badge` una etiqueta opcional sobre la foto.
+ * `nights` las noches, `includes` lo que trae (el seguro va en todos) y `badge` una etiqueta opcional sobre la foto.
  */
 
 export const user = {
@@ -34,7 +34,7 @@ export const destinations = [
     colors: ['#F2A93B', '#B4541A'],
     image: 'img/machu-picchu.png',
     // Datos de paquete (como las tarjetas de mevoydeviaje.com)
-    nights: 3, oldPrice: 520, includes: ['Vuelo', 'Hotel', 'Traslado', 'Tours'], badge: null,
+    nights: 3, oldPrice: 520, includes: ['Vuelo', 'Hotel', 'Traslado', 'Tours', 'Seguro'], badge: null,
   },
   {
     id: 'cartagena',
@@ -85,7 +85,7 @@ export const destinations = [
     colors: ['#8C93F5', '#4236C4'],
     image: 'img/vuelos/buenos_aires_350x350.webp',
     // Datos de paquete (como las tarjetas de mevoydeviaje.com)
-    nights: 3, oldPrice: 610, includes: ['Vuelo', 'Hotel', 'Traslado', 'Tours'], badge: null,
+    nights: 3, oldPrice: 610, includes: ['Vuelo', 'Hotel', 'Traslado', 'Tours', 'Seguro'], badge: null,
   },
   {
     id: 'patagonia',
@@ -102,7 +102,7 @@ export const destinations = [
     colors: ['#5FDDC9', '#127567'],
     image: null,
     // Datos de paquete (como las tarjetas de mevoydeviaje.com)
-    nights: 4, oldPrice: 1250, includes: ['Vuelo', 'Hotel', 'Traslado', 'Tours'], badge: null,
+    nights: 4, oldPrice: 1250, includes: ['Vuelo', 'Hotel', 'Traslado', 'Tours', 'Seguro'], badge: null,
   },
   {
     id: 'madrid',
@@ -119,7 +119,7 @@ export const destinations = [
     colors: ['#F27BB8', '#B21C5E'],
     image: 'img/vuelos/madrid_turista_350x350.webp',
     // Datos de paquete (como las tarjetas de mevoydeviaje.com)
-    nights: 6, oldPrice: 1690, includes: ['Vuelo', 'Hotel', 'Traslado', 'Seguro'], badge: null,
+    nights: 6, oldPrice: 1690, includes: ['Vuelo', 'Hotel', 'Traslado', 'Tours', 'Seguro'], badge: null,
   },
 ];
 

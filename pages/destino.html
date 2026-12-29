@@ -28,12 +28,9 @@
     <p class="detail__desc" id="d-desc"></p>
 
     <h2 class="section-title">El paquete incluye</h2>
-    <ul class="includes">
-      <li><span class="includes__icon"><i data-icon="plane"></i></span>Vuelo ida y vuelta</li>
-      <li><span class="includes__icon"><i data-icon="bed"></i></span>Hotel con desayuno</li>
-      <li><span class="includes__icon"><i data-icon="bus"></i></span>Traslados</li>
-      <li><span class="includes__icon"><i data-icon="shield"></i></span>Asistencia al viajero</li>
-    </ul>
+    <!-- Vuelo y hotel abren su detalle en un modal; el resto de lo incluido va debajo (lo arma destino.js) -->
+    <div class="pkg-rows" id="d-rows"></div>
+    <ul class="includes includes--rows" id="d-includes"></ul>
 
     <div class="cta-bar">
       <div class="cta-bar__price">
@@ -41,7 +38,7 @@
         <strong id="d-price"></strong>
         <span class="muted">por persona</span>
       </div>
-      <a class="btn" href="#/viajes">Reservar</a>
+      <button type="button" class="btn" id="d-book">Reservar</button>
     </div>
   </div>
 </section>

@@ -62,9 +62,9 @@ export function init(view) {
       body: `
         <div class="cur">
           ${opt('auto', 'Automática', `Según tu ubicación: ${peru ? 'Perú → soles (S/)' : 'fuera de Perú → dólares (US$)'}`, auto)}
-          ${opt('PEN', 'Soles (S/)', `Ej.: US$ 100 se ve como S/ 375`, !auto && currency() === 'PEN')}
+          ${opt('PEN', 'Soles (S/)', 'Precios en soles peruanos', !auto && currency() === 'PEN')}
           ${opt('USD', 'Dólares (US$)', 'Precios en dólares americanos', !auto && currency() === 'USD')}
-          <p class="cur-note">${icon('info')}Tipo de cambio referencial: S/ 3.75 por US$ 1. Se cobra en la moneda que ves al pagar.</p>
+          <p class="cur-note">${icon('info')}Se cobra en la moneda que ves al pagar.</p>
           <p class="cur-lang">${icon('globe')}Idioma: Español</p>
         </div>`,
       onMount(el) {

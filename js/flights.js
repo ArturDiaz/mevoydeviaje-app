@@ -23,7 +23,7 @@ const COORDS = {
   EZE: [-34.82, -58.54], SCL: [-33.39, -70.79], PTY: [9.07, -79.38], MIA: [25.8, -80.29],
   JFK: [40.64, -73.78], MAD: [40.47, -3.56], SDQ: [18.43, -69.67],
 };
-const HUB_NAMES = { SDQ: { city: 'Santo Domingo', name: 'Aeropuerto Internacional Las Américas', country: 'Rep. Dominicana' } };
+const HUB_NAMES = { SDQ: { city: 'Santo Domingo', name: 'Aeropuerto Internacional Las Américas', country: 'Rep. Dominicana' }, FTE: { city: 'El Calafate', name: 'Aeropuerto Comandante Armando Tola', country: 'Argentina' } };
 
 export const findAirport = (code) => airports.find((a) => a.code === code) || (HUB_NAMES[code] && { code, ...HUB_NAMES[code] });
 

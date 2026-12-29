@@ -131,16 +131,6 @@
   color: var(--text-2);
   border-right: 1px solid var(--line);
 }
-.co-brand {
-  flex: none;
-  padding: 2px 6px;
-  border-radius: 6px;
-  font-size: 10.5px;
-  font-weight: 700;
-  letter-spacing: 0.5px;
-  color: var(--text-2);
-  background: var(--surface-2);
-}
 .co-field select {
   width: 100%;
   min-width: 0;
@@ -519,40 +509,6 @@
   text-transform: uppercase;
   color: var(--brand);
   background: color-mix(in srgb, var(--brand) 11%, transparent);
-}
-.co-sum__toggle {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  justify-self: start;
-  padding: 2px 0;
-  font-size: 13px;
-  font-weight: 600;
-  color: var(--brand);
-}
-.co-sum__toggle svg {
-  width: 16px;
-  height: 16px;
-  transform: rotate(90deg);
-  transition: transform 0.2s;
-}
-.co-sum__toggle[aria-expanded='true'] svg {
-  transform: rotate(-90deg);
-}
-.co-sum__detail {
-  display: grid;
-  gap: 8px;
-}
-.co-sum__detail[hidden] {
-  display: none;
-}
-.co-sum__sub {
-  margin: 2px 2px 0;
-  font-size: 12px;
-  font-weight: 600;
-  letter-spacing: 0.4px;
-  text-transform: uppercase;
-  color: var(--text-3);
 }
 .co-sum__total {
   display: flex;
@@ -1185,17 +1141,13 @@
 .co-sum .co-perks {
   margin-top: 0;
 }
-/* Bloque de precio: el detalle se abre encima del total, en la misma caja */
+/* Bloque de precio: desglose siempre visible y el total debajo, en la misma caja */
 .co-sum__price {
   display: grid;
   padding: 12px 14px;
   border-radius: var(--r-md);
   background: color-mix(in srgb, var(--brand) 5%, var(--surface));
   box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--brand) 12%, transparent);
-}
-.co-sum__price .co-sum__detail {
-  gap: 6px;
-  padding-bottom: 12px;
 }
 .co-sum__price .pb {
   gap: 7px;
@@ -1204,20 +1156,6 @@
 }
 .co-sum__price .pb__row {
   font-size: 13px;
-}
-.co-sum__price .pb__row--total {
-  padding-top: 7px;
-}
-.co-sum__price .pb__row--total span:last-child {
-  font-size: 13.5px;
-}
-.co-sum__price .co-sum__sub {
-  margin: 2px 0 0;
-  font-size: 11px;
-}
-#co-sum-disc {
-  padding-top: 8px;
-  border-top: 1px solid var(--line);
 }
 .pb__row--off span:last-child {
   font-weight: 600;
@@ -1228,33 +1166,11 @@
   padding-top: 0;
   border-top: 0;
 }
-.co-sum__detail:not([hidden]) + .co-sum__total {
-  padding-top: 12px;
-  border-top: 1px solid var(--line);
-}
-.co-sum__total-label {
-  display: grid;
-  gap: 2px;
-  justify-items: start;
-}
-.co-sum__total-label > span {
-  font-size: 13px;
-  font-weight: 600;
-  color: var(--text);
-}
-.co-sum__total-label .co-sum__toggle {
-  padding: 0;
-  font-size: 12.5px;
-}
 .co-sum__price .co-sum__total strong {
   display: grid;
   justify-items: end;
   font-size: 22px;
   line-height: 1.15;
-}
-.co-sum__price #co-sum-total s {
-  margin: 0;
-  font-size: 12.5px;
 }
 /* Puntos que se ganan: franja suave dorada */
 .co-sum .co-earn {
@@ -1278,9 +1194,6 @@
 .co-sum .co-sum__note {
   margin: 0;
   justify-content: center;
-}
-#co-sum-disc:empty {
-  display: none;
 }
 
 /* =====================================================================
@@ -1340,7 +1253,7 @@
 }
 
 /* Resumen de tu compra: tarjeta blanca y limpia (sin degradado azul ni borde azul);
-   el azul queda solo para lo accionable (Cambiar, Ver detalle, etiquetas IDA/VUELTA) */
+   el azul queda solo para lo accionable (Cambiar, etiquetas IDA/VUELTA) */
 .co-sum {
   background: var(--surface);
   box-shadow: 0 0 0 1px var(--line), 0 10px 26px -20px rgba(0, 36, 102, 0.35);
@@ -1392,4 +1305,248 @@ html .app-bar .app-bar__actions .app-bar__cart {
 }
 .app-bar__actions [data-bell] {
   position: relative;
+}
+
+/* Resumen: desglose ordenado (concepto a la izquierda, monto a la derecha) y total destacado */
+.co-sum__price-title {
+  margin: 0 0 10px;
+  font-size: 14px;
+  font-weight: 600;
+}
+.co-sum__price .pb__row small {
+  display: block;
+  font-size: 11.5px;
+  color: var(--text-3);
+}
+.co-sum__price .pb__row--sub {
+  padding-top: 8px;
+  border-top: 1px solid var(--line);
+}
+.co-sum__price .co-sum__total {
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1.5px dashed var(--input-border);
+}
+.co-sum__price .co-sum__total span {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--text);
+}
+
+/* Logos de medios de pago (components/paylogos.js) */
+.pay-logos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-top: 4px;
+}
+.pay-logo {
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  height: 22px;
+  min-width: 36px;
+  padding: 0 6px;
+  border-radius: 5px;
+  background: #fff;
+  box-shadow: inset 0 0 0 1px rgba(0, 36, 102, 0.14);
+}
+.pay-logo svg,
+.pay-logo img {
+  display: block;
+  width: auto;
+  height: 11px;
+}
+.pay-logo--mastercard svg {
+  height: 14px;
+}
+/* El archivo trae símbolo + nombre: aquí solo el símbolo */
+.pay-logo--diners img {
+  width: 18px;
+  height: 14px;
+  object-fit: cover;
+  object-position: left;
+}
+.pay-logo--amex {
+  background: #006fcf;
+  box-shadow: none;
+}
+.pay-logo--amex b {
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.2px;
+  color: #fff;
+}
+.co-mopt__head > .pay-logo--yape {
+  width: 38px;
+  height: 38px;
+  padding: 0;
+  border-radius: 12px;
+  background: #742384;
+  box-shadow: none;
+}
+.pay-logo--yape b {
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: -0.3px;
+  color: #fff;
+}
+
+/* =====================================================================
+   Agrega tours (paso opcional de un paquete): tarjetas que se despliegan
+   ===================================================================== */
+.tr-hero {
+  display: grid;
+  gap: 1px;
+}
+.tr-hero strong {
+  font-size: 17px;
+}
+.tr-hero span {
+  font-size: 13px;
+  color: rgba(255, 255, 255, 0.78);
+}
+.tr-card__body ul {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.tr-card__body li {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  font-size: 13.5px;
+  line-height: 1.35;
+}
+.tr-card__body li svg {
+  width: 17px;
+  height: 17px;
+  flex: none;
+  color: var(--c-green);
+}
+.tr-head h2 {
+  margin: 6px 2px 2px;
+  font-size: 17px;
+  font-weight: 700;
+}
+.tr-head p {
+  margin: 0 2px;
+  font-size: 13px;
+  color: var(--text-2);
+}
+.tr-list {
+  display: grid;
+  gap: 12px;
+  align-items: start;
+}
+.tr-card {
+  border-radius: var(--r-md);
+  background: var(--surface);
+  box-shadow: inset 0 0 0 1px var(--line), var(--shadow-1);
+  transition: box-shadow 0.2s;
+}
+.tr-card.is-on {
+  box-shadow: inset 0 0 0 2px var(--brand);
+}
+.tr-card__head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 14px 14px 10px;
+  text-align: left;
+}
+.tr-card__icon {
+  width: 46px;
+  height: 46px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  border-radius: 13px;
+  color: var(--brand);
+  background: var(--brand-soft);
+}
+.tr-card__icon svg {
+  width: 23px;
+  height: 23px;
+}
+.tr-card__text {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  gap: 1px;
+  justify-items: start;
+}
+.tr-card__text em {
+  margin-bottom: 2px;
+  padding: 1px 8px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-style: normal;
+  font-weight: 600;
+  color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 11%, transparent);
+}
+.tr-card__text strong {
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.3;
+}
+.tr-card__text small {
+  font-size: 12.5px;
+  color: var(--text-2);
+}
+.tr-card__chev {
+  width: 20px;
+  height: 20px;
+  flex: none;
+  color: var(--text-3);
+  transform: rotate(90deg);
+  transition: transform 0.2s;
+}
+[aria-expanded='true'] > .tr-card__chev {
+  transform: rotate(-90deg);
+}
+.tr-card__body {
+  display: grid;
+  gap: 10px;
+  padding: 2px 16px 12px;
+}
+.tr-card__body[hidden] {
+  display: none;
+}
+.tr-card__body p {
+  margin: 0;
+  font-size: 13.5px;
+  line-height: 1.5;
+  color: var(--text-2);
+}
+.tr-card__body .is-not,
+.tr-card__body .is-not svg {
+  color: var(--text-3);
+}
+.tr-card__foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 0 16px;
+  padding: 10px 0 14px;
+  border-top: 1px solid var(--line);
+}
+.tr-card__foot p {
+  margin: 0;
+  font-size: 12.5px;
+  color: var(--text-2);
+}
+.tr-card__foot b {
+  font-size: 16px;
+  color: var(--text);
+}
+@container (min-width: 620px) {
+  .tr-list {
+    grid-template-columns: 1fr 1fr;
+  }
 }

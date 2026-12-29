@@ -1,0 +1,31 @@
+<!-- Paso opcional entre las fechas de un paquete y el checkout: agregar tours.
+     #/tours?paquete=<id>&ida=<fecha>&adt=2&chd=0&inf=0&hab=<habitación>[&tours=id,id]
+     Cada tour se despliega para ver qué trae; se agrega sin necesidad de abrirlo. -->
+<section class="page" data-tab="explorar" data-title="Agrega tours" data-flush data-fullscreen data-home-hero data-res-hero>
+  <header class="app-bar">
+    <a class="app-bar__back" id="tr-back" href="#/explorar" data-back="#/explorar" aria-label="Volver al paquete">
+      <i data-icon="chevron-left" class="only-ios"></i>
+      <i data-icon="arrow-left" class="only-android"></i>
+    </a>
+    <h1 class="app-bar__title">Agrega tours</h1>
+  </header>
+  <div class="co-hero tr-hero">
+    <strong id="tr-name"></strong>
+    <span id="tr-when"></span>
+  </div>
+
+  <div class="form tr">
+    <div class="tr-head">
+      <h2>Súmale algo más a tu viaje</h2>
+      <p>Es opcional. Los horarios ya encajan con tus vuelos.</p>
+    </div>
+    <div class="tr-list" id="tr-list"></div>
+    <div class="form-actions co-actions">
+      <div class="co-total">
+        <small id="tr-label"></small>
+        <strong id="tr-total" aria-live="polite"></strong>
+      </div>
+      <button type="button" class="btn btn--lg co-pay-btn" id="tr-go"></button>
+    </div>
+  </div>
+</section>

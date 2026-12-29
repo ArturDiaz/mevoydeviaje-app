@@ -1,6 +1,6 @@
 import { bindCartBadge } from '../js/cart.js';
 import { isLoggedIn } from '../js/session.js';
-import { destinations, formatPrice, getDestination, user } from '../js/data.js';
+import { toUsd, destinations, formatPrice, getDestination, user } from '../js/data.js';
 import { offersByType } from '../js/offers.js';
 import { flightCard, mediaStyle, mediaArt } from '../components/cards.js';
 
@@ -17,7 +17,7 @@ export function init(view) {
     daysLeft === 0 ? 'termina hoy' : daysLeft === 1 ? 'termina mañana' : `termina en ${daysLeft} días`;
   // Lámina 2: cuota mensual del paquete más barato en 12 cuotas sin intereses
   const cheapest = Math.min(...destinations.map((d) => d.price));
-  view.querySelector('#promo-monthly').textContent = formatPrice(Math.ceil(cheapest / 12));
+  view.querySelector('#promo-monthly').textContent = formatPrice(toUsd(Math.ceil(cheapest / toUsd(1) / 12)));
   promoCarousel(view);
 
   // Ofertas de la web: internacionales arriba, nacionales debajo

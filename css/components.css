@@ -3504,12 +3504,6 @@ a.icon-btn {
   font-weight: 600;
   color: var(--brand);
 }
-#co-sum-total s {
-  margin-right: 6px;
-  font-size: 13px;
-  font-weight: 500;
-  color: var(--text-3);
-}
 .co-card.co-earned {
   display: flex;
   align-items: center;
@@ -4841,4 +4835,259 @@ html .app-bar .app-bar__cart svg {
 }
 .cart-zero .btn--ghost {
   margin-top: -4px;
+}
+
+/* =====================================================================
+   Paquete: filas de vuelo y hotel (abren su modal) y contenido de esos modales
+   ===================================================================== */
+.pkg-rows {
+  display: grid;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+.pkg-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 12px;
+  text-align: left;
+  border-radius: var(--r-md);
+  background: var(--surface);
+  box-shadow: var(--shadow-1);
+  transition: transform 0.15s;
+}
+.pkg-row:active {
+  transform: scale(0.99);
+}
+.pkg-row > .airline-badge,
+.hotel-thumb {
+  flex: none;
+  width: 56px;
+  height: 56px;
+  border-radius: 12px;
+  overflow: hidden;
+}
+.hotel-thumb svg,
+.hotel-thumb img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.pkg-row__text {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  gap: 1px;
+}
+.pkg-row__text strong {
+  font-size: 14.5px;
+  font-weight: 600;
+  line-height: 1.3;
+}
+.pkg-row__text small {
+  font-size: 12.5px;
+  color: var(--text-2);
+}
+.pkg-row__text em {
+  margin-top: 2px;
+  font-size: 12.5px;
+  font-style: normal;
+  font-weight: 600;
+  color: var(--brand);
+}
+.pkg-row > svg {
+  width: 18px;
+  height: 18px;
+  flex: none;
+  color: var(--text-3);
+}
+.pkg-sheet .section-title {
+  margin-top: 18px;
+}
+.pkg-sheet .tv-leg + .tv-leg {
+  margin-top: 12px;
+}
+.pkg-note {
+  display: flex;
+  gap: 8px;
+  margin: 16px 2px 4px;
+  font-size: 12.5px;
+  line-height: 1.45;
+  color: var(--text-2);
+}
+.pkg-note svg {
+  width: 16px;
+  height: 16px;
+  flex: none;
+  margin-top: 1px;
+}
+/* Galería: se desliza de lado y asoma la siguiente foto */
+.hotel-gal {
+  display: flex;
+  gap: 10px;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+}
+.hotel-gal::-webkit-scrollbar {
+  display: none;
+}
+.hotel-gal__item {
+  position: relative;
+  flex: 0 0 min(88%, 340px);
+  aspect-ratio: 3 / 2;
+  margin: 0;
+  overflow: hidden;
+  border-radius: var(--r-md);
+  scroll-snap-align: start;
+}
+.hotel-gal__item svg,
+.hotel-gal__item img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.hotel-gal__item figcaption {
+  position: absolute;
+  inset: auto 0 0;
+  display: flex;
+  justify-content: space-between;
+  padding: 26px 12px 10px;
+  font-size: 13px;
+  font-weight: 600;
+  color: #fff;
+  background: linear-gradient(transparent, rgba(0, 18, 51, 0.72));
+}
+.hotel-gal__item figcaption span {
+  font-weight: 500;
+  opacity: 0.9;
+}
+.hotel-info {
+  display: grid;
+  gap: 4px;
+  margin: 16px 0 14px;
+}
+.hotel-info h3 {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1.3;
+}
+.hotel-stars {
+  display: inline-flex;
+  gap: 2px;
+  color: var(--star);
+}
+.hotel-stars svg {
+  width: 15px;
+  height: 15px;
+}
+.hotel-list {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px 10px;
+  margin: 0;
+  padding: 0 2px;
+  list-style: none;
+  font-size: 13.5px;
+  line-height: 1.35;
+}
+.hotel-list li {
+  display: flex;
+  gap: 8px;
+}
+.hotel-list svg {
+  width: 17px;
+  height: 17px;
+  flex: none;
+  color: var(--c-green);
+}
+
+/* Opciones antes de reservar un paquete: fechas, personas y habitación */
+.pkg-opt {
+  display: grid;
+  gap: 10px;
+}
+.pkg-opt h3 {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin: 8px 2px 0;
+  font-size: 15px;
+  font-weight: 600;
+}
+.pkg-opt h3 small {
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--text-2);
+}
+.pkg-opt .counter-list {
+  margin-bottom: 0;
+}
+.pkg-opt .counter {
+  padding-block: 10px;
+}
+.pkg-opt__foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+.pkg-opt__foot > div {
+  display: grid;
+}
+.pkg-opt__foot small {
+  font-size: 12.5px;
+  color: var(--text-2);
+}
+.pkg-opt__foot strong {
+  font-size: 21px;
+  line-height: 1.2;
+}
+.cart-item__photo {
+  width: 52px;
+  height: 52px;
+  flex: none;
+  border-radius: 12px;
+}
+
+/* Lo demás que incluye el paquete: una sola tarjeta con filas (no se tocan, por eso sin flecha) */
+.includes--rows {
+  grid-template-columns: 1fr;
+  gap: 0;
+  padding: 2px 12px;
+  border-radius: var(--r-md);
+  background: var(--surface);
+  box-shadow: var(--shadow-1);
+}
+.includes--rows li {
+  gap: 12px;
+  padding: 12px 0;
+  border-radius: 0;
+  background: none;
+}
+.includes--rows li + li {
+  border-top: 1px solid var(--line);
+}
+.includes--rows .includes__icon {
+  width: 40px;
+  height: 40px;
+  margin-inline: 8px;
+}
+.includes--rows li > span:last-child {
+  display: grid;
+  gap: 1px;
+}
+.includes--rows strong {
+  font-size: 14.5px;
+  font-weight: 600;
+}
+.includes--rows small {
+  font-size: 12.5px;
+  font-weight: 400;
+  line-height: 1.4;
+  color: var(--text-2);
 }

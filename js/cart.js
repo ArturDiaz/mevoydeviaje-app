@@ -11,6 +11,7 @@
  * Se guarda en localStorage (mvdv.carrito).
  */
 import { decodeSearch, encodeSearch, faresFor, findAirport, searchFlights, totalFor } from './flights.js';
+import { packageBooking } from './packages.js';
 
 const KEY = 'mvdv.carrito';
 export const HOLD_MS = 24 * 3600 * 1000; // la reserva se mantiene 24 h
@@ -78,9 +79,16 @@ export const cartItems = () =>
 /** Solo las vigentes cuentan para el número del botón */
 export const cartCount = () => cartItems().filter((it) => !it.expired).length;
 
+// Un paquete al que se le cambian los tours sigue siendo la misma reserva: se reemplaza, no se duplica
+const baseOf = (href) => {
+  const [path, q = ''] = href.split('?');
+  const p = new URLSearchParams(q);
+  if (p.has('paquete')) p.delete('tours');
+  return `${path}?${p}`;
+};
 export function saveToCart(href) {
   const h = clean(href);
-  write([{ href: h, savedAt: Date.now() }, ...read().filter((it) => it.href !== h)]);
+  write([{ href: h, savedAt: Date.now() }, ...read().filter((it) => baseOf(it.href) !== baseOf(h))]);
 }
 export function removeFromCart(href) {
   const h = clean(href);
@@ -89,9 +97,32 @@ export function removeFromCart(href) {
 
 const city = (code) => findAirport(code)?.city || code;
 
+/** Lo mismo que describe(), para un paquete */
+function describePackage(params) {
+  const b = packageBooking(params);
+  if (!b) return { ok: false };
+  const { dest, search } = b;
+  const people = new URLSearchParams({ adt: search.adults, chd: search.children, inf: search.infants });
+  return {
+    ok: true,
+    airline: b.found.airline,
+    package: dest,
+    title: dest.name,
+    trip: dest.duration,
+    pax: search.adults + search.children + search.infants,
+    detail: b.tours.length ? `Paquete + ${b.tours.length} tour${b.tours.length > 1 ? 's' : ''}` : dest.includes.join(' + '),
+    from: search.legs[0].date,
+    to: search.legs.at(-1).date,
+    total: totalFor(search, dest.price) + b.toursTotal,
+    // Vencida: a la página del paquete con las mismas personas; solo se eligen fechas nuevas
+    searchHref: `#/destino?id=${dest.id}&reservar=1&${people}`,
+  };
+}
+
 /** Ruta, fechas, pasajeros y precio de una reserva a partir de su enlace */
 function describe(href) {
   const params = new URLSearchParams(href.split('?')[1] || '');
+  if (params.has('paquete')) return describePackage(params);
   const search = decodeSearch(params);
   const found = search && searchFlights(search).results.find((r) => r.id === params.get('f'));
   if (!found) return { ok: false };
@@ -106,7 +137,7 @@ function describe(href) {
       : `${city(search.legs[0].from)} → ${city(search.legs[0].to)}`,
     trip: search.trip === 'round' ? 'Ida y vuelta' : multi ? 'Multidestino' : 'Solo ida',
     pax,
-    fare: fare.name,
+    detail: `Tarifa ${fare.name}`,
     from: search.legs[0].date,
     to: search.trip === 'oneway' ? null : search.legs.at(-1).date,
     total: totalFor(search, found.price + fare.extra),

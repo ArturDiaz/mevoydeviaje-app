@@ -1,5 +1,5 @@
 /**
- * Checkout de vuelos (simulado): pasajeros → contacto → medio de pago, en secciones colapsables,
+ * Checkout de vuelos y paquetes (simulado): pasajeros → contacto → medio de pago, en secciones colapsables,
  * y el resumen de la compra. Los medios de pago salen de PAY_METHODS (sumar uno = agregar un objeto):
  *   · Tarjeta de crédito o débito: número, titular, vencimiento, CVV y cuotas sin intereses.
  *   · Yape: celular y código de aprobación.
@@ -7,9 +7,11 @@
  * Al confirmar se muestra la reserva (o el código de pago) en la misma pantalla.
  * No se envía ni se cobra nada: es un prototipo.
  */
-import { cabins, formatPrice, user } from '../js/data.js';
+import { toUsd, cabins, formatPrice, user } from '../js/data.js';
 import { icon } from '../js/icons.js';
 import { reveal } from '../js/collapse.js';
+import { packageBooking, packageHref } from '../js/packages.js';
+import { payLogo, payLogos } from '../components/paylogos.js';
 import { saveToCart, removeFromCart } from '../js/cart.js';
 import { openCallCenter } from '../components/callcenter.js';
 import { paintBell } from '../js/alerts.js';
@@ -61,19 +63,22 @@ const CASH_CHANNELS = [
 
 export function init(view, params) {
   const $ = (s) => view.querySelector(s);
-  const search = decodeSearch(params);
-  const found = search && searchFlights(search).results.find((r) => r.id === params.get('f'));
+  // Paquete (paquete=…): trae la misma forma que un vuelo, más el destino, el hotel y la habitación
+  const pkg = packageBooking(params);
+  const search = pkg ? pkg.search : decodeSearch(params);
+  const found = pkg ? pkg.found : search && searchFlights(search).results.find((r) => r.id === params.get('f'));
   if (!found) {
-    location.replace(search ? `#/resultados?${encodeSearch(search)}` : '#/vuelos');
+    location.replace(params.has('paquete') ? '#/explorar' : search ? `#/resultados?${encodeSearch(search)}` : '#/vuelos');
     return;
   }
 
   // ---------------------------------------------------------------- Lo que se compra
   const idx = (params.get('o') || '').split('-').map(Number);
-  const legs = found.options.map((list, i) => list[idx[i]] || list[0]);
-  const fare = faresFor(found).find((t) => t.id === params.get('fare')) || faresFor(found)[0];
+  const legs = pkg ? pkg.legs : found.options.map((list, i) => list[idx[i]] || list[0]);
+  const fare = pkg ? pkg.fare : faresFor(found).find((t) => t.id === params.get('fare')) || faresFor(found)[0];
   const perAdult = found.price + fare.extra;
-  const gross = totalFor(search, perAdult);
+  const toursTotal = pkg ? pkg.toursTotal : 0;
+  const gross = totalFor(search, perAdult) + toursTotal;
   let total = gross; // baja con el cupón exclusivo de la app y con los puntos (ver recalc)
   const pax = search.adults + search.children + search.infants;
   const multi = search.trip === 'multi';
@@ -81,13 +86,20 @@ export function init(view, params) {
   const cabin = cabins.find((c) => c.id === search.cabin);
   const legLabel = (i) => (multi ? `Tramo ${i + 1}` : i === 0 ? 'Ida' : 'Vuelta');
 
-  const resultsHash = `#/resultados?${encodeSearch(search)}`;
+  // A dónde se vuelve: la página del paquete o los resultados del vuelo
+  const resultsHash = pkg ? `#/destino?id=${pkg.dest.id}` : `#/resultados?${encodeSearch(search)}`;
+  const pkgName = pkg && `${pkg.dest.name} · ${pkg.dest.duration}`;
+  const pkgIncludes = pkg && pkg.dest.includes.join(' + ');
   const logged = isLoggedIn(); // invitado: sin datos del perfil ni puntos
   // Carrito: la reserva queda guardada hasta que se pague (se ve en Mis viajes)
   const cartHref = location.hash;
   saveToCart(cartHref);
-  $('#co-back').href = resultsHash;
-  $('#co-back').dataset.back = resultsHash;
+  // Paquete: la flecha vuelve un paso, a los tours (con lo que ya se agregó)
+  const backHash = pkg
+    ? packageHref(pkg.dest.id, { start: search.legs[0].date, ...search, room: pkg.room, tours: pkg.tours.map((t) => t.id) }, 'tours')
+    : resultsHash;
+  $('#co-back').href = backHash;
+  $('#co-back').dataset.back = backHash;
 
   // Invitado: "Ingresar" (puntos) o la tarjeta del final abren el inicio de sesión.
   // En el formulario se recarga con los datos del perfil; en la confirmación solo se avisa.
@@ -106,19 +118,37 @@ export function init(view, params) {
   });
 
   // ---------------------------------------------------------------- Resumen
-  const paxRows = PAX_TYPES.map((t) => [search[t.key], t, { adults: 1, children: 0.75, infants: 0.1 }[t.key]])
-    .filter(([n]) => n > 0)
-    .map(([n, t, k]) => `<div class="pb__row"><span>${n} ${n === 1 ? t.label : `${t.label}s`}</span><span>${formatPrice(Math.round(perAdult * k * n))}</span></div>`)
-    .join('');
-  const { base, taxes } = priceBreakdown(found.price);
+  // "2 adultos, 1 niño" y cuánto pesa cada uno en el precio (igual que totalFor)
+  const paxText = PAX_TYPES.filter((t) => search[t.key] > 0)
+    .map((t) => `${search[t.key]} ${(search[t.key] === 1 ? t.label : `${t.label}s`).toLowerCase()}`)
+    .join(', ');
+  const paxWeight = search.adults + search.children * 0.75 + search.infants * 0.1;
+  const { taxes } = priceBreakdown(found.price);
+
+  const hotelRow = !pkg ? '' : `
+          <li>
+            <span class="co-sum__tag">Hotel</span>
+            <div>
+              <strong>${pkg.hotel.title}</strong>
+              <span>${pkg.dest.nights} noches · ${pkg.room} · ${pkg.hotel.meals.split(':')[0]}</span>
+              <span>Check-in a nombre de <b data-checkin-name></b></span>
+            </div>
+          </li>${pkg.tours.map((t) => `
+          <li>
+            <span class="co-sum__tag">Tour</span>
+            <div>
+              <strong>${t.name}</strong>
+              <span>${fmtDate(t.date)} · ${t.time} · ${t.hours} h</span>
+            </div>
+          </li>`).join('')}`;
 
   $('#co-summary').innerHTML = `
     <div class="co-sum">
       <header class="co-sum__head">
         ${airlineLogo(found.airline)}
         <div>
-          <strong>${multi ? [search.legs[0].from, ...search.legs.map((l) => l.to)].map(city).join(' → ') : `${city(search.legs[0].from)} → ${city(search.legs[0].to)}`}</strong>
-          <span>${search.trip === 'round' ? 'Ida y vuelta' : multi ? 'Multidestino' : 'Solo ida'} · ${plural(pax, 'pasajero', 'pasajeros')} · Tarifa ${fare.name}</span>
+          <strong>${pkg ? pkgName : multi ? [search.legs[0].from, ...search.legs.map((l) => l.to)].map(city).join(' → ') : `${city(search.legs[0].from)} → ${city(search.legs[0].to)}`}</strong>
+          <span>${pkg ? `Paquete · ${plural(pax, 'pasajero', 'pasajeros')}` : `${search.trip === 'round' ? 'Ida y vuelta' : multi ? 'Multidestino' : 'Solo ida'} · ${plural(pax, 'pasajero', 'pasajeros')} · Tarifa ${fare.name}`}</span>
         </div>
       </header>
       <ul class="co-sum__legs">
@@ -134,30 +164,16 @@ export function init(view, params) {
           </li>`,
           )
           .join('')}
+        ${hotelRow}
       </ul>
       <!-- Cupón exclusivo de la app + canje de puntos (lo pinta recalc) -->
       <div class="co-perks" id="co-perks"></div>
-      <!-- Precio: el detalle se despliega justo encima del total, al lado de donde se pide -->
+      <!-- Precio desglosado, siempre a la vista: cada fila es del total de pasajeros y suma el Total (lo pinta recalc) -->
       <div class="co-sum__price">
-      <div class="co-sum__detail" id="co-sum-detail" hidden>
-        <p class="co-sum__sub">Por adulto</p>
-        <div class="pb">
-          <div class="pb__row"><span>Tarifa aérea</span><span>${formatPrice(base)}</span></div>
-          <div class="pb__row"><span>Impuestos y tasas</span><span>${formatPrice(taxes)}</span></div>
-          ${fare.extra ? `<div class="pb__row"><span>Tarifa ${fare.name}</span><span>+ ${formatPrice(fare.extra)}</span></div>` : ''}
-          <div class="pb__row pb__row--total"><span>Por adulto</span><span>${formatPrice(perAdult)}</span></div>
-        </div>
-        ${pax > 1 ? `<p class="co-sum__sub">Pasajeros</p><div class="pb">${paxRows}</div>` : ''}
-        <!-- Subtotal y descuentos aplicados (lo pinta recalc) -->
-        <div class="pb" id="co-sum-disc"></div>
-      </div>
+      <h3 class="co-sum__price-title">Detalle del precio</h3>
+      <div class="pb" id="co-sum-rows"></div>
       <div class="co-sum__total">
-        <div class="co-sum__total-label">
-          <span>Total${pax > 1 ? ` · ${plural(pax, 'pasajero', 'pasajeros')}` : ''}</span>
-          <button type="button" class="co-sum__toggle" id="co-sum-toggle" aria-expanded="false" aria-controls="co-sum-detail">
-            Ver detalle del precio${icon('chevron')}
-          </button>
-        </div>
+        <span>Total</span>
         <strong id="co-sum-total">${formatPrice(total)}</strong>
       </div>
       <!-- Cuotas: "x6 sin intereses S/ 169" bajo el total, solo con cuotas (lo pinta paintSumPay) -->
@@ -166,12 +182,6 @@ export function init(view, params) {
       <p class="co-earn" id="co-earn"></p>
       <p class="co-sum__note">${icon('shield')}Precio reservado por <b id="co-timer">12:00</b></p>
     </div>`;
-
-  $('#co-sum-toggle').addEventListener('click', (e) => {
-    const open = $('#co-sum-detail').hidden;
-    reveal($('#co-sum-detail'), open);
-    e.currentTarget.setAttribute('aria-expanded', String(open));
-  });
 
   // Cuenta regresiva: 12 minutos para completar la reserva. Al terminar, se avisa y se vuelve
   // al resultado de búsqueda para ver precios y disponibilidad actualizados.
@@ -201,9 +211,9 @@ export function init(view, params) {
       body: `
         <div class="co-timeup">
           <span class="co-timeup__icon">${icon('clock')}</span>
-          <p>Pasaron 12 minutos y los precios y asientos pueden haber cambiado. Vamos a actualizar los resultados de tu búsqueda para que elijas con información al día.</p>
+          <p>Pasaron 12 minutos y los precios y asientos pueden haber cambiado. ${pkg ? 'Vuelve al paquete para elegir tus fechas con información al día.' : 'Vamos a actualizar los resultados de tu búsqueda para que elijas con información al día.'}</p>
         </div>`,
-      footer: `<button type="button" class="btn btn--block btn--lg" data-refresh>${icon('rotate')}Actualizar resultados</button>`,
+      footer: `<button type="button" class="btn btn--block btn--lg" data-refresh>${icon('rotate')}${pkg ? 'Volver al paquete' : 'Actualizar resultados'}</button>`,
       onMount: (el) => el.querySelector('[data-refresh]').addEventListener('click', goResults),
       onClose: () => {
         if (location.hash.startsWith('#/checkout')) goResults();
@@ -310,11 +320,19 @@ export function init(view, params) {
   $('#co-contact').innerHTML = acc({
     key: 'contact',
     ic: 'mail',
-    title: 'Datos de contacto',
+    title: pkg ? 'Contacto y check-in' : 'Datos de contacto',
     body: `
     <p class="co-card__intro">${icon('info')}Aquí te enviamos la confirmación y los boletos.</p>
     ${input({ name: 'email', label: 'Correo electrónico', type: 'email', value: logged ? user.email : '', attrs: 'autocomplete="email" inputmode="email"' })}
     ${input({ name: 'phone', label: 'Celular', type: 'tel', prefix: '+51', placeholder: '987 654 321', attrs: 'autocomplete="tel-national" inputmode="tel" maxlength="11" data-mask="phone"' })}
+    ${pkg ? `<!-- Paquete: quién hace el check-in en el hotel (cualquier adulto; por defecto, el primero) -->
+    ${select({
+      name: 'checkin',
+      label: 'Titular del check-in en el hotel',
+      options: passengers.flatMap((p, i) => (p.type.key === 'adults' ? [[String(i), `Adulto ${p.n}`]] : [])),
+      value: '0',
+    })}
+    <p class="co-card__intro">${icon('bed')}La habitación queda a su nombre. Debe presentar su documento al llegar.</p>` : ''}
     <!-- Comprobante: boleta por defecto (a nombre del titular); factura solo si la pide -->
     <label class="co-inv">
       <span class="co-inv__text"><strong>¿Necesitas factura?</strong><span>Si no, emitimos boleta a nombre del titular</span></span>
@@ -332,14 +350,15 @@ export function init(view, params) {
   // basta con agregar un objeto aquí; la lista, el botón, la validación y la confirmación lo toman solos.
   //   paid: true  → se cobra al momento (reserva confirmada)
   //   paid: false → se genera un código y la reserva queda separada 2 horas
-  const per = (n) => formatPrice(Math.ceil(total / n));
+  // Cuota redondeada en la moneda que se ve (redondear en dólares inflaba el monto en soles)
+  const per = (n) => formatPrice(toUsd(Math.ceil(Math.round(total / toUsd(1)) / n)));
   const digits = (name) => val(name).replace(/\D/g, '');
   const PAY_METHODS = [
     {
       id: 'card',
       icon: 'card',
       title: 'Tarjeta crédito o débito',
-      sub: 'Visa, Mastercard, Amex, Diners',
+      logos: ['visa', 'mastercard', 'amex', 'diners'],
       paid: true,
       useLabel: 'Usar esta tarjeta',
       steps: ['Validando tus datos', 'Confirmando el pago con tu banco', 'Reservando tus asientos', 'Emitiendo tus boletos'],
@@ -375,7 +394,7 @@ export function init(view, params) {
     },
     {
       id: 'yape',
-      icon: 'smartphone',
+      logo: 'yape', // su logo reemplaza al ícono
       title: 'Yape',
       sub: 'Celular y código de aprobación',
       paid: true,
@@ -400,6 +419,7 @@ export function init(view, params) {
       icon: 'doc',
       title: 'Efectivo o banca móvil',
       sub: 'Código de pago · tienes 2 horas',
+      logos: ['bcp', 'bbva', 'interbank'],
       paid: false,
       useLabel: 'Usar código de pago',
       steps: ['Validando tus datos', 'Separando tus asientos', 'Generando tu código de pago'],
@@ -428,8 +448,8 @@ export function init(view, params) {
           <label class="co-mopt__head">
             <input type="radio" name="method" value="${m.id}" ${i === 0 ? 'checked' : ''} />
             <span class="co-radio" aria-hidden="true"></span>
-            <span class="co-method__icon">${icon(m.icon)}</span>
-            <span class="co-mopt__text"><strong>${m.title}</strong><small>${m.sub}</small></span>
+            ${m.logo ? payLogo(m.logo) : `<span class="co-method__icon">${icon(m.icon)}</span>`}
+            <span class="co-mopt__text"><strong>${m.title}</strong>${m.sub ? `<small>${m.sub}</small>` : ''}${m.logos ? payLogos(m.logos) : ''}</span>
           </label>
           <div class="co-mopt__body" data-body="${m.id}" ${i === 0 ? '' : 'hidden'}>${m.body()}
             <button type="button" class="btn btn--block co-acc__done" data-done>${icon('check')}${m.useLabel}</button>
@@ -512,12 +532,26 @@ export function init(view, params) {
     $('#co-earn').innerHTML = logged
       ? `${icon('star')}<span>Ganarás <b>${fmtPts(pointsFor(total))} puntos</b> con esta compra</span>`
       : `${icon('star')}<span>Con una cuenta sumarías <b>${fmtPts(pointsFor(total))} puntos</b></span>`;
-    // Detalle del precio: subtotal y cada descuento, para que cuadre con el total
-    $('#co-sum-disc').innerHTML = `
-      ${pax > 1 ? `<div class="pb__row"><span>Subtotal</span><span>${formatPrice(gross)}</span></div>` : ''}
-      ${off ? `<div class="pb__row pb__row--off"><span>Cupón ${coupon.code}</span><span>− ${formatPrice(off)}</span></div>` : ''}
-      ${usePts && red.usd ? `<div class="pb__row pb__row--off"><span>${fmtPts(ptsUsed)} puntos</span><span>− ${formatPrice(red.usd)}</span></div>` : ''}`;
-    $('#co-sum-total').innerHTML = `${total < gross ? `<s>${formatPrice(gross)}</s>` : ''}${formatPrice(total)}`;
+    // Desglose en la moneda que se ve. La tarifa sale por diferencia: así, aun con el redondeo a soles,
+    // las filas suman exactamente el total.
+    const shown = (usd) => Math.round(usd / toUsd(1));
+    const money = (n) => formatPrice(toUsd(n));
+    const ptsOff = usePts ? red.usd : 0;
+    const subtotal = shown(total) + shown(off) + shown(ptsOff);
+    const taxesAll = shown(taxes * paxWeight);
+    const extraAll = shown(fare.extra * paxWeight);
+    const toursAll = shown(toursTotal);
+    const row = (label, value, mod = '') => `<div class="pb__row${mod}"><span>${label}</span><span>${value}</span></div>`;
+    $('#co-sum-rows').innerHTML = [
+      row(`${pkg ? pkgIncludes : 'Tarifa aérea'}<small>${paxText}</small>`, money(subtotal - taxesAll - extraAll - toursAll)),
+      toursAll ? row(`${plural(pkg.tours.length, 'tour adicional', 'tours adicionales')}`, money(toursAll)) : '',
+      extraAll ? row(`Tarifa ${fare.name}`, money(extraAll)) : '',
+      row('Impuestos y tasas', money(taxesAll)),
+      off || ptsOff ? row('Subtotal', money(subtotal), ' pb__row--sub') : '',
+      off ? row(`Cupón ${coupon.code}`, `− ${money(shown(off))}`, ' pb__row--off') : '',
+      ptsOff ? row(`${fmtPts(ptsUsed)} puntos`, `− ${money(shown(ptsOff))}`, ' pb__row--off') : '',
+    ].join('');
+    $('#co-sum-total').textContent = formatPrice(total);
     $('#co-total').textContent = formatPrice(total);
     paintMethod();
     paintSumPay();
@@ -635,10 +669,10 @@ export function init(view, params) {
   // Marca de la tarjeta según el primer dígito
   const paintBrand = (v) => {
     const d = v.replace(/\D/g, '');
-    const brand = /^4/.test(d) ? 'VISA' : /^5[1-5]|^2[2-7]/.test(d) ? 'MASTERCARD' : /^3[47]/.test(d) ? 'AMEX' : /^3[068]/.test(d) ? 'DINERS' : '';
+    const brand = /^4/.test(d) ? 'visa' : /^5[1-5]|^2[2-7]/.test(d) ? 'mastercard' : /^3[47]/.test(d) ? 'amex' : /^3[068]/.test(d) ? 'diners' : '';
     const row = view.querySelector('[data-f="card"] .co-field__row');
-    row.querySelector('.co-brand')?.remove();
-    if (brand) row.insertAdjacentHTML('beforeend', `<b class="co-brand">${brand}</b>`);
+    row.querySelector('.pay-logo')?.remove();
+    if (brand) row.insertAdjacentHTML('beforeend', payLogo(brand));
   };
 
   // ---------------------------------------------------------------- Validación
@@ -737,6 +771,17 @@ export function init(view, params) {
   const invoiceOk = () => !wantsInvoice() || (rucOk() && val('bizname').length > 2 && val('bizaddr').length > 5);
   const contactOk = () => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(val('email')) && /^9\d{8}$/.test(val('phone').replace(/\D/g, '')) && invoiceOk();
   const payOk = () => pm().errors().length === 0;
+  // Nombre del titular del check-in: el del pasajero elegido (o "Adulto 1" mientras no lo escriba)
+  const paxName = (i) => `${val(`p${i}-first`)} ${val(`p${i}-last`)}`.trim();
+  const checkinName = () => paxName(val('checkin')) || `Adulto ${passengers[Number(val('checkin'))].n}`;
+  function paintCheckin() {
+    if (!pkg) return;
+    [...form.elements.checkin.options].forEach((o) => {
+      const p = passengers[Number(o.value)];
+      o.textContent = paxName(o.value) || `Adulto ${p.n}`;
+    });
+    $('#co-summary [data-checkin-name]').textContent = checkinName();
+  }
   const sections = () => [
     ...passengers.map((p, i) => ({
       key: `p${i}`,
@@ -746,7 +791,7 @@ export function init(view, params) {
         return n || p.type.hint;
       },
     })),
-    { key: 'contact', ok: contactOk(), sub: () => (contactOk() ? `${val('email')} · ${wantsInvoice() ? `Factura RUC ${val('ruc')}` : 'Boleta'}` : 'Correo, celular y comprobante') },
+    { key: 'contact', ok: contactOk(), sub: () => (contactOk() ? (pkg ? `Check-in: ${checkinName()} · ${val('email')}` : `${val('email')} · ${wantsInvoice() ? `Factura RUC ${val('ruc')}` : 'Boleta'}`) : pkg ? 'Correo, celular y titular del check-in' : 'Correo, celular y comprobante') },
     {
       key: 'pay',
       ok: payOk(),
@@ -762,6 +807,7 @@ export function init(view, params) {
     el.querySelector('[data-toggle]').setAttribute('aria-expanded', String(open));
   }
   function refreshPaxDone() {
+    paintCheckin();
     const list = sections();
     list.forEach((s) => {
       const el = accEl(s.key);
@@ -925,7 +971,7 @@ export function init(view, params) {
     removeFromCart(cartHref); // compra terminada: sale del carrito
     const card = pm().paid; // pagado al momento (tarjeta, Yape…) o con código
     const earned = pointsFor(total);
-    const routeName = `${city(search.legs[0].from)} → ${city(search.legs[0].to)}`;
+    const routeName = pkg ? `Paquete ${pkg.dest.name}` : `${city(search.legs[0].from)} → ${city(search.legs[0].to)}`;
     if (card && logged) {
       if (ptsUsed) spendPoints(`Pago con puntos · ${routeName}`, ptsUsed);
       earnPoints(`Compra · ${routeName}`, earned);
@@ -1000,7 +1046,7 @@ export function init(view, params) {
         <p class="co-card__title">Tu viaje</p>
         <div class="co-sum__head">
           ${airlineLogo(found.airline)}
-          <div><strong>${found.airlineName}</strong><span>Tarifa ${fare.name} · ${cabin?.label || 'Económica'}</span></div>
+          <div><strong>${pkg ? pkgName : found.airlineName}</strong><span>${pkg ? pkgIncludes : `Tarifa ${fare.name} · ${cabin?.label || 'Económica'}`}</span></div>
         </div>
         <ul class="co-sum__legs">
           ${legs.map((l, i) => `
@@ -1008,6 +1054,7 @@ export function init(view, params) {
               <span class="co-sum__tag">${legLabel(i)}</span>
               <div><strong>${fmtTime(l.dep)} ${l.from} → ${fmtTime(l.arr)} ${l.to}</strong><span>${fmtDate(l.date)} · ${l.segments.map((s) => s.flight).join(', ')}</span></div>
             </li>`).join('')}
+          ${hotelRow}
         </ul>
         <p class="co-card__title">Pasajeros</p>
         <ul class="co-names">${names.map((nm) => `<li>${icon('user')}${esc(nm)}</li>`).join('')}</ul>
@@ -1022,6 +1069,7 @@ export function init(view, params) {
         <a class="btn btn--block btn--lg" href="#/viajes">${icon('suitcase')}Ver mis viajes</a>
         <a class="btn btn--block btn--ghost" href="#/inicio">Volver al inicio</a>
       </div>`;
+    if (pkg) $('#co-done [data-checkin-name]').textContent = checkinName();
     $('#co-done').hidden = false;
     $('#co-done').addEventListener('click', (e) => {
       const b = e.target.closest('[data-copy]');
