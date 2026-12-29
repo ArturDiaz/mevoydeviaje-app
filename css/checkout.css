@@ -1689,3 +1689,77 @@ html .app-bar .app-bar__actions .app-bar__cart {
     grid-template-columns: 1fr 1fr;
   }
 }
+
+/* Resumen sin cajas sueltas: todo sobre el fondo blanco de la tarjeta, separado con líneas grises.
+   Íconos en gris; el color queda solo en los textos (enlaces, descuentos, IDA/VUELTA). */
+.co-sum {
+  gap: 0;
+}
+.co-sum__legs {
+  padding-block: 14px;
+  border-bottom: 1px solid var(--line);
+}
+.co-sum .co-perks {
+  gap: 0;
+}
+.co-sum .co-perk {
+  padding: 13px 0;
+  border-bottom: 1px solid var(--line);
+  border-radius: 0;
+  background: none;
+}
+.co-sum .co-perk.is-disabled {
+  opacity: 1;
+}
+.co-sum .co-perk.is-disabled .co-perk__text strong {
+  color: var(--text-2);
+}
+.cp-item .co-perk__icon,
+.co-sum .co-perk__icon {
+  color: var(--text-2);
+  background: color-mix(in srgb, var(--text) 7%, var(--surface));
+}
+.co-sum .co-sum__tag {
+  min-width: 48px;
+  padding-inline: 0;
+  text-align: left;
+  background: none;
+}
+.co-sum__price {
+  padding: 14px 0;
+  border-radius: 0;
+  background: none;
+}
+.co-sum__price .co-sum__total {
+  border-top: 1px solid var(--line);
+}
+.co-sum .co-earn {
+  padding: 12px 0;
+  border-top: 1px solid var(--line);
+  border-radius: 0;
+  background: none;
+}
+.co-sum .co-earn svg,
+.co-sum .co-sum__note svg {
+  color: var(--text-3);
+}
+.co-sum .co-sum__note {
+  justify-content: flex-start;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+}
+
+/* Dos tarjetas: viaje + cupón y puntos, y aparte el detalle del precio */
+#co-summary {
+  display: grid;
+  gap: 12px;
+}
+.co-sum .co-perks {
+  margin-bottom: -14px;
+}
+.co-sum .co-perk:last-child {
+  border-bottom: 0;
+}
+.co-sum__price:first-child {
+  padding-top: 0;
+}

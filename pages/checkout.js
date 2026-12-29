@@ -169,6 +169,9 @@ export function init(view, params) {
       </ul>
       <!-- Cupón exclusivo de la app + canje de puntos (lo pinta recalc) -->
       <div class="co-perks" id="co-perks"></div>
+    </div>
+    <!-- Aparte: el precio, los puntos que gana y el tiempo de reserva -->
+    <div class="co-sum">
       <!-- Precio desglosado, siempre a la vista: cada fila es del total de pasajeros y suma el Total (lo pinta recalc) -->
       <div class="co-sum__price">
       <h3 class="co-sum__price-title">Detalle del precio</h3>
@@ -510,8 +513,8 @@ export function init(view, params) {
         <span class="co-perk__icon co-perk__icon--app">${icon('tag')}</span>
         <div class="co-perk__text">
           ${coupon
-            ? `<strong>${coupon.code} <em>Solo app</em></strong><small>${coupon.title}</small>`
-            : '<strong>¿Tienes un cupón?</strong><small>Hay cupones exclusivos de la app</small>'}
+            ? `<strong>${coupon.code}</strong><small>${coupon.title}</small>`
+            : '<strong>¿Tienes un cupón?</strong><small>Mira los que puedes usar</small>'}
         </div>
         ${off ? `<b class="co-perk__off">− ${formatPrice(off)}</b>` : ''}
         <button type="button" class="co-perk__btn" data-coupon>${coupon ? 'Cambiar' : 'Agregar'}</button>
@@ -592,7 +595,7 @@ export function init(view, params) {
             <button type="submit" class="btn">Aplicar</button>
           </form>
           <small class="co-msg" data-cpmsg></small>
-          <p class="cp-title">Exclusivos de la app</p>
+          <p class="cp-title">Cupones disponibles</p>
           ${APP_COUPONS.map((x) => {
             const v = x.calc(gross);
             return `

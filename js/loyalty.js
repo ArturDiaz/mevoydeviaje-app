@@ -93,7 +93,7 @@ export const spendPoints = (label, pts) => add(label, -pts);
 
 // ---------------------------------------------------------------- Cupones exclusivos de la app
 export const APP_COUPONS = [
-  { code: 'APPVIAJA', title: '5% extra solo en la app', sub: `Vuelos y paquetes · tope ${formatPrice(30)}`, calc: (t) => Math.min(30, Math.round(t * 0.05)), auto: true },
-  { code: 'PRIMERAAPP', title: `${formatPrice(20)} en tu primera compra en la app`, sub: `Compras desde ${formatPrice(300)}`, calc: (t) => (t >= 300 ? 20 : 0) },
+  { code: 'APPVIAJA', title: '5% de descuento', sub: `Vuelos y paquetes · tope ${formatPrice(30)}`, calc: (t) => Math.min(30, Math.round(t * 0.05)), auto: true },
+  { code: 'PRIMERAAPP', title: `${formatPrice(20)} en tu primera compra`, sub: `Compras desde ${formatPrice(300)}`, calc: (t) => (t >= 300 ? 20 : 0) },
 ];
 export const findCoupon = (code) => APP_COUPONS.find((c) => c.code === String(code || '').trim().toUpperCase());
