@@ -10,7 +10,8 @@
 import { toUsd, cabins, formatPrice, user } from '../js/data.js';
 import { icon } from '../js/icons.js';
 import { reveal } from '../js/collapse.js';
-import { packageBooking, packageHref } from '../js/packages.js';
+import { packageBooking, packageHref, tourKey } from '../js/packages.js';
+import { tourLength, tourSpan } from '../js/tours.js';
 import { payLogo, payLogos } from '../components/paylogos.js';
 import { saveToCart, removeFromCart } from '../js/cart.js';
 import { openCallCenter } from '../components/callcenter.js';
@@ -96,7 +97,7 @@ export function init(view, params) {
   saveToCart(cartHref);
   // Paquete: la flecha vuelve un paso, a los tours (con lo que ya se agregó)
   const backHash = pkg
-    ? packageHref(pkg.dest.id, { start: search.legs[0].date, ...search, room: pkg.room, tours: pkg.tours.map((t) => t.id) }, 'tours')
+    ? packageHref(pkg.dest.id, { start: search.legs[0].date, ...search, room: pkg.room, tours: pkg.tours.map(tourKey) }, 'tours')
     : resultsHash;
   $('#co-back').href = backHash;
   $('#co-back').dataset.back = backHash;
@@ -138,7 +139,7 @@ export function init(view, params) {
             <span class="co-sum__tag">Tour</span>
             <div>
               <strong>${t.name}</strong>
-              <span>${fmtDate(t.date)} · ${t.time} · ${t.hours} h</span>
+              <span>${fmtDate(t.date)} · ${tourSpan(t)} · ${tourLength(t)}</span>
             </div>
           </li>`).join('')}`;
 

@@ -129,7 +129,7 @@ export function init(view, params) {
   $('#d-includes').innerHTML = Object.keys(EXTRAS)
     .filter((x) => d.includes.includes(x))
     .map((x) => {
-      const [ic, title, sub] = EXTRAS[x](included);
+      const [ic, title, sub] = EXTRAS[x](included.map((t) => t.name));
       return `<li><span class="includes__icon">${icon(ic)}</span><span><strong>${title}</strong><small>${sub}</small></span></li>`;
     })
     .join('');

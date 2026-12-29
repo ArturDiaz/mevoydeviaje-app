@@ -1426,13 +1426,37 @@ html .app-bar .app-bar__actions .app-bar__cart {
   flex: none;
   color: var(--c-green);
 }
+.tr-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 4px;
+}
+.tr-head__plus {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1;
+  color: var(--text-2);
+  background: color-mix(in srgb, var(--text) 10%, var(--surface));
+}
+.tr-head__plus svg {
+  width: 20px;
+  height: 20px;
+  stroke-width: 2.6;
+}
 .tr-head h2 {
-  margin: 6px 2px 2px;
+  margin: 0 0 2px;
   font-size: 17px;
   font-weight: 700;
 }
 .tr-head p {
-  margin: 0 2px;
+  margin: 0;
   font-size: 13px;
   color: var(--text-2);
 }
@@ -1447,8 +1471,13 @@ html .app-bar .app-bar__actions .app-bar__cart {
   box-shadow: inset 0 0 0 1px var(--line), var(--shadow-1);
   transition: box-shadow 0.2s;
 }
+/* Agregado: la tarjeta sobresale con sombra, sin borde */
 .tr-card.is-on {
-  box-shadow: inset 0 0 0 2px var(--brand);
+  box-shadow: 0 2px 6px rgba(0, 36, 102, 0.08), 0 14px 30px -6px rgba(0, 36, 102, 0.28);
+}
+[data-theme='dark'] .tr-card.is-on {
+  background: color-mix(in srgb, var(--text) 9%, var(--surface));
+  box-shadow: 0 14px 30px -6px #000;
 }
 .tr-card__head {
   display: flex;
@@ -1481,11 +1510,15 @@ html .app-bar .app-bar__actions .app-bar__cart {
   height: 100%;
   object-fit: cover;
 }
-/* "Agregar" en neutro: el azul queda para lo elegido y para el botón principal */
+/* "Agregar" en neutro y "Agregado" con contorno azul: el azul sólido queda solo para el botón principal */
 .tr-card__foot .btn--ghost {
   color: var(--text);
   background: transparent;
   box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--text) 22%, transparent);
+}
+.tr-card.is-on .btn--ghost {
+  color: var(--brand);
+  box-shadow: inset 0 0 0 1.5px var(--brand);
 }
 .tr-card__text {
   flex: 1;
@@ -1503,6 +1536,30 @@ html .app-bar .app-bar__actions .app-bar__cart {
   font-weight: 600;
   color: var(--accent);
   background: color-mix(in srgb, var(--accent) 11%, transparent);
+}
+.tr-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.tr-card__text em.is-len,
+.tr-card__text em.is-full {
+  color: var(--text-2);
+  background: color-mix(in srgb, var(--text) 8%, transparent);
+}
+.tr-card__text em.is-full {
+  color: var(--surface);
+  background: var(--text-2);
+}
+.tr-card__pair {
+  margin: 0 16px 10px;
+  font-size: 12.5px;
+  font-weight: 500;
+  line-height: 1.4;
+  color: var(--c-green);
+}
+.tr-card__pair[hidden] {
+  display: none;
 }
 .tr-card__text strong {
   font-size: 15px;
@@ -1559,6 +1616,75 @@ html .app-bar .app-bar__actions .app-bar__cart {
 .tr-card__foot b {
   font-size: 16px;
   color: var(--text);
+}
+/* Días del viaje para elegir cuándo hacer el tour (aparece al agregarlo) */
+.tr-days {
+  display: grid;
+  gap: 9px;
+  padding: 0 16px 14px;
+}
+.tr-days[hidden] {
+  display: none;
+}
+.tr-days p {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 600;
+}
+.tr-days p span {
+  font-weight: 400;
+  color: var(--text-2);
+}
+.tr-days__row {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: 5px;
+}
+.tr-days__row button {
+  display: grid;
+  justify-items: center;
+  gap: 1px;
+  min-height: 50px;
+  align-content: center;
+  border-radius: 12px;
+  color: var(--text);
+  background: color-mix(in srgb, var(--text) 5%, transparent);
+}
+.tr-days__row small {
+  font-size: 11px;
+  color: var(--text-2);
+}
+.tr-days__row b {
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.2;
+}
+.tr-days__row [aria-disabled='true'] {
+  background: none;
+}
+.tr-days__row [aria-disabled='true'] > * {
+  color: var(--text-3);
+}
+.tr-days__row [aria-disabled='true'] b {
+  font-weight: 400;
+  text-decoration: line-through;
+}
+.tr-days__row [aria-pressed='true'] {
+  background: var(--brand-soft);
+}
+.tr-days__row [aria-pressed='true'] > * {
+  color: var(--brand);
+  font-weight: 700;
+}
+.tr-days .tr-days__note {
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 1.4;
+  color: var(--text-2);
+}
+.tr-days__note:empty {
+  display: none;
 }
 @container (min-width: 620px) {
   .tr-list {

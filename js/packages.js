@@ -11,7 +11,7 @@
 import { getDestination, toUsd } from './data.js';
 import { addDays } from './flights.js';
 import { legDuration, legStops } from './trips.js';
-import { getTours } from './tours.js';
+import { getTours, tourTimes } from './tours.js';
 
 const seg = (from, to, flight, dep, arr, dur, aircraft = 'Airbus A320') => ({ from, to, flight, dep, arr, dur, aircraft });
 
@@ -117,6 +117,45 @@ export const packageHref = (id, o, page = 'checkout') =>
 /** Precio (US$) de una lista de tours para las personas que pagan (los bebés no) */
 export const tourPrice = (tours, payers) => tours.reduce((n, t) => n + toUsd(Math.round(t.price / toUsd(1))) * payers, 0);
 
+const toMin = (hhmm) => hhmm.split(':').reduce((h, m) => Number(h) * 60 + Number(m), 0);
+const BEFORE = 180; // minutos que se dejan libres antes del vuelo de regreso…
+const AFTER = 120; // …después de llegar…
+const GAP = 30; // …y entre un tour y otro
+
+/**
+ * ¿Se puede hacer este tour ese día del viaje, saliendo a las `tour.time`? Devuelve null si se puede o el motivo si no:
+ * se cruza con los vuelos, con un tour incluido o con otro ya agregado (`others`).
+ */
+export function tourIssue(id, tour, day, others = []) {
+  const { flight } = getPackage(id);
+  const { nights } = getDestination(id);
+  const from = day * 1440 + toMin(tour.time);
+  const to = from + tour.hours * 60;
+  if (from < flight.legs[0].segments.at(-1).arr + AFTER) return 'A esa hora todavía estás llegando a tu destino.';
+  if (to > nights * 1440 + flight.legs[1].segments[0].dep - BEFORE) return 'Se cruza con tu vuelo de regreso.';
+  const clash = [...getTours(id).included, ...others].find((o) => {
+    const start = o.day * 1440 + toMin(o.time);
+    return from < start + o.hours * 60 + GAP && start < to + GAP;
+  });
+  return clash ? `Se cruza con ${clash.name} (${clash.time},\u00a0${clash.hours}\u00a0h).` : null;
+}
+
+/** Salidas que se pueden tomar ese día */
+export const tourSlots = (id, tour, day, others) => tourTimes(tour).filter((time) => !tourIssue(id, { ...tour, time }, day, others));
+
+/** La salida para un día: la que se prefiere si se puede; si no, la primera libre */
+export const pickTime = (id, tour, day, others, prefer = tour.time) => {
+  const slots = tourSlots(id, tour, day, others);
+  return slots.includes(prefer) ? prefer : slots[0];
+};
+
+/** Días del viaje en que se puede hacer un tour, con el sugerido primero */
+export const tourDays = (id, tour, others) =>
+  [tour.day, ...Array.from({ length: getDestination(id).nights + 1 }, (_, i) => i).filter((i) => i !== tour.day)].filter((i) => tourSlots(id, tour, i, others).length);
+
+/** Un tour elegido, como va en el enlace: "id.día.hora" (día 0 = llegada; hora 1630 = 16:30) */
+export const tourKey = (t) => `${t.id}.${t.day}.${t.time.replace(':', '')}`;
+
 /**
  * Reserva de un paquete a partir de su enlace, con la misma forma que usa el checkout de vuelos
  * (search, found, fare, legs), para que checkout y carrito funcionen igual con los dos.
@@ -135,9 +174,21 @@ export function packageBooking(params) {
   });
   const adults = Math.max(1, n('adt', 2));
   const children = n('chd', 0);
-  const ids = (params.get('tours') || '').split(',');
-  const allTours = getTours(d.id).extras.map((t) => ({ ...t, date: addDays(start, t.day) }));
-  const tours = allTours.filter((t) => ids.includes(t.id));
+  const allTours = getTours(d.id).extras;
+  // Cada tour en su día y hora elegidos; si no se puede, en lo primero que esté libre
+  const tours = (params.get('tours') || '')
+    .split(',')
+    .reduce((list, key) => {
+      const [tid, day, hhmm] = key.split('.');
+      const t = allTours.find((x) => x.id === tid);
+      if (!t || list.some((x) => x.id === tid)) return list;
+      const free = tourDays(d.id, t, list);
+      if (!free.length) return list;
+      const pick = free.includes(Number(day)) && day !== undefined ? Number(day) : free[0];
+      const time = pickTime(d.id, t, pick, list, hhmm ? `${hhmm.slice(0, 2)}:${hhmm.slice(2)}` : t.time);
+      return [...list, { ...t, day: pick, time, date: addDays(start, pick) }];
+    }, [])
+    .sort((x, y) => x.day - y.day || x.time.localeCompare(y.time));
   return {
     allTours,
     tours,
